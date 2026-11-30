@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261130165618";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261130224738";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1797,6 +1797,10 @@ table.hist.spl-table { min-width: 0; }
 .spl-paperpanel h4 { margin: 4px 0 6px; }
 .spl-printbtns { flex-wrap: wrap; gap: 10px; margin: 8px 0; }
 .spl-days td, .spl-speeds td { vertical-align: top; }
+/* the print buttons at the top of the Spelling screen (JB, Nov 30, 2026: "It's not on there") */
+.spl-gprint { margin: 2px 0 0; }
+.spl-printrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 460px) { .spl-printrow { width: 100%; } .spl-printrow .btn { flex: 1 1 auto; } }
 /* Celestina's portrait (celestina-portrait.js), JB, Nov 14, 2026. The rules supplied in assets/celestina/START_HERE.txt,
    with one change, which the handoff asks for ("Calibrate masks in CSS if needed; preserve the base face"): the eye
    and mouth masks were measured against the pictures themselves. They are centred on her real eyes and mouth and made
@@ -19123,6 +19127,33 @@ const SpellPaper = (() => {
   }
   return { path, want, prepare, print, fileName };
 })();
+/* the print buttons at the top of the Spelling screen (JB, Nov 30, 2026, on the buttons ten screens down in Parents:
+   "You didn't put a print button. I thought we were going to put a print button. It's not on there"). In the master
+   copy (the grown-ups' copy on a phone) they are the first card; on the kids' iPads the grown-ups' button asks the ÷
+   question first, prints today's sheets straight from the answer, and then shows both buttons for 2 minutes. */
+const SPL_PRINT_MS = 120000;
+let splPrintT = 0;
+function splPrintCard(kid) {
+  const l = Store.learner(kid), step = spellStepOf(kid), k = esc(kid);
+  SpellPaper.prepare(kid);
+  return '<section class="card spl-list spl-printc"><div><h2>Writing paper</h2><p>' + esc((l && l.name) || '') + ' is on Step ' + step + ': ' + esc(stepLines(step)) + '. Today’s sheets are 4 pages; a week is 20.</p></div>' +
+    '<div class="spl-printrow"><button class="btn btn-gold" data-act="splPrint" data-kid="' + k + '" data-what="day">Print today’s sheets</button>' +
+    '<button class="spl-soft" data-act="splPrint" data-kid="' + k + '" data-what="week">Print a week</button></div></section>';
+}
+function splPrintKeep(P) {
+  if (!P || !P.printAt) return;
+  P.printAt = Date.now();
+  clearTimeout(splPrintT);
+  splPrintT = setTimeout(() => { if (S.sp === P && P.printAt && Date.now() - P.printAt >= SPL_PRINT_MS) { P.printAt = 0; if (S.view === 'spell') render(); } }, SPL_PRINT_MS + 500);
+}
+function splPrintGate() {
+  const P = S.sp, l = P && Store.learner(P.kid);
+  if (!P || !l) return;
+  Sfx.tap();
+  SpellPaper.prepare(P.kid);
+  openGate(() => { if (S.sp !== P) return; P.printAt = Date.now(); splPrintKeep(P); SpellPaper.print(P.kid, 'day'); S.anim = false; render(); },
+    'Print ' + l.name + '’s Step ' + spellStepOf(P.kid) + ' paper for today (4 pages)? Answer to print it.');
+}
 /* ---------- stars (JB, Nov 15, 2026: "1 star if she does it. 3 stars if it's 90%. 5 stars if it's 100%.") ----------
    Each list earns the stars its score gives (Spelling.starsFor): 1 as soon as it is sent, more when its score comes in
    or a grown-up decides a word, and a voided list gives its stars back, as a voided sheet does (never below none).
@@ -19523,6 +19554,8 @@ function viewSpell() {
     '<div><b>' + esc(l.name) + ' spells</b><small><span class="sub-chip">Spelling</span> ' + (L ? esc(L.name) : P.mode === 'speed' ? 'Speed check' : 'Today’s lists') + '</small></div></div></div>';
   let body = '';
   const acts = (inner) => '<div class="actions center spl-ctl">' + inner + '</div>';
+  /* printing stays open only on the day screen it was opened on */
+  if (P.phase !== 'day' && P.printAt) P.printAt = 0;
   if (P.phase === 'day' && P.look) {
     /* the view-only form (the master copy): today's two lists, then every earlier test, each with its pages */
     const all = spellTests(P.kid).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -19531,7 +19564,7 @@ function viewSpell() {
       return (st === 'checking' ? 'Claude is checking it' : st === 'error' ? 'Not scored yet: score it in Parents → Reading' : t.right + ' of ' + t.n + ' right' + (t.check ? ' · ' + t.check + ' for you to decide' : '')) +
         (n ? ' · ' + starWord(n) : ''); };
     const sp = spellSpeedToday(P.kid);
-    body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">' + esc(l.name) + '’s scores and pages. The tests themselves are taken on the kids’ iPads, which send the pictures.</p><div class="spl-lists">' + spellToday(P.kid).map((d) =>
+    body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">' + esc(l.name) + '’s scores and pages. The tests themselves are taken on the kids’ iPads, which send the pictures.</p><div class="spl-lists">' + splPrintCard(P.kid) + spellToday(P.kid).map((d) =>
       '<section class="card spl-list' + (d.s ? ' sent' : '') + '"><div><h2>' + esc(d.L.name) + '</h2><p>' + (d.s ? esc(line(d.s)) : 'Not done yet today') + '</p></div>' +
       (d.s ? '<button class="btn btn-gold" data-act="splView" data-id="' + esc(d.s.id) + '">See it</button>' : '') + '</section>').join('') +
       '<section class="card spl-list spl-speedc' + (sp ? ' sent' : '') + '"><div><h2>Speed check</h2><p>' + esc(sp ? speedLine(sp) : 'Not done yet today') + '</p></div>' +
@@ -19557,7 +19590,11 @@ function viewSpell() {
       acts(fixing ? '<button class="btn btn-gold btn-big" data-act="splFixDone">Done fixing</button>' : (t.scored && !s.voided ? '<button class="btn btn-glass" data-act="splFixOpen">' + ICON.lock + ' Fix the score</button>' : '') + back);
   } else if (P.phase === 'day') {
     const seen = spellSeen();
-    body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">Two lists and the speed check today. Get your paper and pencil.</p><div class="spl-lists">' + spellToday(P.kid).map((d) => {
+    /* the grown-ups' print button, behind the ÷ question; once it is answered, both print buttons for 2 minutes */
+    const printing = !!(P.printAt && Date.now() - P.printAt < SPL_PRINT_MS);
+    body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">Two lists and the speed check today. Get your paper and pencil.</p>' +
+      (printing ? '' : '<div class="actions center spl-gprint"><button class="spl-fixbtn" data-act="splPrintGate">' + ICON.lock + '<span>Grown-ups: print today’s sheets</span></button></div>') +
+      '<div class="spl-lists">' + (printing ? splPrintCard(P.kid) : '') + spellToday(P.kid).map((d) => {
       const s = d.s, st = s ? Spelling.status(s) : null, t = s ? Spelling.tally(s) : null, n = s ? spellStarsShown(l, s) : 0;
       const line = (!s ? d.L.words.length + ' words' : st === 'checking' ? 'Claude is checking it' : st === 'error' ? 'Waiting for a grown-up to score it' : t.right + ' of ' + t.n + ' right' + (t.check ? ' · ' + t.check + ' for a grown-up to check' : '')) +
         (n ? ' · ' + starWord(n) : '');
@@ -19792,7 +19829,8 @@ function spellAct(act, t) {
     case 'splSpeed': splSpeedStart(); return true;
     case 'splSpeedGo': splSpeedGo(); return true;
     case 'splSpeedSee': splSpeedSee(t.getAttribute('data-id')); return true;
-    case 'splPrint': SpellPaper.print(t.getAttribute('data-kid'), t.getAttribute('data-what')); return true;
+    case 'splPrint': if (S.view === 'spell') splPrintKeep(S.sp); SpellPaper.print(t.getAttribute('data-kid'), t.getAttribute('data-what')); return true;
+    case 'splPrintGate': splPrintGate(); return true;
     case 'splSpeedRescore': { const kid = t.getAttribute('data-kid'), s = spellSpeeds(kid).find((x) => x.id === t.getAttribute('data-id')); if (s) { Store.updateSession(kid, s.id, s.at, { rescoreAt: new Date().toISOString() }, 'spelling'); toast('Asked Claude to count it again'); render(); } return true; }
     case 'splFixOpen': splFixOpen(); return true;
     case 'splFixParent': splFixFromParents(t.getAttribute('data-kid'), t.getAttribute('data-id')); return true;
