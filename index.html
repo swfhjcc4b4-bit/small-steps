@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261127071841";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261130165618";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1782,6 +1782,21 @@ table.hist.spl-table { min-width: 0; }
 .spl-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; padding: 10px 6px; border: 0; border-top: 1px solid var(--card-line); background: none; font: inherit; color: var(--card-ink); text-align: left; cursor: pointer; }
 .spl-row b { font-weight: 700; text-align: right; }
 @media (max-width: 460px) { .spl-row { grid-template-columns: 1fr 1fr; } .spl-row b { grid-column: 1 / -1; text-align: left; } }
+/* the writing paper (JB, Nov 30, 2026: "Build the paper"): the box the word goes in, big, while the word is said (never
+   said out loud), the paper to use on the list's first screen, the speed check's clock, and the panel in Parents */
+.spl-box { margin: -4px 0 0; display: inline-flex; align-items: baseline; gap: 10px; padding: 6px 18px; border-radius: 16px; background: #EAF8F0; border: 2px solid #BFE7CF; color: #1B7A45; font-family: var(--font-display); }
+.spl-box span { font-size: clamp(20px, 2.8vw, 26px); }
+.spl-box b { font-size: clamp(40px, 7vw, 60px); line-height: 1; color: #14213A; }
+.spl-box small { font-size: clamp(16px, 2.2vw, 20px); color: #1B7A45; }
+.spl-paperhint { font-size: clamp(16px, 2vw, 19px); color: #1B7A45; }
+.spl-clockc { gap: 12px; }
+.spl-clock { margin: 0; font-family: var(--font-display); font-size: clamp(72px, 16vw, 132px); line-height: 1; color: #14213A; font-variant-numeric: tabular-nums; }
+.spl-clockbar i { transition: width 0.25s linear; }
+.spl-speedc h2::after { content: ''; }
+.spl-paperpanel { margin: 10px 0 14px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+.spl-paperpanel h4 { margin: 4px 0 6px; }
+.spl-printbtns { flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.spl-days td, .spl-speeds td { vertical-align: top; }
 /* Celestina's portrait (celestina-portrait.js), JB, Nov 14, 2026. The rules supplied in assets/celestina/START_HERE.txt,
    with one change, which the handoff asks for ("Calibrate masks in CSS if needed; preserve the base face"): the eye
    and mouth masks were measured against the pictures themselves. They are centred on her real eyes and mouth and made
@@ -5532,8 +5547,187 @@ const Spelling = (() => {
     STEPS.forEach((st) => { if (st[0] <= due && !s[st[1]]) patch[st[1]] = true; });
     return { add: due - top, patch };
   }
+
+  /* ---------- the writing paper (JB, Nov 30, 2026: "Build the paper and delete the copy") ----------
+     Andi writes each list on printed paper: a numbered box for each word (at step 3 a numbered line), with a blue top
+     line, a dashed middle line, a green base line and a dotted line for tails (dev/paper38.py draws it). Each step's
+     paper puts the words in its boxes across each row, then the next row, and a word of 8 letters or more (on her
+     lists, only yesterday) takes two boxes' room; PAPER holds how many boxes go across and down at each step, as
+     paper38.py lays them out, so that the iPad can show her which box a word goes in (never said out loud: his Nov 12
+     rule, "Word sentence word. No number"). */
+  const PAPER = {
+    1: { line: '5/8', boxes: true, grade: 1, k: { across: 5, rows: 7 }, g1: { across: 4, rows: 6 } },
+    2: { line: '1/2', boxes: true, grade: 2, k: { across: 5, rows: 7 }, g1: { across: 4, rows: 7 } },
+    3: { line: '3/8', boxes: false, grade: 3, k: { across: 5, rows: 9 }, g1: { across: 4, rows: 9 } }
+  };
+  const LONG = 8;
+  /* the pages of a list on a step's paper: the box numbers on each page, in order */
+  function paperPages(step, listId) {
+    const P = PAPER[step] || PAPER[1], L = BY[listId], g = P[listId] || P.g1;
+    if (!L) return [];
+    const pages = [];
+    let page = [], r = 0, c = 0;
+    L.words.forEach((e, i) => {
+      const span = e.w.length >= LONG ? 2 : 1;
+      if (c + span > g.across) { r++; c = 0; }
+      if (r >= g.rows) { pages.push(page); page = []; r = 0; c = 0; }
+      page.push(i + 1);
+      c += span;
+      if (c >= g.across) { r++; c = 0; }
+    });
+    if (page.length) pages.push(page);
+    return pages;
+  }
+  /* where word i (from 0) of a list goes on a step's paper: its box number (the word's number on the list) and page */
+  function boxOf(step, listId, i) {
+    const pages = paperPages(step, listId), n = i + 1;
+    const k = pages.findIndex((p) => p.indexOf(n) >= 0);
+    return { box: n, page: k + 1, of: pages.length };
+  }
+
+  /* ---------- neat words, neat days and her step ----------
+     JB's rules (Nov 30, 2026, "Build the paper and delete the copy", his answer to these, each as put to him):
+       1. A word is neat when it sits inside its own box and on the green line, its tall letters reach the top line, its
+          small letters stop at the dashes, and its tails go below the green line.
+       2. A capital letter in the middle of a word makes the word not neat (it still counts as spelled right).
+       3. A neat day is one with at least 72 of her 79 words neat (9 of 10, across both lists).
+       4. Four neat days in a row move her up one step: step 1 (5/8-inch lines) to step 2 (1/2-inch) to step 3 (3/8-inch,
+          no boxes). Only days she does spelling count; a day that is not neat starts the count over.
+       5. She never moves back down a step.
+       6. The speed check never moves her up or down.
+     The program that scores her pages judges each word against the lines printed on the paper and writes its verdicts
+     on the list once (neat: { words: [{ neat: true | false | null }], ... }; a word it could not judge, on a page it
+     could not find or a box with nothing in it, is not a neat word). A day counts once every list of it has its
+     verdicts; until then the count waits for it. When a day makes four neat days in a row, the program writes a mark on
+     that day's last list, writeUp: { from, to, at, days }, once, and nothing ever removes one: her step is the highest
+     step a mark gives, so it never goes down whatever is decided later. Days before the rule began (WRITE.from, the day
+     the neatness check went live) do not count. The speed check is a session of its own (kind 'speed') and is never a
+     list, so it never moves her. */
+  const WRITE = { from: '2026-12-01T05:00:00.000Z', neat: 72, run: 4, top: 3, tz: 'America/New_York' };
+  /* the day a moment falls on, in Eastern time (the family's), as YYYY-MM-DD, on any device */
+  function dayKey(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: WRITE.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+    catch (e) { return d.toISOString().slice(0, 10); }
+  }
+  /* a list's neat words, from the scorer's verdicts: null until it has judged the list */
+  function neatOf(s) {
+    const x = s && s.neat;
+    /* a list with no picture (scored by hand) has nothing to judge: none of its words is neat */
+    if (s && (!Array.isArray(s.photos) || !s.photos.length)) return { n: (s.words && s.words.length) || 0, neat: 0, judged: 0, found: false };
+    if (!x || typeof x !== 'object' || !Array.isArray(x.words)) return null;
+    const n = (s.words && s.words.length) || x.words.length;
+    let neat = 0, judged = 0;
+    for (let i = 0; i < n; i++) { const w = x.words[i]; if (w && typeof w.neat === 'boolean') { judged++; if (w.neat) neat++; } }
+    return { n, neat, judged, found: x.found !== false };
+  }
+  /* the marks of her moves up, oldest first: { from, to, at, day, id } */
+  function writeMarks(sessions) {
+    return (sessions || []).filter((s) => s && s.kind === 'test' && s.writeUp && Number(s.writeUp.to) > Number(s.writeUp.from))
+      .map((s) => ({ from: Number(s.writeUp.from), to: Number(s.writeUp.to), at: String(s.writeUp.at || s.at), day: dayKey(s.at), id: s.id }))
+      .sort((a, b) => a.day.localeCompare(b.day) || a.at.localeCompare(b.at));
+  }
+  /* where she stands: { step, run, days: [{ day, lists, words, neat, state: 'neat' | 'not' | 'wait', up }], dues, due,
+     waiting, marks }. dues are the moves up the rules give that have no mark yet ({ day, from, to, id: the list to
+     mark, days: the four neat days }), due the last of them; the step shown already counts them. sessions: every
+     spelling session of the child (a voided list does not count; a mark counts wherever it is). */
+  function writing(sessions) {
+    const all = sessions || [], from = Date.parse(WRITE.from), marks = writeMarks(all);
+    const tests = all.filter((s) => s && s.kind === 'test' && !s.voided && Date.parse(s.at) >= from && Array.isArray(s.words) && s.words.length);
+    const byDay = {};
+    tests.forEach((s) => { const d = dayKey(s.at); (byDay[d] = byDay[d] || {})[s.list] = (byDay[d][s.list] && String(byDay[d][s.list].at) > String(s.at)) ? byDay[d][s.list] : s; });
+    const markDays = {};
+    marks.forEach((m) => { markDays[m.day] = Math.max(markDays[m.day] || 0, m.to); });
+    const keys = Object.keys(byDay).concat(Object.keys(markDays).filter((d) => !byDay[d])).sort();
+    let step = 1, run = 0, waiting = null;
+    const dues = [];
+    const days = [];
+    for (const d of keys) {
+      const lists = byDay[d] ? Object.keys(byDay[d]).map((k) => byDay[d][k]) : [];
+      const ns = lists.map(neatOf), wait = !waiting && lists.some((x, i) => !ns[i]);
+      const row = { day: d, lists: lists.map((x) => x.list), words: lists.reduce((a, x) => a + x.words.length, 0), neat: ns.reduce((a, x) => a + (x ? x.neat : 0), 0), state: 'wait', up: null };
+      if (waiting || wait) { waiting = waiting || d; days.push(row); }
+      else if (lists.length) {
+        row.state = row.neat >= WRITE.neat ? 'neat' : 'not';
+        run = row.state === 'neat' ? run + 1 : 0;
+        if (run >= WRITE.run && step < WRITE.top) {
+          const last = lists.slice().sort((a, b) => String(a.at).localeCompare(String(b.at))).pop();
+          row.up = { from: step, to: step + 1 };
+          if (!(markDays[d] >= step + 1)) dues.push({ day: d, from: step, to: step + 1, id: last.id, days: days.filter((x) => x.state !== 'wait').slice(-(WRITE.run - 1)).map((x) => x.day).concat([d]) });
+          step++; run = 0;
+        }
+        days.push(row);
+      }
+      /* a mark holds whatever the days give: she never moves back down */
+      if (markDays[d] && markDays[d] > step) { step = Math.min(WRITE.top, markDays[d]); run = 0; if (!row.up) row.up = { from: step - 1, to: step, mark: true }; }
+    }
+    /* the count stops at the first day still waiting for its verdicts (waiting) */
+    return { step, run, days, dues, due: dues.length ? dues[dues.length - 1] : null, waiting, marks };
+  }
+  /* the marks to write for the moves up the rules give (the scorer writes each on the list that made it, once) */
+  function writeUpMarks(w, at) {
+    return ((w && w.dues) || []).map((d) => ({ id: d.id, patch: { writeUp: { from: d.from, to: d.to, at: at || new Date().toISOString(), days: d.days } } }));
+  }
+
+  /* ---------- the speed check (JB, Nov 30, 2026: "keep the quick brown to every day because she likes doing it") ----------
+     She copies the sentence as many times as she can in 90 seconds, the Iowa Reading Research Center's copy task, and is
+     scored as its guide says: the letters she wrote (letters crossed out do not count), less her mistakes, divided by
+     1.5, is her correct letters a minute. A mistake is a missing letter, a missing word (one mistake for the word), an
+     extra letter, two letters swapped, a letter that cannot be read ('?' in what was read), or a capital or small
+     letter where the sentence has the other; the word the timer cut off is not a mistake, and neither is what she did
+     not reach. The guide gives the averages of Graham, Berninger, Weintraub and Schafer (1998): 19 letters a minute in
+     grade 1, 34 in grade 2, 47 in grade 3 (averages, with no percentiles). */
+  const SENTENCE = 'The quick brown fox jumps over the lazy dog.';
+  const SPEED_SECS = 90;
+  const GRADE_LPM = [[1, 19], [2, 34], [3, 47]];
+  /* what she wrote, as read: letters and '?' (a letter that cannot be read) are letters; spaces, line breaks and
+     punctuation are not */
+  const speedLetters = (text) => String(text == null ? '' : text).normalize('NFKC').replace(/[^A-Za-z?]/g, '');
+  function speedScore(text) {
+    const H = speedLetters(text), words = SENTENCE.replace(/[^A-Za-z ]/g, '').split(/\s+/);
+    const reps = Math.max(1, Math.ceil(H.length / words.join('').length) + 2);
+    let T = '';
+    const starts = new Set();
+    for (let r = 0; r < reps; r++) words.forEach((w) => { starts.add(T.length); T += w; });
+    const ends = {};
+    { let p = 0; for (let r = 0; r < reps; r++) words.forEach((w) => { ends[p] = p + w.length; p += w.length; }); }
+    const n = H.length, m = T.length, INF = 1e9;
+    /* D[i][j]: the fewest mistakes for her first i letters against the sentence's first j letters */
+    const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(INF));
+    D[0][0] = 0;
+    const sub = (a, b) => (a === b ? 0 : 1);
+    for (let i = 0; i <= n; i++) {
+      for (let j = 0; j <= m; j++) {
+        const v = D[i][j];
+        if (v >= INF) continue;
+        if (i < n && D[i + 1][j] > v + 1) D[i + 1][j] = v + 1;                       /* an extra letter */
+        if (j < m && D[i][j + 1] > v + 1) D[i][j + 1] = v + 1;                       /* a missing letter */
+        if (j < m && starts.has(j) && D[i][ends[j]] > v + 1) D[i][ends[j]] = v + 1;   /* a missing word: one mistake */
+        if (i < n && j < m && D[i + 1][j + 1] > v + sub(H[i], T[j])) D[i + 1][j + 1] = v + sub(H[i], T[j]); /* a letter, right or not ('?' never matches) */
+        if (i + 1 < n && j + 1 < m && H[i] === T[j + 1] && H[i + 1] === T[j] && H[i] !== H[i + 1] && D[i + 2][j + 2] > v + 1) D[i + 2][j + 2] = v + 1; /* two letters swapped */
+      }
+    }
+    /* she stops wherever the timer stops her: what she did not reach is not a mistake */
+    let best = INF;
+    for (let j = 0; j <= m; j++) if (D[n][j] < best) best = D[n][j];
+    const mistakes = n ? best : 0, correct = Math.max(0, n - mistakes);
+    return { letters: n, mistakes, correct, lpm: Math.round((correct / (SPEED_SECS / 60)) * 10) / 10 };
+  }
+  /* her letters a minute against the grade averages, in words */
+  function speedGrade(lpm) {
+    const x = Number(lpm) || 0, g = GRADE_LPM;
+    if (x < g[0][1]) return 'below the average first grader (' + g[0][1] + ')';
+    if (x < g[1][1]) return 'between the average first grader (' + g[0][1] + ') and second grader (' + g[1][1] + ')';
+    if (x < g[2][1]) return 'between the average second grader (' + g[1][1] + ') and third grader (' + g[2][1] + ')';
+    return 'at or above the average third grader (' + g[2][1] + ')';
+  }
+  /* the speed checks of a child: sessions of kind 'speed', newest first */
+  const speedOf = (s) => (s && s.speed && typeof s.speed === 'object' && isFinite(Number(s.speed.lpm)) ? s.speed : null);
+
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
-    FIX, fixesOf, newFix, decisions, paperOf };
+    FIX, fixesOf, newFix, decisions, paperOf,
+    PAPER, LONG, paperPages, boxOf, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -14310,7 +14504,7 @@ const Sfx = (() => {
     return ctx;
   }
   function note(freq, t0, dur, o) {
-    if (muted) return;
+    if (muted && !(o && o.force)) return;
     const c = ac(); if (!c) return;
     o = o || {};
     try {
@@ -14655,6 +14849,10 @@ const Sfx = (() => {
     coin() { note(988, 0, 0.08, { type: 'square', vol: 0.05 }); note(1319, 0.07, 0.24, { type: 'square', vol: 0.05 }); },
     fanfare() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.22, { type: 'triangle', vol: 0.15 })); [523, 659, 784].forEach((f) => note(f * 2, 0.5, 0.6, { type: 'sine', vol: 0.07 })); },
     complete() { [784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.08, 0.2, { type: 'triangle', vol: 0.13 })); },
+    /* the speed check's bell at the end of its 90 seconds (JB, Nov 30, 2026: "a 90-second timer that rings"): three rings
+       of a bell, its notes all above 1 kHz for the iPad's speaker; it rings even with the app's sounds off, since it is
+       the timer and not a cheer */
+    bell() { [0, 0.55, 1.1].forEach((t) => { note(1319, t, 0.9, { type: 'sine', vol: 0.26, force: true }); note(2637, t, 0.6, { type: 'sine', vol: 0.12, force: true }); note(3951, t, 0.35, { type: 'sine', vol: 0.06, force: true }); }); },
     page() { note(520, 0, 0.08, { type: 'sine', vol: 0.06, to: 780 }); },
     /* a snare roll that speeds up and swells (the belt coming down), ending on a cymbal */
     roll(d, dur) {
@@ -18839,6 +19037,92 @@ function spellToday(kid) {
   const tk = ENG.reading.todayKey(), today = spellTests(kid).filter((s) => ENG.reading.todayKey(new Date(s.at)) === tk);
   return Spelling.LISTS.map((L) => ({ L, s: today.find((s) => s.list === L.id) || null }));
 }
+
+/* ---------- the writing paper (JB, Nov 30, 2026: "Build the paper and delete the copy") ----------
+   She writes each list on printed paper, a numbered box for each word; the iPad shows the box while it says the word
+   (never says the number: his Nov 12 rule, "Word sentence word. No number"). Her step (the size of the lines) and her
+   neat days in a row come from the lists' neatness, which the program that scores her pages judges against the printed
+   lines (Spelling.writing: four neat days in a row move her up a step; she never moves back down). The speed check is
+   a session of its own (kind 'speed'): 90 seconds of copying the sentence, a picture, and her letters a minute. */
+const spellWriting = (kid) => Spelling.writing(Store.sessionsFor(kid, 'spelling', { withVoided: true }));
+const spellStepOf = (kid) => spellWriting(kid).step;
+const stepLines = (step) => { const P = Spelling.PAPER[step] || Spelling.PAPER[1]; return P.line + '-inch lines' + (P.boxes ? '' : ', no boxes'); };
+const spellSpeeds = (kid) => Store.sessionsFor(kid, 'spelling').filter((s) => s && s.kind === 'speed');
+function spellSpeedToday(kid) {
+  const tk = ENG.reading.todayKey();
+  return spellSpeeds(kid).find((s) => ENG.reading.todayKey(new Date(s.at)) === tk) || null;
+}
+/* where a speed check stands: 'checking', 'error' (not scored; Try Claude again), 'done' */
+const speedStatus = (s) => (Spelling.speedOf(s) ? 'done' : s && s.speedError ? 'error' : 'checking');
+
+/* ---------- printing her paper (JB, Nov 30, 2026: "a single print spelling sheets button that prints out an entire
+   packet including the quick brown fox etc etc. so four sheets in total?", then "Build the paper") ----------
+   Print today's sheets hands the device her step's four pages as one PDF (the Kindergarten page, the two Grade 1 pages
+   and the speed check), and Print a week five of them, 20 pages; when she moves up a step the buttons print the new
+   step's paper. The PDFs are made by dev/paper38.py and kept in the progress folder (data/paper/, private, like her
+   pictures). On the kids' website the file comes from the folder with the website's key and goes to the iPad's share
+   sheet, which has Print; in the master copy (the app in Claude on a phone) it is the copy kept with the page, handed
+   to the phone through the page's downloads capability (the share sheet, in the Claude app on an iPhone). Both files of
+   her step are fetched when Parents → Reading shows them, so a tap hands one over at once: a share sheet opens only
+   straight from a tap. */
+const SpellPaper = (() => {
+  const got = {};
+  let dl = null, dlAsked = false;
+  const path = (step, what) => 'data/paper/' + (what === 'week' ? 'week' : 'packet') + '-step' + step + '.pdf';
+  const fileName = (l, step, what) => ((l && l.name) ? l.name + ' ' : '') + 'spelling paper, Step ' + step + (what === 'week' ? ', a week' : '') + '.pdf';
+  function downloads() {
+    if (!dlAsked && Store.backend === 'claude' && window.claude && typeof window.claude.use === 'function') {
+      dlAsked = true;
+      try { window.claude.use('downloads').then((d) => { dl = d || null; }, () => { dl = null; }); } catch (e) { dl = null; }
+    }
+    return dl;
+  }
+  const fetchBlob = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error('read ' + r.status); return r.blob(); });
+  function want(p) {
+    const x = got[p];
+    if (x && !(x.state === 'failed' && Date.now() - x.at > 30000)) return x;
+    const here = Store.photoUrl && Store.photoUrl(p);
+    let job = null;
+    if (here) job = fetchBlob(here);
+    else if (Store.backend === 'site' && SiteSync.ready && SiteSync.getFile) job = SiteSync.getFile(p);
+    if (!job) return { state: Store.backend === 'claude' ? 'later' : 'none' };
+    got[p] = { state: 'loading' };
+    job.then((b) => { got[p] = { state: 'ok', blob: b }; }, () => { got[p] = { state: 'failed', at: Date.now() }; });
+    return got[p];
+  }
+  /* when Parents → Reading shows the panel: both files of her step, ahead of a tap */
+  function prepare(kid) { const st = spellStepOf(kid); want(path(st, 'day')); want(path(st, 'week')); downloads(); }
+  function openPdf(blob, fname) {
+    const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+    let w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (!w) { const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); }
+    toast('The paper is open. Print it from there.');
+  }
+  function print(kid, what) {
+    const l = Store.learner(kid), step = spellStepOf(kid), p = path(step, what), x = want(p), fname = fileName(l, step, what);
+    Sfx.tap();
+    if (x.state === 'loading') return toast('Getting the paper ready. Tap again in a moment.');
+    if (x.state !== 'ok') return toast(x.state === 'later' ? 'The paper is not in this copy of the app yet.' : x.state === 'failed' ? 'The paper could not be fetched. Check the internet and tap again.' : 'Printing works on the kids’ iPads and in the app in Claude.');
+    if (Store.backend === 'claude') {
+      const d = downloads();
+      if (!d) return toast('This view of the app cannot hand over a file.');
+      d.save({ filename: fname, data: x.blob }).then(() => toast('Choose Print to print it.'), (e) => {
+        const c = e && e.code;
+        toast(c === 'declined' ? 'Not handed over.' : c === 'rate_limited' ? 'One moment, then tap again.' : c === 'extension_not_enabled' ? 'This view of the app cannot hand over a PDF.' : c === 'host_unavailable' ? 'This app cannot save files. Open the app in Claude on the iPhone or a computer.' : 'The paper could not be handed over (' + (c || 'error') + ').');
+      });
+      return;
+    }
+    let file = null;
+    try { file = new File([x.blob], fname, { type: 'application/pdf' }); } catch (e) { file = null; }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: fname }).catch((e) => { if (!e || e.name !== 'AbortError') openPdf(x.blob, fname); });
+      return;
+    }
+    openPdf(x.blob, fname);
+  }
+  return { path, want, prepare, print, fileName };
+})();
 /* ---------- stars (JB, Nov 15, 2026: "1 star if she does it. 3 stars if it's 90%. 5 stars if it's 100%.") ----------
    Each list earns the stars its score gives (Spelling.starsFor): 1 as soon as it is sent, more when its score comes in
    or a grown-up decides a word, and a voided list gives its stars back, as a voided sheet does (never below none).
@@ -18908,12 +19192,13 @@ function markSpellSeen(id) {
 
 /* ---------- the home tile ---------- */
 function spellTile(l) {
-  const day = spellToday(l.id), total = day.length, done = day.filter((d) => d.s).length, seen = spellSeen();
-  const checking = day.some((d) => d.s && Spelling.status(d.s) === 'checking');
-  const ready = day.some((d) => d.s && Spelling.status(d.s) !== 'checking' && seen.indexOf(d.s.id) < 0);
+  /* the two lists and the speed check (JB, Nov 30, 2026: the speed check every day) */
+  const day = spellToday(l.id), sp = spellSpeedToday(l.id), total = day.length + 1, done = day.filter((d) => d.s).length + (sp ? 1 : 0), seen = spellSeen();
+  const checking = day.some((d) => d.s && Spelling.status(d.s) === 'checking') || (sp && speedStatus(sp) === 'checking');
+  const ready = day.some((d) => d.s && Spelling.status(d.s) !== 'checking' && seen.indexOf(d.s.id) < 0) || (sp && speedStatus(sp) === 'done' && seen.indexOf(sp.id) < 0);
   const go = done < total ? '<span class="subj-go spl">' + (done === 0 && !spellLook() ? 'Spell' : done + ' of ' + total) + '</span>'
     : checking ? '<span class="subj-go read">Checking…</span>' : ready ? '<span class="subj-go test">Score ready!</span>' : '<span class="subj-go done">Done ✓</span>';
-  return '<button class="subj s-spell" data-act="splDay" data-kid="' + esc(l.id) + '" aria-label="Spelling, ' + done + ' of ' + total + ' lists today">' +
+  return '<button class="subj s-spell" data-act="splDay" data-kid="' + esc(l.id) + '" aria-label="Spelling, ' + done + ' of ' + total + ' done today">' +
     '<span class="subj-ring">' + ringSVG(done, total, 26) + '<span class="subj-icon">' + SPELL_ICON + '</span></span>' +
     '<span><span class="subj-name">Spelling</span><br><span class="subj-level">' + esc(Spelling.LISTS.map((L) => L.short).join(' and ')) + ' words</span></span>' + go + '</button>';
 }
@@ -18929,7 +19214,7 @@ function splOpen(kid) {
 function splStartList(id) {
   const P = S.sp, L = Spelling.BY[id];
   if (!P || !L) return;
-  Object.assign(P, { list: id, words: L.words.map((e) => ({ w: e.w, s: e.s })), i: 0, phase: 'intro', photos: [], sid: null, err: '', sending: false });
+  Object.assign(P, { mode: 'list', list: id, words: L.words.map((e) => ({ w: e.w, s: e.s })), i: 0, phase: 'intro', photos: [], sid: null, err: '', sending: false, step: spellStepOf(P.kid) });
   S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
 }
 const splSay = () => { const P = S.sp; if (P && P.phase === 'say' && P.words[P.i]) Speech.say(Spelling.sayText(P.words[P.i]), { rate: 0.8 }); };
@@ -18943,6 +19228,64 @@ function splNext() {
   render(); window.scrollTo(0, 0); Speech.say('All done! Now take a picture of your paper.');
 }
 function splBack() { const P = S.sp; if (!P || P.i === 0) return; P.i--; Sfx.tap(); S.anim = true; render(); splSay(); }
+
+/* ---------- the speed check (JB, Nov 30, 2026: "keep the quick brown to every day because she likes doing it") ----------
+   Her speed check page says: copy the sentence as many times as you can in 90 seconds (the Iowa Reading Research
+   Center's copy task). Start says that, waits a moment, says "Go!" and counts the 90 seconds down on the screen; a bell
+   rings at the end and the app says pencils down. Then a picture of the page goes to the folder, as a list's does, and
+   the program that scores her pages counts her letters a minute. The count goes by the clock, so a screen that
+   dims or a redraw cannot stretch it. The speed check never moves her up or down a step. */
+const SPEED_READY_MS = 3500;
+let splTick = 0, splReady = 0;
+const splClock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function splSpeedStart() {
+  const P = S.sp;
+  if (!P || P.look) return;
+  Object.assign(P, { mode: 'speed', list: null, words: [], i: 0, phase: 'speedIntro', photos: [], sid: null, err: '', sending: false, step: spellStepOf(P.kid) });
+  S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
+}
+function splSpeedGo() {
+  const P = S.sp;
+  if (!P || P.mode !== 'speed' || P.phase !== 'speedIntro') return;
+  Sfx.unlock(); Sfx.tap();
+  P.phase = 'speedReady'; P.startAt = new Date().toISOString(); holdScreen(); S.anim = true; render();
+  Speech.say('Copy the sentence as many times as you can.');
+  clearTimeout(splReady);
+  splReady = setTimeout(() => {
+    if (S.sp !== P || P.phase !== 'speedReady') return;
+    P.phase = 'speedRun'; P.t0 = Date.now(); P.endAt = P.t0 + Spelling.SPEED_SECS * 1000;
+    Sfx.pick(); Speech.say('Go!'); S.anim = true; render(); splTickStart();
+  }, SPEED_READY_MS);
+}
+function splTickStart() { clearInterval(splTick); splTick = setInterval(splTickNow, 250); splTickNow(); }
+function splTickNow() {
+  const P = S.sp;
+  if (!P || P.mode !== 'speed' || P.phase !== 'speedRun') { clearInterval(splTick); splTick = 0; return; }
+  const left = Math.max(0, P.endAt - Date.now()), all = Spelling.SPEED_SECS * 1000;
+  const el = document.getElementById('splClock'); if (el && el.textContent !== splClock(left)) el.textContent = splClock(left);
+  const bar = document.getElementById('splClockBar'); if (bar) bar.style.width = ((100 * left) / all).toFixed(2) + '%';
+  if (left <= 0) splSpeedEnd();
+}
+function splSpeedEnd() {
+  const P = S.sp;
+  if (!P || P.mode !== 'speed' || P.phase !== 'speedRun') return;
+  clearInterval(splTick); splTick = 0;
+  P.phase = 'photo'; P.secs = Spelling.SPEED_SECS; S.anim = true;
+  Sfx.bell(); render(); window.scrollTo(0, 0);
+  after(1600, () => { if (S.sp === P && P.phase === 'photo') Speech.say('Time is up! Pencils down. Now take a picture of your page.'); });
+}
+/* a dimmed screen or a trip away from the app: the clock catches up when the page shows again */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sp && S.sp.phase === 'speedRun') splTickNow(); });
+/* the speed check this screen is about, as saved (its letters a minute arrive in it from the folder) */
+const splSpeedShown = () => { const P = S.sp; return P && P.sid ? spellSpeeds(P.kid).find((s) => s.id === P.sid) || null : null; };
+function splSpeedSee(id) {
+  const P = S.sp; if (!P) return;
+  const s = spellSpeeds(P.kid).find((x) => x.id === id);
+  if (!s) return;
+  Object.assign(P, { mode: 'speed', sid: s.id, phase: speedStatus(s) === 'done' ? 'result' : 'wait', waitAt: Date.now() });
+  if (P.phase === 'result') markSpellSeen(s.id);
+  S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
+}
 
 /* The camera: one file input kept outside the screen, so a redraw while the camera is open cannot lose the picture. */
 function splCamInput() {
@@ -18986,18 +19329,26 @@ async function splSend() {
   const l = Store.learner(P.kid);
   if (!l) return goHome();
   P.sending = true; P.err = ''; P.phase = 'send'; render();
-  const sid = P.sid || (P.sid = Store.newId()), paths = [];
+  const sid = P.sid || (P.sid = Store.newId()), paths = [], speed = P.mode === 'speed';
   for (let k = 0; k < P.photos.length; k++) {
     const ph = P.photos[k], p = SiteSync.cfg.dir + '/spelling-photos/' + P.kid + '/' + sid + '-' + (k + 1) + '.jpg';
     if (!ph.sent) {
-      try { await SpellIO.put(p, ph.b64, 'Spelling picture ' + (k + 1) + ' of ' + P.photos.length + ' (' + Spelling.BY[P.list].short.toLowerCase() + ' words)'); ph.sent = true; }
+      try { await SpellIO.put(p, ph.b64, (speed ? 'Speed check picture ' : 'Spelling picture ') + (k + 1) + ' of ' + P.photos.length + (speed ? '' : ' (' + Spelling.BY[P.list].short.toLowerCase() + ' words)')); ph.sent = true; }
       catch (e) { if (S.sp === P) { P.sending = false; P.phase = 'photo'; P.err = 'The picture didn’t send. Check the internet and tap Send again.'; render(); } return; }
     }
     paths.push(p);
     if (S.sp === P) { P.sentN = k + 1; render(); }
   }
+  if (speed) {
+    /* the speed check: a session of its own, never a list, so it never moves her up or down a step */
+    Store.appendSession(P.kid, { id: sid, subject: 'spelling', kind: 'speed', at: P.startAt, secs: P.secs || Spelling.SPEED_SECS, step: P.step || 1,
+      photos: paths, sentAt: new Date().toISOString(), dev: spellDevice() });
+    P.sending = false; P.phase = 'wait'; P.waitAt = Date.now(); P.photos = [];
+    releaseScreen(); Sfx.complete(); render();
+    return;
+  }
   Store.appendSession(P.kid, { id: sid, subject: 'spelling', kind: 'test', at: P.startAt, list: P.list, listName: Spelling.BY[P.list].name,
-    words: P.words.map((e) => e.w), secs: P.secs || null, photos: paths, sentAt: new Date().toISOString(), dev: spellDevice() });
+    words: P.words.map((e) => e.w), secs: P.secs || null, step: P.step || 1, photos: paths, sentAt: new Date().toISOString(), dev: spellDevice() });
   /* the list is finished: its first star now, the rest when its score comes in */
   const got = spellStars(P.kid);
   if (S.sp !== P) { spellStarsSay(got); return; }
@@ -19010,17 +19361,22 @@ function splResult(id) {
   const P = S.sp; if (!P) return;
   const s = spellTests(P.kid).find((x) => x.id === id);
   if (!s) return;
-  Object.assign(P, { list: s.list, sid: s.id, phase: Spelling.status(s) === 'checking' || Spelling.status(s) === 'error' ? 'wait' : 'result', waitAt: Date.now() });
+  Object.assign(P, { mode: 'list', list: s.list, sid: s.id, phase: Spelling.status(s) === 'checking' || Spelling.status(s) === 'error' ? 'wait' : 'result', waitAt: Date.now() });
   if (P.phase === 'result') markSpellSeen(s.id);
   S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
 }
+function splStop() { clearInterval(splTick); splTick = 0; clearTimeout(splReady); splReady = 0; }
 function splQuit() {
   const P = S.sp;
+  if (P && P.mode === 'speed' && (P.phase === 'speedReady' || P.phase === 'speedRun' || (P.phase === 'photo' && P.photos.length)) && !P.sid) {
+    confirmBox('Stop the speed check?', 'It is not saved.', 'Stop', () => { splStop(); S.sp = null; releaseScreen(); goHome(); }, true);
+    return;
+  }
   if (P && (P.phase === 'say' || (P.phase === 'photo' && P.photos.length)) && !P.sid) {
     confirmBox('Stop spelling?', 'The words said so far are not saved.', 'Stop', () => { S.sp = null; releaseScreen(); goHome(); }, true);
     return;
   }
-  S.sp = null; releaseScreen(); Sfx.tap(); goHome();
+  splStop(); S.sp = null; releaseScreen(); Sfx.tap(); goHome();
 }
 
 /* ---------- the words in two groups, and a grown-up's fixes (JB, Nov 26, 2026; built on his "Go" of Nov 27) ----------
@@ -19143,13 +19499,28 @@ function splFixDone() {
   render(); toast('Fixing is closed');
 }
 
+/* the box the word being said goes in, and the page when the list has more than one at her step; nothing here may
+   spell a word of either list ("of" is a kindergarten word, so it is "Page 2", never "page 2 of 2") */
+function splBoxHTML(P) {
+  const step = P.step || 1, b = Spelling.boxOf(step, P.list, P.i), boxes = (Spelling.PAPER[step] || Spelling.PAPER[1]).boxes;
+  return '<p class="spl-box" aria-label="' + (boxes ? 'Box ' : 'Number ') + b.box + (b.of > 1 ? ', page ' + b.page : '') + '"><span>' + (boxes ? 'Box' : 'Number') + '</span><b>' + b.box + '</b>' +
+    (b.of > 1 ? '<small>Page ' + b.page + '</small>' : '') + '</p>';
+}
+/* a speed check in a line: her letters a minute, or where it stands (kid: the words on her own screen) */
+function speedLine(s, kid) {
+  const st = speedStatus(s), x = Spelling.speedOf(s);
+  if (st === 'checking') return 'Claude is checking it';
+  if (st === 'error') return kid ? 'Waiting for a grown-up' : 'Not counted yet: ask Claude again in Parents → Reading';
+  return Math.round(x.lpm) + ' letters a minute' + (kid ? '' : ' (' + x.letters + ' letters, ' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + ')');
+}
+
 /* ---------- the screens ---------- */
 function viewSpell() {
   const P = S.sp, l = (P && Store.learner(P.kid)) || { name: '' };
   if (!P) return viewHome();
   const L = P.list ? Spelling.BY[P.list] : null;
   const head = '<div class="hud"><button class="icon-btn" data-act="splQuit" aria-label="Stop">' + ICON.close + '</button><div class="hud-title" style="--acc:var(--sub-spell)">' + miniBuddy(l) +
-    '<div><b>' + esc(l.name) + ' spells</b><small><span class="sub-chip">Spelling</span> ' + (L ? esc(L.name) : 'Today’s lists') + '</small></div></div></div>';
+    '<div><b>' + esc(l.name) + ' spells</b><small><span class="sub-chip">Spelling</span> ' + (L ? esc(L.name) : P.mode === 'speed' ? 'Speed check' : 'Today’s lists') + '</small></div></div></div>';
   let body = '';
   const acts = (inner) => '<div class="actions center spl-ctl">' + inner + '</div>';
   if (P.phase === 'day' && P.look) {
@@ -19159,9 +19530,12 @@ function viewSpell() {
     const line = (s) => { const st = Spelling.status(s), t = Spelling.tally(s), n = spellStarsShown(l, s);
       return (st === 'checking' ? 'Claude is checking it' : st === 'error' ? 'Not scored yet: score it in Parents → Reading' : t.right + ' of ' + t.n + ' right' + (t.check ? ' · ' + t.check + ' for you to decide' : '')) +
         (n ? ' · ' + starWord(n) : ''); };
+    const sp = spellSpeedToday(P.kid);
     body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">' + esc(l.name) + '’s scores and pages. The tests themselves are taken on the kids’ iPads, which send the pictures.</p><div class="spl-lists">' + spellToday(P.kid).map((d) =>
       '<section class="card spl-list' + (d.s ? ' sent' : '') + '"><div><h2>' + esc(d.L.name) + '</h2><p>' + (d.s ? esc(line(d.s)) : 'Not done yet today') + '</p></div>' +
-      (d.s ? '<button class="btn btn-gold" data-act="splView" data-id="' + esc(d.s.id) + '">See it</button>' : '') + '</section>').join('') + '</div>' +
+      (d.s ? '<button class="btn btn-gold" data-act="splView" data-id="' + esc(d.s.id) + '">See it</button>' : '') + '</section>').join('') +
+      '<section class="card spl-list spl-speedc' + (sp ? ' sent' : '') + '"><div><h2>Speed check</h2><p>' + esc(sp ? speedLine(sp) : 'Not done yet today') + '</p></div>' +
+      (sp ? '<button class="btn btn-gold" data-act="splSpeedSee" data-id="' + esc(sp.id) + '">See it</button>' : '') + '</section></div>' +
       (earlier.length ? '<section class="card spl-earlier"><h2>Earlier</h2>' + earlier.map((s) => '<button class="spl-row" data-act="splView" data-id="' + esc(s.id) + '"><span>' + esc(fmtWhen(s.at)) + '</span><span>' +
         esc((Spelling.BY[s.list] && Spelling.BY[s.list].short) || s.listName || s.list) + '</span><b>' + esc(line(s)) + '</b></button>').join('') + '</section>' : '') +
       acts('<button class="btn btn-glass" data-act="splQuit">Back home</button>');
@@ -19183,22 +19557,33 @@ function viewSpell() {
       acts(fixing ? '<button class="btn btn-gold btn-big" data-act="splFixDone">Done fixing</button>' : (t.scored && !s.voided ? '<button class="btn btn-glass" data-act="splFixOpen">' + ICON.lock + ' Fix the score</button>' : '') + back);
   } else if (P.phase === 'day') {
     const seen = spellSeen();
-    body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">Two lists today. Get your paper and pencil.</p><div class="spl-lists">' + spellToday(P.kid).map((d) => {
+    body = '<h1 class="spl-title">Spelling</h1><p class="spl-sub">Two lists and the speed check today. Get your paper and pencil.</p><div class="spl-lists">' + spellToday(P.kid).map((d) => {
       const s = d.s, st = s ? Spelling.status(s) : null, t = s ? Spelling.tally(s) : null, n = s ? spellStarsShown(l, s) : 0;
       const line = (!s ? d.L.words.length + ' words' : st === 'checking' ? 'Claude is checking it' : st === 'error' ? 'Waiting for a grown-up to score it' : t.right + ' of ' + t.n + ' right' + (t.check ? ' · ' + t.check + ' for a grown-up to check' : '')) +
         (n ? ' · ' + starWord(n) : '');
       const btn = !s ? '<button class="btn btn-gold btn-big" data-act="splList" data-list="' + d.L.id + '">Start</button>'
         : '<button class="btn ' + (st !== 'checking' && seen.indexOf(s.id) < 0 ? 'btn-gold' : 'spl-soft') + '" data-act="splSee" data-id="' + esc(s.id) + '">' + (st === 'checking' ? 'See' : 'See my score') + '</button>';
       return '<section class="card spl-list' + (s ? ' sent' : '') + '"><div><h2>' + esc(d.L.name) + '</h2><p>' + esc(line) + '</p></div>' + btn + '</section>';
-    }).join('') + '</div>' + acts('<button class="btn btn-glass" data-act="splQuit">Back home</button>');
+    }).join('') + (() => {
+      /* the speed check, every day (JB, Nov 30, 2026) */
+      const sp = spellSpeedToday(P.kid), st = sp ? speedStatus(sp) : null;
+      const btn = !sp ? '<button class="btn btn-gold btn-big" data-act="splSpeed">Start</button>'
+        : '<button class="btn ' + (st === 'done' && seen.indexOf(sp.id) < 0 ? 'btn-gold' : 'spl-soft') + '" data-act="splSpeedSee" data-id="' + esc(sp.id) + '">' + (st === 'done' ? 'See my speed' : 'See') + '</button>';
+      return '<section class="card spl-list spl-speedc' + (sp ? ' sent' : '') + '"><div><h2>Speed check</h2><p>' + esc(sp ? speedLine(sp, true) : 'Copy the sentence as many times as you can in 90 seconds.') + '</p></div>' + btn + '</section>';
+    })() + '</div>' + acts('<button class="btn btn-glass" data-act="splQuit">Back home</button>');
   } else if (P.phase === 'intro') {
+    const pgs = Spelling.paperPages(P.step || 1, P.list).length, boxes = (Spelling.PAPER[P.step || 1] || Spelling.PAPER[1]).boxes;
     body = '<section class="card spl-card"><h1 class="spl-title">' + esc(L.name) + '</h1><p class="spl-how">Get your paper and pencil. Listen to each word, write it down, then tap <b>Next</b>. Tap the speaker to hear a word again.</p>' +
+      /* the printed paper for her step (JB, Nov 30, 2026): each word goes in the box with its number */
+      '<p class="spl-how spl-paperhint">Use your <b>Step ' + (P.step || 1) + '</b> paper: the ' + (P.list === 'k' ? 'Kindergarten page' : pgs > 1 ? pgs + ' Grade 1 pages' : 'Grade 1 page') + '. Each word goes in the ' + (boxes ? 'box' : 'place') + ' with its number.</p>' +
       '<p class="spl-n">' + P.words.length + ' words</p></section>' + acts('<button class="btn btn-gold btn-big" data-act="splGo">Start</button>');
   } else if (P.phase === 'say') {
     const pct = Math.round((100 * P.i) / P.words.length), last = P.i === P.words.length - 1;
     body = '<div class="spl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + P.words.length + '" aria-valuenow="' + P.i + '"><i style="width:' + pct + '%"></i></div>' +
       /* nothing on this screen may spell a word of either list ("the word" did: "the" is the first kindergarten word) */
       '<section class="card spl-card spl-say' + (S.anim ? ' enter' : '') + '"><p class="spl-how">Listen, then write it.</p>' +
+      /* the box the word goes in, on the screen only (JB, Nov 30, 2026; never said: "Word sentence word. No number") */
+      splBoxHTML(P) +
       '<button class="say-btn say-big pulse" data-act="splAgain" aria-label="Say it again">' + ICON.speaker + '</button><p class="spl-again">Say it again</p>' +
       (Speech.ok ? '' : '<p class="spl-noaudio">This device can’t talk. A grown-up can read the word: <b>' + esc(P.words[P.i].w) + '</b>. ' + esc(P.words[P.i].s) + '</p>') + '</section>' +
       acts((P.i ? '<button class="btn btn-glass" data-act="splBack">Back</button>' : '') + '<button class="btn btn-gold btn-big" data-act="splNext">' + (last ? 'I’m done' : 'Next') + '</button>');
@@ -19207,10 +19592,39 @@ function viewSpell() {
       (P.phase === 'photo' ? '<button class="icon-btn spl-drop" data-act="splDrop" data-k="' + k + '" aria-label="Take page ' + (k + 1) + ' again">' + ICON.close + '</button>' : '') + '</figure>').join('');
     body = '<section class="card spl-card"><h1 class="spl-title">' + (P.phase === 'send' ? 'Sending…' : 'Take a picture') + '</h1>' +
       (P.phase === 'send' ? '<p class="spl-how">Sending your ' + (P.photos.length > 1 ? P.photos.length + ' pictures' : 'picture') + (P.sentN ? ' (' + P.sentN + ' sent)' : '') + '.</p><div class="spl-spin" aria-hidden="true"></div>'
+        : P.mode === 'speed' ? '<p class="spl-how">Time’s up! Pencils down. Lay your speed check page flat. Hold the iPad over it so the <b>whole page</b> fits in the picture.</p>'
         : '<p class="spl-how">Lay your paper flat. Hold the iPad over it so the <b>whole page</b> fits in the picture.' + (P.photos.length ? ' More words on another page? Take that page too.' : '') + '</p>') +
       (thumbs ? '<div class="spl-shots">' + thumbs + '</div>' : '') + (P.err ? '<p class="note note-red">' + esc(P.err) + '</p>' : '') + '</section>' +
-      (P.phase === 'photo' ? acts(P.photos.length ? '<button class="btn btn-glass" data-act="splCam">Add a page</button><button class="btn btn-gold btn-big" data-act="splSend">Send</button>'
+      (P.phase === 'photo' ? acts(P.photos.length ? (P.mode === 'speed' ? '' : '<button class="btn btn-glass" data-act="splCam">Add a page</button>') + '<button class="btn btn-gold btn-big" data-act="splSend">Send</button>'
         : '<button class="btn btn-gold btn-big" data-act="splCam">Take a picture</button>') : '');
+  } else if (P.phase === 'wait' && P.mode === 'speed') {
+    const s = splSpeedShown(), st = s ? speedStatus(s) : 'checking';
+    if (s && st === 'done') { P.phase = 'result'; markSpellSeen(s.id); return viewSpell(); }
+    const long = Date.now() - (P.waitAt || Date.now()) > 120000;
+    body = '<section class="card spl-card"><h1 class="spl-title">' + (st === 'error' ? 'Not counted yet' : 'Counting your letters…') + '</h1>' +
+      (st === 'error' ? '<p class="spl-how">A grown-up can ask Claude again in Parents → Reading. Your picture is saved.</p>'
+        : '<div class="spl-spin" aria-hidden="true"></div><p class="spl-how">Claude is reading your speed check. It takes about a minute.' + (long ? ' It’s taking longer today. You can go home: it will be on the Spelling tile.' : '') + '</p>') +
+      '</section>' + acts('<button class="btn btn-glass" data-act="splDayBack">Back to spelling</button>');
+  } else if (P.phase === 'result' && P.mode === 'speed') {
+    const s = splSpeedShown(), x = s && Spelling.speedOf(s);
+    if (!x) { P.phase = 'day'; return viewSpell(); }
+    body = '<section class="card spl-card spl-res spl-speedres"><h1 class="spl-title">Speed check</h1>' +
+      '<p class="spl-big">' + ICON.star + ' ' + Math.round(x.lpm) + '</p><p class="spl-how"><b>letters a minute</b></p>' +
+      '<p class="spl-how">You wrote ' + x.letters + (x.letters === 1 ? ' letter' : ' letters') + ' in 90 seconds.</p>' +
+      (P.look ? '<p class="spl-how">' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '.</p>' + (s.photos && s.photos.length ? splPagesHTML(s) : '') : '') + '</section>' +
+      acts('<button class="btn btn-gold btn-big" data-act="splDayBack">Done</button>');
+  } else if (P.phase === 'speedIntro' || P.phase === 'speedReady' || P.phase === 'speedRun') {
+    if (P.phase === 'speedIntro') {
+      body = '<section class="card spl-card"><h1 class="spl-title">Speed check</h1><p class="spl-how">Get your speed check page and a pencil. When you tap <b>Start</b>, copy the sentence as many times as you can. Stop when the bell rings.</p>' +
+        '<p class="spl-n">90 seconds</p></section>' + acts('<button class="btn btn-gold btn-big" data-act="splSpeedGo">Start</button>');
+    } else if (P.phase === 'speedReady') {
+      body = '<section class="card spl-card spl-clockc"><h1 class="spl-title">Get ready…</h1><p class="spl-how">Copy the sentence as many times as you can.</p><p class="spl-clock" aria-hidden="true">1:30</p></section>';
+    } else {
+      const left = Math.max(0, (P.endAt || Date.now()) - Date.now());
+      body = '<div class="spl-bar spl-clockbar" aria-hidden="true"><i id="splClockBar" style="width:' + ((100 * left) / (Spelling.SPEED_SECS * 1000)).toFixed(2) + '%"></i></div>' +
+        '<section class="card spl-card spl-clockc"><h1 class="spl-title">Go!</h1><p class="spl-how">Copy the sentence as many times as you can.</p>' +
+        '<p class="spl-clock" id="splClock" role="timer" aria-live="off">' + splClock(left) + '</p><p class="spl-how">The bell rings when the time is up.</p></section>';
+    }
   } else if (P.phase === 'wait') {
     const s = splTest(), st = s ? Spelling.status(s) : 'checking';
     if (s && (st === 'check' || st === 'done')) { P.phase = 'result'; markSpellSeen(s.id); return viewSpell(); }
@@ -19242,6 +19656,48 @@ function viewSpell() {
 }
 
 /* ---------- parents: the record, words to check, scoring by hand ---------- */
+/* the writing paper in Parents → Reading (JB, Nov 30, 2026): her step, her neat days in a row, the print buttons, her
+   recent days and her speed checks */
+const GRADE_WORD = { 1: 'first-grade', 2: 'second-grade', 3: 'third-grade' };
+function splDayWords(d) {
+  const p = String(d || '').split('-').map(Number);
+  if (p.length !== 3 || p.some((x) => !isFinite(x))) return String(d || '');
+  try { return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return String(d); }
+}
+function spellPaperHTML(l) {
+  const w = spellWriting(l.id), step = w.step, P = Spelling.PAPER[step] || Spelling.PAPER[1], nm = esc(l.name), kid = esc(l.id);
+  SpellPaper.prepare(l.id);
+  const days = w.days.slice(-7).reverse(), from = Spelling.dayKey(Spelling.WRITE.from);
+  const dayRows = days.map((d) => '<tr><td>' + esc(splDayWords(d.day)) + '</td><td>' + (d.state === 'wait' ? 'Claude is checking' : d.neat + ' of ' + d.words) + '</td><td>' +
+    (d.state === 'neat' ? '<span class="chip chip-ok">Neat day</span>' : d.state === 'not' ? '<span class="chip">Not a neat day</span>' : '–') +
+    (d.up ? ' <span class="chip chip-ok">Up to Step ' + d.up.to + '</span>' : '') + '</td></tr>').join('');
+  const speeds = spellSpeeds(l.id).slice(0, 7);
+  const speedRows = speeds.map((s) => {
+    const st = speedStatus(s), x = Spelling.speedOf(s);
+    return '<tr><td>' + esc(fmtWhen(s.at)) + '</td><td>' + (x ? '<b>' + Math.round(x.lpm) + '</b> letters a minute<div class="muted">' + x.letters + ' letters, ' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '</div>'
+      : st === 'error' ? '<span class="chip chip-warn">Not counted</span><div class="muted">' + esc((s.speedError && s.speedError.why) || '') + '</div><div class="spl-acts"><button class="btn-link" data-act="splSpeedRescore" data-kid="' + kid + '" data-id="' + esc(s.id) + '">Try Claude again</button></div>' : '<span class="chip">Claude is checking</span>') +
+      splPagesHTML(s, true) + '</td></tr>';
+  }).join('');
+  return '<div class="spl-paperpanel"><h4>Writing paper</h4>' +
+    '<p class="sub">' + nm + ' is on <b>Step ' + step + '</b>: ' + esc(stepLines(step)) + ', the size of ' + GRADE_WORD[P.grade] + ' writing paper. <b>Neat days in a row: ' + w.run + ' of ' + Spelling.WRITE.run + '</b>.' +
+    (step < Spelling.WRITE.top ? ' Four neat days in a row move her up to Step ' + (step + 1) + ' (' + esc(stepLines(step + 1)) + ').' : ' Step 3 is the top step.') + '</p>' +
+    '<p class="help">A word is neat when it sits inside its own box and on the green line, its tall letters reach the top line, its small letters stop at the dashes and its tails go below the green line. A capital letter in the middle of a word makes it not neat (it still counts as spelled right). A neat day is one with at least ' + Spelling.WRITE.neat + ' of her 79 words neat, across both lists; only days she does spelling count, and a day that is not neat starts the count over. She never moves back down a step, and the speed check never moves her.</p>' +
+    '<div class="actions spl-printbtns"><button class="btn btn-gold btn-small" data-act="splPrint" data-kid="' + kid + '" data-what="day">Print today’s sheets</button><button class="btn btn-glass btn-small" data-act="splPrint" data-kid="' + kid + '" data-what="week">Print a week</button></div>' +
+    '<p class="help">Today’s sheets are the four pages of Step ' + step + ': the Kindergarten page, the two Grade 1 pages and the speed check. A week is five of them, 20 pages. Print at actual size on A4 paper, or on Letter paper with Fit to page.</p>' +
+    (dayRows ? '<div class="table-wrap"><table class="hist spl-table spl-days"><thead><tr><th>Day</th><th>Neat words</th><th></th></tr></thead><tbody>' + dayRows + '</tbody></table></div>'
+      : '<p class="muted">Neat days count from ' + esc(splDayWords(from)) + '.</p>') +
+    '<h4>Speed checks</h4><p class="help">Each day ' + nm + ' copies “' + esc(Spelling.SENTENCE) + '” as many times as she can in 90 seconds. Her letters a minute are the letters she wrote, less her mistakes, divided by 1.5 (the Iowa Reading Research Center’s copy task). The averages: 19 letters a minute in first grade, 34 in second grade, 47 in third grade (Graham and others, 1998).</p>' +
+    (speedRows ? '<div class="table-wrap"><table class="hist spl-table spl-speeds"><thead><tr><th>When</th><th>Letters a minute</th></tr></thead><tbody>' + speedRows + '</tbody></table></div>' : '<p class="muted">No speed check yet.</p>') +
+    '</div>';
+}
+/* a list's neat words, in Parents */
+function splNeatLine(s) {
+  if (s.voided) return '';
+  const nt = Spelling.neatOf(s);
+  if (nt) return '<div class="muted">Neat words: ' + nt.neat + ' of ' + nt.n + (nt.found ? '' : ' (the printed lines were not found in the picture)') + '</div>';
+  if (!(Date.parse(s.at) >= Date.parse(Spelling.WRITE.from))) return '';
+  return '<div class="muted">Neatness: ' + (s.neatError ? 'not checked yet (' + esc(s.neatError.why || s.neatError.code || '') + ')' : 'Claude is checking it') + '</div>';
+}
 function spellParentHTML(l) {
   if (!spellWanted(l)) return '';
   const every = Store.sessionsFor(l.id, 'spelling', { withVoided: true }).filter((s) => s.kind === 'test');
@@ -19272,7 +19728,7 @@ function spellParentHTML(l) {
       (!t.scored || st === 'error' ? '<button class="btn-link" data-act="splHand" data-id="' + esc(s.id) + '">Score by hand</button>' : '') +
       (st === 'error' ? ' <button class="btn-link" data-act="splRescore" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '">Try Claude again</button>' : '') +
       ' <button class="btn-link" data-act="splVoid" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '">Void</button>';
-    return '<tr' + (s.voided ? ' class="voided"' : '') + '><td>' + esc(fmtWhen(s.at)) + '<div class="muted">' + nm(s) + '</div></td><td>' + (t.scored ? t.right + '/' + t.n : '—') + (stars ? '<div class="spl-starn">' + ICON.star + ' ' + starWord(stars) + '</div>' : '') + (miss ? '<div class="muted">Missed: ' + miss + '</div>' : '') + (rev ? '<div class="muted">Backwards: ' + rev + '</div>' : '') +
+    return '<tr' + (s.voided ? ' class="voided"' : '') + '><td>' + esc(fmtWhen(s.at)) + '<div class="muted">' + nm(s) + '</div></td><td>' + (t.scored ? t.right + '/' + t.n : '—') + (stars ? '<div class="spl-starn">' + ICON.star + ' ' + starWord(stars) + '</div>' : '') + (miss ? '<div class="muted">Missed: ' + miss + '</div>' : '') + (rev ? '<div class="muted">Backwards: ' + rev + '</div>' : '') + splNeatLine(s) +
       splPagesHTML(s, true) + '</td><td>' + stat + '<div class="spl-acts">' + acts + '</div></td></tr>';
   }).join('');
   const more = every.length > 12 ? '<p><button class="btn-link" data-act="splAll">' + (S.spAll ? 'Show the 12 newest' : 'Show all ' + every.length + ' tests') + '</button></p>' : '';
@@ -19280,10 +19736,11 @@ function spellParentHTML(l) {
     '<p class="sub">Each day ' + esc(l.name) + ' writes both lists on paper and sends a picture of each. Claude reads each picture twice, separately, and a word the two readings disagree on waits for you here. A capital is never a mistake, and a letter written backwards or upside down counts as right, with a note.</p>' +
     '<p class="sub">If Claude counted a word the wrong way, tap Fix the score beside that list, then tap the word.</p>' +
     (hasBuddy(l) ? '<p class="sub">Each list earns ' + esc(l.name) + ' stars for her buddy: 1 for finishing it, 3 with 90% of the words right or more, 5 with every word right. A word you decide here counts once you decide it, and a voided list’s stars are taken back.</p>' : '') +
+    spellPaperHTML(l) +
     /* in plain words (JB, Nov 13, 2026: "talk in simple English"): what these words are and what to do */
     (checks.length ? '<h4>' + checks.length + (checks.length === 1 ? ' word for you to decide' : ' words for you to decide') + '</h4>' +
       '<p class="help">Claude couldn’t tell whether ' + (checks.length === 1 ? 'this word was' : 'these words were') + ' spelled right. Look at ' + esc(l.name) + '’s picture or the paper, then tap Spelled right or Spelled wrong. The score is final once you do.</p>' + checkRows : '') + handBox +
-    (rows ? '<div class="table-wrap"><table class="hist spl-table"><thead><tr><th>When</th><th>Score</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more : '<p class="muted">No spelling tests yet.</p>') +
+    (rows ? '<div class="table-wrap"><table class="hist spl-table spl-tests"><thead><tr><th>When</th><th>Score</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more : '<p class="muted">No spelling tests yet.</p>') +
     '<p class="help">Every picture of ' + esc(l.name) + '’s pages is kept for good, a voided test’s too. Tap a page to see it whole.</p></section>';
 }
 /* a word decided here is saved as a fix, a field of its own written once (Spelling.newFix), as on the score screens */
@@ -19327,11 +19784,16 @@ function spellAct(act, t) {
     case 'splSend': splSend(); return true;
     case 'splSee': splResult(t.getAttribute('data-id')); return true;
     case 'splView': if (S.sp) { const id = t.getAttribute('data-id'), s = spellTests(S.sp.kid).find((x) => x.id === id); if (s && Spelling.status(s) !== 'checking') markSpellSeen(id);
-      S.sp.sid = id; S.sp.phase = 'view'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
+      S.sp.mode = 'list'; S.sp.sid = id; S.sp.phase = 'view'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
     case 'splPic': splPicOpen(t.getAttribute('data-src')); return true;
     case 'splPaperOpen': { let pp = null; try { pp = JSON.parse(t.getAttribute('data-paper')); } catch (e) { pp = null; } splPicOpen(t.getAttribute('data-src'), pp); return true; }
     case 'splAll': S.spAll = !S.spAll; Sfx.tap(); render(); return true;
-    case 'splDayBack': if (S.sp) { S.sp.fix = null; S.sp.phase = 'day'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
+    case 'splDayBack': if (S.sp) { splStop(); S.sp.fix = null; S.sp.mode = null; S.sp.phase = 'day'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
+    case 'splSpeed': splSpeedStart(); return true;
+    case 'splSpeedGo': splSpeedGo(); return true;
+    case 'splSpeedSee': splSpeedSee(t.getAttribute('data-id')); return true;
+    case 'splPrint': SpellPaper.print(t.getAttribute('data-kid'), t.getAttribute('data-what')); return true;
+    case 'splSpeedRescore': { const kid = t.getAttribute('data-kid'), s = spellSpeeds(kid).find((x) => x.id === t.getAttribute('data-id')); if (s) { Store.updateSession(kid, s.id, s.at, { rescoreAt: new Date().toISOString() }, 'spelling'); toast('Asked Claude to count it again'); render(); } return true; }
     case 'splFixOpen': splFixOpen(); return true;
     case 'splFixParent': splFixFromParents(t.getAttribute('data-kid'), t.getAttribute('data-id')); return true;
     case 'splFixWord': splFixWord(Number(t.getAttribute('data-i'))); return true;
