@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261130224738";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261202225912";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -5728,10 +5728,16 @@ const Spelling = (() => {
   }
   /* the speed checks of a child: sessions of kind 'speed', newest first */
   const speedOf = (s) => (s && s.speed && typeof s.speed === 'object' && isFinite(Number(s.speed.lpm)) ? s.speed : null);
+  /* how long her first whole copy of the sentence took, in whole seconds (JB, Dec 2, 2026: "shouldn't we at least track
+     how long it took her to write one complete sentence?"): from Go to the tap on Finished the sentence, which she or a
+     grown-up taps on the countdown screen the moment the first copy is done (the clock runs on to the bell). Timed by
+     the app, not read from her page; null when nobody tapped (the bell rang first, or a speed check from before the
+     button). It moves nothing. */
+  const sentenceOf = (s) => { const v = s && s.sentence != null ? Number(s.sentence) : NaN; return isFinite(v) && v >= 0.5 && v <= SPEED_SECS ? Math.round(v) : null; };
 
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
     FIX, fixesOf, newFix, decisions, paperOf,
-    PAPER, LONG, paperPages, boxOf, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf };
+    PAPER, LONG, paperPages, boxOf, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -19272,7 +19278,7 @@ const splClock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return M
 function splSpeedStart() {
   const P = S.sp;
   if (!P || P.look) return;
-  Object.assign(P, { mode: 'speed', list: null, words: [], i: 0, phase: 'speedIntro', photos: [], sid: null, err: '', sending: false, step: spellStepOf(P.kid) });
+  Object.assign(P, { mode: 'speed', list: null, words: [], i: 0, phase: 'speedIntro', photos: [], sid: null, err: '', sending: false, step: spellStepOf(P.kid), sentence: null });
   S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
 }
 function splSpeedGo() {
@@ -19304,6 +19310,20 @@ function splSpeedEnd() {
   P.phase = 'photo'; P.secs = Spelling.SPEED_SECS; S.anim = true;
   Sfx.bell(); render(); window.scrollTo(0, 0);
   after(1600, () => { if (S.sp === P && P.phase === 'photo') Speech.say('Time is up! Pencils down. Now take a picture of your page.'); });
+}
+/* Finished the sentence (JB, Dec 2, 2026: "shouldn't we at least track how long it took her to write one complete
+   sentence?"): she or a grown-up taps it the moment her first copy is done; the seconds since Go are kept with the
+   speed check and the clock runs on to the bell. A tap too soon can be undone until the bell. */
+function splSentence() {
+  const P = S.sp;
+  if (!P || P.mode !== 'speed' || P.phase !== 'speedRun' || P.sentence != null) return;
+  P.sentence = Math.round((Date.now() - P.t0) / 100) / 10;
+  Sfx.pick(); render(); Speech.say('Great! Keep going on the next line.');
+}
+function splSentenceUndo() {
+  const P = S.sp;
+  if (!P || P.mode !== 'speed' || P.phase !== 'speedRun' || P.sentence == null) return;
+  P.sentence = null; Sfx.tap(); render();
 }
 /* a dimmed screen or a trip away from the app: the clock catches up when the page shows again */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sp && S.sp.phase === 'speedRun') splTickNow(); });
@@ -19372,8 +19392,8 @@ async function splSend() {
   }
   if (speed) {
     /* the speed check: a session of its own, never a list, so it never moves her up or down a step */
-    Store.appendSession(P.kid, { id: sid, subject: 'spelling', kind: 'speed', at: P.startAt, secs: P.secs || Spelling.SPEED_SECS, step: P.step || 1,
-      photos: paths, sentAt: new Date().toISOString(), dev: spellDevice() });
+    Store.appendSession(P.kid, Object.assign({ id: sid, subject: 'spelling', kind: 'speed', at: P.startAt, secs: P.secs || Spelling.SPEED_SECS, step: P.step || 1,
+      photos: paths, sentAt: new Date().toISOString(), dev: spellDevice() }, P.sentence != null ? { sentence: P.sentence } : {}));
     P.sending = false; P.phase = 'wait'; P.waitAt = Date.now(); P.photos = [];
     releaseScreen(); Sfx.complete(); render();
     return;
@@ -19542,7 +19562,8 @@ function speedLine(s, kid) {
   const st = speedStatus(s), x = Spelling.speedOf(s);
   if (st === 'checking') return 'Claude is checking it';
   if (st === 'error') return kid ? 'Waiting for a grown-up' : 'Not counted yet: ask Claude again in Parents → Reading';
-  return Math.round(x.lpm) + ' letters a minute' + (kid ? '' : ' (' + x.letters + ' letters, ' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + ')');
+  const one = Spelling.sentenceOf ? Spelling.sentenceOf(s) : null;
+  return Math.round(x.lpm) + ' letters a minute' + (kid ? '' : ' (' + x.letters + ' letters, ' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + ')') + (one ? ' · one sentence in ' + one + ' seconds' : '');
 }
 
 /* ---------- the screens ---------- */
@@ -19648,6 +19669,7 @@ function viewSpell() {
     body = '<section class="card spl-card spl-res spl-speedres"><h1 class="spl-title">Speed check</h1>' +
       '<p class="spl-big">' + ICON.star + ' ' + Math.round(x.lpm) + '</p><p class="spl-how"><b>letters a minute</b></p>' +
       '<p class="spl-how">You wrote ' + x.letters + (x.letters === 1 ? ' letter' : ' letters') + ' in 90 seconds.</p>' +
+      (Spelling.sentenceOf(s) ? '<p class="spl-how">Your first sentence took ' + Spelling.sentenceOf(s) + ' seconds.</p>' : '') +
       (P.look ? '<p class="spl-how">' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '.</p>' + (s.photos && s.photos.length ? splPagesHTML(s) : '') : '') + '</section>' +
       acts('<button class="btn btn-gold btn-big" data-act="splDayBack">Done</button>');
   } else if (P.phase === 'speedIntro' || P.phase === 'speedReady' || P.phase === 'speedRun') {
@@ -19658,9 +19680,13 @@ function viewSpell() {
       body = '<section class="card spl-card spl-clockc"><h1 class="spl-title">Get ready…</h1><p class="spl-how">Copy the sentence as many times as you can.</p><p class="spl-clock" aria-hidden="true">1:30</p></section>';
     } else {
       const left = Math.max(0, (P.endAt || Date.now()) - Date.now());
+      const one = P.sentence != null;
       body = '<div class="spl-bar spl-clockbar" aria-hidden="true"><i id="splClockBar" style="width:' + ((100 * left) / (Spelling.SPEED_SECS * 1000)).toFixed(2) + '%"></i></div>' +
         '<section class="card spl-card spl-clockc"><h1 class="spl-title">Go!</h1><p class="spl-how">Copy the sentence as many times as you can.</p>' +
-        '<p class="spl-clock" id="splClock" role="timer" aria-live="off">' + splClock(left) + '</p><p class="spl-how">The bell rings when the time is up.</p></section>';
+        '<p class="spl-clock" id="splClock" role="timer" aria-live="off">' + splClock(left) + '</p>' +
+        (one ? '<p class="spl-how spl-onedone">One sentence: <b>' + Math.round(P.sentence) + ' seconds</b>. Keep going!</p>' : '<p class="spl-how">The bell rings when the time is up.</p>') + '</section>' +
+        /* the moment her first copy is done (JB, Dec 2, 2026); the clock runs on to the bell */
+        acts(one ? '<button class="btn btn-glass" data-act="splSentenceUndo">Tapped too soon? Undo</button>' : '<button class="btn btn-gold btn-big" data-act="splSentence">Finished the sentence</button>');
     }
   } else if (P.phase === 'wait') {
     const s = splTest(), st = s ? Spelling.status(s) : 'checking';
@@ -19711,7 +19737,8 @@ function spellPaperHTML(l) {
   const speeds = spellSpeeds(l.id).slice(0, 7);
   const speedRows = speeds.map((s) => {
     const st = speedStatus(s), x = Spelling.speedOf(s);
-    return '<tr><td>' + esc(fmtWhen(s.at)) + '</td><td>' + (x ? '<b>' + Math.round(x.lpm) + '</b> letters a minute<div class="muted">' + x.letters + ' letters, ' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '</div>'
+    const one = Spelling.sentenceOf(s);
+    return '<tr><td>' + esc(fmtWhen(s.at)) + '</td><td>' + (x ? '<b>' + Math.round(x.lpm) + '</b> letters a minute<div class="muted">' + x.letters + ' letters, ' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '</div>' + (one ? '<div class="muted">One sentence: ' + one + ' seconds</div>' : '')
       : st === 'error' ? '<span class="chip chip-warn">Not counted</span><div class="muted">' + esc((s.speedError && s.speedError.why) || '') + '</div><div class="spl-acts"><button class="btn-link" data-act="splSpeedRescore" data-kid="' + kid + '" data-id="' + esc(s.id) + '">Try Claude again</button></div>' : '<span class="chip">Claude is checking</span>') +
       splPagesHTML(s, true) + '</td></tr>';
   }).join('');
@@ -19828,6 +19855,8 @@ function spellAct(act, t) {
     case 'splDayBack': if (S.sp) { splStop(); S.sp.fix = null; S.sp.mode = null; S.sp.phase = 'day'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
     case 'splSpeed': splSpeedStart(); return true;
     case 'splSpeedGo': splSpeedGo(); return true;
+    case 'splSentence': splSentence(); return true;
+    case 'splSentenceUndo': splSentenceUndo(); return true;
     case 'splSpeedSee': splSpeedSee(t.getAttribute('data-id')); return true;
     case 'splPrint': if (S.view === 'spell') splPrintKeep(S.sp); SpellPaper.print(t.getAttribute('data-kid'), t.getAttribute('data-what')); return true;
     case 'splPrintGate': splPrintGate(); return true;
