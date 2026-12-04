@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261202225912";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261204154442";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1776,6 +1776,20 @@ table.hist.spl-table { min-width: 0; }
 .spl-light-tip { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .spl-light.zoom .spl-light-tip { display: none; }
 .spl-check .spl-pages.small { margin-top: 6px; }
+/* her sheet (JB, Dec 4, 2026: "a button within the see my score page that says see my sheet"): the quiet button on her
+   score screens, and her pages big on a screen of their own, each whole, as wide as the card and no taller than most
+   of the screen */
+.spl-sheetbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; }
+.spl-sheetbtn svg { width: 22px; height: 22px; flex: none; }
+.spl-sheet { align-items: stretch; }
+.spl-sheet .spl-title, .spl-sheet .spl-how, .spl-sheet .spl-fixtip { align-self: center; }
+.spl-sheetpages { width: 100%; gap: 18px; }
+.spl-sheetpages .spl-page { width: auto; max-width: 100%; }
+/* no taller than the screen less the title above and Back below, so one page and its Back button fit on an iPad held
+   either way; never under 260 pixels */
+.spl-sheetpages .spl-page img, .spl-sheetpages canvas.spl-paper { width: auto; height: auto; max-width: 100%; max-height: max(260px, calc(100vh - 380px)); }
+.spl-sheetpages .spl-page span { font-size: 16px; }
+.spl-sheetpages .spl-page.none { width: min(100%, 420px); }
 /* the view-only form's list of earlier tests */
 .spl-earlier { display: grid; gap: 4px; padding: 16px 18px; min-height: 0 !important; }
 .spl-earlier h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(20px, 2.8vw, 26px); color: var(--card-ink); }
@@ -14990,6 +15004,8 @@ const ICON = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1.6 6-1.6 9 .6 3-2.2 6-2.2 9-.6v13.6c-3-1.6-6-1.6-9 .6-3-2.2-6-2.2-9-.6z"/><path d="M12 6.1v13.6"/></svg>',
+  /* a sheet of paper with writing lines: her spelling page (See my sheet) */
+  sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h7M9 15.5h7M9 19h4"/></svg>',
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>',
   math: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#FFB020"/><path d="M11 13h8M15 9v8M23 13h7M11 27l6 6M17 27l-6 6M23 27h7M23 33h7" stroke="#3A2200" stroke-width="3" stroke-linecap="round"/></svg>',
   reading: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#FF6A3D"/><path d="M8 12c4-2 8-2 12 1 4-3 8-3 12-1v17c-4-2-8-2-12 1-4-3-8-3-12-1z" fill="#fff"/><path d="M20 13v17" stroke="#C2441E" stroke-width="2"/><text x="14" y="25" font-family="Andika, sans-serif" font-weight="700" font-size="9" fill="#C2441E" text-anchor="middle">A</text><text x="26" y="25" font-family="Andika, sans-serif" font-weight="700" font-size="9" fill="#C2441E" text-anchor="middle">a</text></svg>',
@@ -17269,12 +17285,27 @@ let lastNarrow = chartNarrow();
 if (typeof window !== 'undefined') window.addEventListener('resize', () => { const n = chartNarrow(); if (n !== lastNarrow) { lastNarrow = n; if (S.view === 'parent') render(); } });
 
 /* ---------- level history ---------- */
+/* The level a move up is drawn at: the level it moved the child to, unless the child never worked on that level because
+   the very next sheet or level test in the subject was on another one (a record repair or a grown-up changed the level
+   first); then the level the child went on to work on. JB, Dec 4, 2026, on Andi's clock chart, where her move up at
+   2:29pm on Nov 24 to ‘How many minutes?’ (the next level then, before the four levels in between were put in) was put
+   back to ‘Minutes in the same hour’ by a record repair at his word 35 minutes later, before she did a sheet on it: "That
+   blip is an unfair anomaly and not her fault". tools/dashboard.js draws the parents' dashboard's chart and the
+   Percentiles page by the same rule. asc: the subject's sheets, oldest first; n: the move's place in it. */
+function upLevelIndex(E, asc, n) {
+  for (let k = n + 1; k < asc.length; k++) {
+    if (asc[k].kind === 'placement') break;
+    const j = E.levelIndex(asc[k].levelId);
+    if (j >= 0) return j;
+  }
+  return E.levelIndex(asc[n].to);
+}
 function levelHistory(E, sessions, t) {
-  const by = new Map();
-  sessions.slice().sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach((s) => {
+  const by = new Map(), asc = sessions.slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  asc.forEach((s, n) => {
     let i = E.levelIndex(s.levelId);
     if (i < 0) return;
-    if (s.change === 'up' && s.to && !s.undoneAt && E.levelIndex(s.to) >= 0) i = E.levelIndex(s.to);
+    if (s.change === 'up' && s.to && !s.undoneAt && E.levelIndex(s.to) >= 0) i = upLevelIndex(E, asc, n);
     const k = dayKey(new Date(s.at)), cur = by.get(k) || { k, i: -1, n: 0, place: false };
     if (s.kind === 'placement') { cur.place = true; cur.i = i; } else { cur.i = Math.max(cur.i, i); cur.n++; }
     by.set(k, cur);
@@ -19018,21 +19049,48 @@ function splPaperDraw(cv, img, pp, max) {
   g.restore();
   cv.setAttribute('data-drawn', '1');
 }
-/* the pages of a test for the fix card: her paper where the scorer found it, else the picture */
-function splPaperHTML(s) {
+/* the pages of a test for the fix card: her paper where the scorer found it, else the picture. big: for her sheet's own
+   screen (See my sheet, below), each page as wide as the card and named "Page 1", "Page 2" */
+function splPaperHTML(s, big) {
   const ps = (s && Array.isArray(s.photos)) ? s.photos : [];
   if (!ps.length) return '';
-  return '<div class="spl-pages spl-papers">' + ps.map((p, k) => {
-    const x = SpellPics.want(p), pp = Spelling.paperOf(s, k), name = 'Page ' + (k + 1);
+  return '<div class="spl-pages spl-papers' + (big ? ' spl-sheetpages' : '') + '">' + ps.map((p, k) => {
+    const x = SpellPics.want(p), pp = Spelling.paperOf(s, k), name = 'Page ' + (k + 1), seen = big ? name : name + ', her paper';
+    /* on her sheet's own screen a page is named only when there is more than one */
+    const tag = big && ps.length === 1 ? '' : '<span>' + seen + '</span>';
     if (x.state !== 'ok') {
       const why = x.state === 'loading' ? 'Loading…' : x.state === 'failed' ? 'Couldn’t load it. Check the internet.' : 'It comes with the next sync.';
       return '<div class="spl-page none"><b>' + name + '</b><small>' + why + '</small></div>';
     }
-    if (!pp) return '<button class="spl-page" data-act="splPic" data-src="' + esc(x.url) + '" aria-label="' + name + ', bigger"><img src="' + esc(x.url) + '" alt="' + name + '"><span>' + name + '</span></button>';
+    if (!pp) return '<button class="spl-page" data-act="splPic" data-src="' + esc(x.url) + '" aria-label="' + name + ', bigger"><img src="' + esc(x.url) + '" alt="' + name + '">' + (big && ps.length === 1 ? '' : '<span>' + name + '</span>') + '</button>';
     const z = splPaperSize(pp, SPL_PAPER_SMALL);
-    return '<button class="spl-page spl-paperbtn" data-act="splPaperOpen" data-src="' + esc(x.url) + '" data-paper="' + esc(JSON.stringify(pp)) + '" aria-label="' + name + ', her paper, bigger">' +
-      '<canvas class="spl-paper" data-paper="' + esc(JSON.stringify(pp)) + '" data-src="' + esc(x.url) + '" width="' + z.w + '" height="' + z.h + '" role="img" aria-label="' + name + ', her paper"></canvas><span>' + name + ', her paper</span></button>';
+    return '<button class="spl-page spl-paperbtn" data-act="splPaperOpen" data-src="' + esc(x.url) + '" data-paper="' + esc(JSON.stringify(pp)) + '" aria-label="' + seen + ', bigger">' +
+      '<canvas class="spl-paper" data-paper="' + esc(JSON.stringify(pp)) + '" data-src="' + esc(x.url) + '" width="' + z.w + '" height="' + z.h + '" role="img" aria-label="' + seen + '"></canvas>' + tag + '</button>';
   }).join('') + '</div>';
+}
+
+/* ---------- her sheet (JB, Dec 4, 2026) ----------
+   "Where is the picture? Each of the spelling sheets and the timed sheet should have a button within the see my score
+   page that says see my sheet or something." Her score screen for each list and her speed check's screen have See my
+   sheet, which opens the pictures she took, big, on a screen of their own: her paper cut out of the picture and turned
+   upright where the scorer found it, else the picture as she took it; a tap shows a page whole over the screen, to zoom
+   in. The grown-ups' view of a list has it too (See Andi's sheet), near the top, as her pages sit at the foot of that
+   screen. Not while a grown-up is fixing the score: the card for a word shows her paper then. */
+const splSheetTest = (P) => (P && P.sid ? (P.mode === 'speed' ? spellSpeeds(P.kid) : spellTests(P.kid)).find((x) => x.id === P.sid) || null : null);
+function splSheetBtn(s, l, mine) {
+  const n = s && Array.isArray(s.photos) ? s.photos.length : 0;
+  if (!n) return '';
+  return '<button class="btn spl-soft spl-sheetbtn" data-act="splSheet">' + ICON.sheet + '<span>' + esc((mine ? 'See my sheet' : 'See ' + l.name + '’s sheet') + (n > 1 ? 's' : '')) + '</span></button>';
+}
+function splSheetOpen() {
+  const P = S.sp, s = splSheetTest(P);
+  if (!P || !s || !Array.isArray(s.photos) || !s.photos.length || splFixing(P)) return;
+  P.sheetBack = P.phase; P.phase = 'sheet'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
+}
+function splSheetBack() {
+  const P = S.sp;
+  if (!P) return;
+  P.phase = P.sheetBack || 'day'; P.sheetBack = ''; S.anim = false; Sfx.tap(); render(); window.scrollTo(0, 0);
 }
 /* after each redraw: draw her paper into each new canvas */
 function splAfterRender(root) {
@@ -19570,7 +19628,11 @@ function speedLine(s, kid) {
 function viewSpell() {
   const P = S.sp, l = (P && Store.learner(P.kid)) || { name: '' };
   if (!P) return viewHome();
-  const L = P.list ? Spelling.BY[P.list] : null;
+  /* the list in the title bar: the list on the screen (a list's score names its own list), none on the day's screen or
+     the speed check's, which a list looked at before could otherwise name (the speed check's screen said "Grade 1
+     words" after her grade 1 score, Dec 4, 2026) */
+  const shown = P.sid && P.mode !== 'speed' ? spellTests(P.kid).find((x) => x.id === P.sid) : null;
+  const L = P.mode === 'speed' || P.phase === 'day' ? null : Spelling.BY[(shown && shown.list) || P.list] || null;
   const head = '<div class="hud"><button class="icon-btn" data-act="splQuit" aria-label="Stop">' + ICON.close + '</button><div class="hud-title" style="--acc:var(--sub-spell)">' + miniBuddy(l) +
     '<div><b>' + esc(l.name) + ' spells</b><small><span class="sub-chip">Spelling</span> ' + (L ? esc(L.name) : P.mode === 'speed' ? 'Speed check' : 'Today’s lists') + '</small></div></div></div>';
   let body = '';
@@ -19603,6 +19665,7 @@ function viewSpell() {
       '<h1 class="spl-title">' + esc((Spelling.BY[s.list] && Spelling.BY[s.list].name) || s.listName || s.list) + '</h1><p class="spl-how">' + esc(fmtWhen(s.at)) + '</p>' +
       (s.voided ? '<p class="spl-how">This list was voided: it is off the record.</p>' : '') +
       (t.scored ? '<p class="spl-big">' + ICON.star + ' ' + t.right + ' / ' + t.n + '</p>' : '<p class="spl-how">' + (st === 'error' ? 'Not scored yet. Score it in Parents → Reading.' : 'Claude is checking it.') + '</p>') +
+      (fixing ? '' : splSheetBtn(s, l, false)) +
       /* said to a parent in plain words (JB, Nov 13, 2026: "talk in simple English"): the master copy is the parents' */
       (t.check && !fixing && !s.voided ? '<p class="spl-how">Claude couldn’t tell whether ' + (t.check === 1 ? 'this one was' : 'these were') + ' spelled right, so ' + (t.check === 1 ? 'it is' : 'they are') + ' for you to decide: tap Fix the score, then ' + (t.check === 1 ? 'the word' : 'each word') + '.</p>' : '') +
       (t.scored ? splGroupsHTML(t, fixing, true) : '') + (rev ? '<p class="spl-how">Right, but written backwards: ' + rev + '.</p>' : '') +
@@ -19655,6 +19718,16 @@ function viewSpell() {
       (thumbs ? '<div class="spl-shots">' + thumbs + '</div>' : '') + (P.err ? '<p class="note note-red">' + esc(P.err) + '</p>' : '') + '</section>' +
       (P.phase === 'photo' ? acts(P.photos.length ? (P.mode === 'speed' ? '' : '<button class="btn btn-glass" data-act="splCam">Add a page</button>') + '<button class="btn btn-gold btn-big" data-act="splSend">Send</button>'
         : '<button class="btn btn-gold btn-big" data-act="splCam">Take a picture</button>') : '');
+  } else if (P.phase === 'sheet') {
+    /* her sheet, big (See my sheet, above): her own words on her screens, "Andi's sheet" on the grown-ups' view */
+    const s = splSheetTest(P), n = s && Array.isArray(s.photos) ? s.photos.length : 0;
+    if (!n) { P.phase = P.sheetBack || 'day'; P.sheetBack = ''; return viewSpell(); }
+    const mine = P.sheetBack === 'result' && !P.look;
+    const what = P.mode === 'speed' ? 'Speed check' : ((Spelling.BY[s.list] && Spelling.BY[s.list].name) || s.listName || s.list);
+    body = '<section class="card spl-card spl-sheet"><h1 class="spl-title">' + (mine ? 'My sheet' : esc(l.name) + '’s sheet') + (n > 1 ? 's' : '') + '</h1>' +
+      '<p class="spl-how">' + esc(what) + ' · ' + esc(fmtWhen(s.at)) + '</p>' + splPaperHTML(s, true) +
+      '<p class="spl-fixtip">Tap ' + (n > 1 ? 'a page' : 'the page') + ' to see it bigger and zoom in.</p></section>' +
+      acts('<button class="btn btn-gold btn-big" data-act="splSheetBack">' + (!mine ? 'Back to the score' : P.mode === 'speed' ? 'Back to my speed' : 'Back to my score') + '</button>');
   } else if (P.phase === 'wait' && P.mode === 'speed') {
     const s = splSpeedShown(), st = s ? speedStatus(s) : 'checking';
     if (s && st === 'done') { P.phase = 'result'; markSpellSeen(s.id); return viewSpell(); }
@@ -19670,7 +19743,8 @@ function viewSpell() {
       '<p class="spl-big">' + ICON.star + ' ' + Math.round(x.lpm) + '</p><p class="spl-how"><b>letters a minute</b></p>' +
       '<p class="spl-how">You wrote ' + x.letters + (x.letters === 1 ? ' letter' : ' letters') + ' in 90 seconds.</p>' +
       (Spelling.sentenceOf(s) ? '<p class="spl-how">Your first sentence took ' + Spelling.sentenceOf(s) + ' seconds.</p>' : '') +
-      (P.look ? '<p class="spl-how">' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '.</p>' + (s.photos && s.photos.length ? splPagesHTML(s) : '') : '') + '</section>' +
+      /* the master copy shows her page right here; her iPad has See my sheet (JB, Dec 4, 2026) */
+      (P.look ? '<p class="spl-how">' + x.mistakes + (x.mistakes === 1 ? ' mistake' : ' mistakes') + '; ' + esc(Spelling.speedGrade(x.lpm)) + '.</p>' + (s.photos && s.photos.length ? splPagesHTML(s) : '') : splSheetBtn(s, l, true)) + '</section>' +
       acts('<button class="btn btn-gold btn-big" data-act="splDayBack">Done</button>');
   } else if (P.phase === 'speedIntro' || P.phase === 'speedReady' || P.phase === 'speedRun') {
     if (P.phase === 'speedIntro') {
@@ -19707,6 +19781,8 @@ function viewSpell() {
       /* her stars for this list (JB, Nov 15, 2026): 1 for finishing it, 3 for 90% or more, 5 for every word */
       (stars ? '<p class="spl-stars"><span class="star-chip">' + ICON.star + '+' + stars + '</span> ' + (stars === 5 ? 'Every word right: 5 stars!' : stars === 3 ? 'Almost every word right: 3 stars!' : '1 star for finishing!') + '</p>' : '') +
       (rev ? '<p class="spl-how">Right, but written backwards: ' + rev + '.</p>' : '') +
+      /* the pictures she took (JB, Dec 4, 2026: "a button within the see my score page that says see my sheet") */
+      (fixing ? '' : splSheetBtn(s, l, true)) +
       /* the words she spelled right and the words she missed, each missed word spelled right, to look at (JB, Nov 13,
          2026: "Take them out and show the words"; Nov 26: "break down correctly spelled words and incorrectly spelled
          words into two columns or groups"); what she wrote is not shown to her */
@@ -19850,6 +19926,8 @@ function spellAct(act, t) {
     case 'splView': if (S.sp) { const id = t.getAttribute('data-id'), s = spellTests(S.sp.kid).find((x) => x.id === id); if (s && Spelling.status(s) !== 'checking') markSpellSeen(id);
       S.sp.mode = 'list'; S.sp.sid = id; S.sp.phase = 'view'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
     case 'splPic': splPicOpen(t.getAttribute('data-src')); return true;
+    case 'splSheet': splSheetOpen(); return true;
+    case 'splSheetBack': splSheetBack(); return true;
     case 'splPaperOpen': { let pp = null; try { pp = JSON.parse(t.getAttribute('data-paper')); } catch (e) { pp = null; } splPicOpen(t.getAttribute('data-src'), pp); return true; }
     case 'splAll': S.spAll = !S.spAll; Sfx.tap(); render(); return true;
     case 'splDayBack': if (S.sp) { splStop(); S.sp.fix = null; S.sp.mode = null; S.sp.phase = 'day'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
