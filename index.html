@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261204154442";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261206191252";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -318,6 +318,32 @@ button { cursor: pointer; touch-action: manipulation; border: 0; background: non
 .two-clocks .arrow { font-family: var(--font-display); font-size: clamp(28px, 4vw, 44px); color: #7186AE; flex: 0 0 auto; }
 .card.m-keypad .two-clocks .clock-wrap, .two-clocks .clock-wrap { width: 100%; }
 .ask-time { font-family: var(--font-read); font-weight: 700; font-size: clamp(24px, 3.6vw, 32px); color: #1D4FA8; text-align: center; }
+/* the hours-and-minutes levels (Dec 6, 2026): start, one hour later and end in a line; the hour marked on the way */
+.three-wrap { container: three / inline-size; width: 100%; }
+.three-clocks { display: flex; align-items: center; justify-content: center; gap: 6px 6px; width: 100%; }
+.three-clocks .tc { display: flex; flex-direction: column; align-items: center; width: min(240px, calc((100% - 150px) / 3), calc(100vh - 500px)); width: min(240px, calc((100% - 150px) / 3), calc(100dvh - 500px)); min-width: 96px; }
+.three-clocks small { display: block; text-align: center; font-weight: 900; color: var(--card-soft); font-size: clamp(13px, 1.8vw, 18px); margin-bottom: 4px; white-space: nowrap; }
+.three-clocks .mid small { color: #1D4FA8; }
+.three-clocks .mid .cf-face { fill: #EEF6FF; }
+.three-clocks .arr { display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; color: #7186AE; }
+.three-clocks .arr b { font-family: var(--font-read); font-weight: 700; font-size: clamp(14px, 1.9vw, 20px); color: #1D4FA8; white-space: nowrap; }
+.three-clocks .arr span { font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 40px); line-height: 1; }
+.card.m-keypad .three-clocks .clock-wrap, .card.m-choice .three-clocks .clock-wrap, .three-clocks .clock-wrap { width: 100%; }
+/* where a line of three would make the clocks small, the end goes on the next line and every clock is bigger */
+@container three (max-width: 639px) {
+  .three-clocks { flex-wrap: wrap; row-gap: 10px; }
+  .three-clocks .tc { width: min(210px, calc((100% - 84px) / 2), calc((100vh - 490px) / 2)); width: min(210px, calc((100% - 84px) / 2), calc((100dvh - 490px) / 2)); min-width: 110px; }
+}
+.three-wrap + .seq { font-size: clamp(40px, 6vw, 66px); }
+.card.m-choice .two-clocks .clock-wrap { width: 100%; }
+.clock-col { display: flex; flex-direction: column; align-items: center; }
+.clock-lab { display: block; text-align: center; font-weight: 900; color: var(--card-soft); font-size: clamp(15px, 2vw, 20px); margin-bottom: 4px; }
+.hm-line { align-items: center; row-gap: 6px; }
+.hm-line .box { min-width: 1.3em; }
+.hm-line .box.active, .seq .box.active { border-style: solid; border-color: #3D7BEA; }
+.hm-big { font-size: clamp(34px, 6vw, 60px); }
+.ch.ch-phrase { font-family: var(--font-read); font-weight: 700; font-size: clamp(22px, 3.2vw, 30px); min-width: min(100%, 300px); min-height: 72px; border-radius: 999px; padding: 8px 26px; line-height: 1.15; }
+.choices.v-phrase { flex-direction: column; align-items: center; }
 
 /* ---------- answer pad ---------- */
 .pad { display: flex; flex-direction: column; gap: 14px; min-width: 0; justify-content: center; }
@@ -735,6 +761,7 @@ details.more[open] > summary h3::after { content: " −"; }
   .key { min-height: clamp(56px, 7.6vh, 80px); }
   .card.m-keypad .clock-wrap { width: min(100%, 170px); }
   .card.m-clockset .clock-wrap { width: min(100%, 290px); }
+  .hm-line { font-size: 40px; gap: 8px; }
   .clock-row { gap: 12px 18px; }
   .clock-row .seq { font-size: 44px; }
 }
@@ -4710,6 +4737,9 @@ const TimeCurriculum = (() => {
     return Object.assign({ kind, mode, answer, prompt, say, key, fam, data: { answer } }, extra || {});
   }
   const SPOKEN_TIME = (v) => (mOf(v) === 0 ? hOf(v) + ' o’clock' : hOf(v) + ' ' + (mOf(v) < 10 ? 'oh ' + mOf(v) : mOf(v)));
+  /* a time between two clocks in hours and minutes, stored as hours * 100 + minutes (1 hour 25 minutes is 125) */
+  const fmtHM = (v) => { const h = Math.floor(v / 100), m = v % 100; return h === 0 ? m + ' minutes' : h + (h === 1 ? ' hour' : ' hours') + (m ? ' ' + m + ' minutes' : ''); };
+  const LESS = 'Less than 1 hour', EXACT = 'Exactly 1 hour', MORE = 'More than 1 hour';
 
   const AMPM = [
     ['You eat breakfast.', '🥣', 700, 'a.m.'], ['You go to bed.', '🛏️', 800, 'p.m.'], ['School starts.', '🏫', 830, 'a.m.'],
@@ -4839,6 +4869,55 @@ const TimeCurriculum = (() => {
       return mk('acrossUnder', 'keypad', d, { t: 'two', from: start, to: end }, 'How many minutes from ' + SPOKEN_TIME(start) + ' to ' + SPOKEN_TIME(end) + '?',
         'au:' + start + '-' + end, 'acrossUnder', { input: 'min', data: { answer: d, start, end, toHour: 60 - m, after: e } });
     },
+    /* JB, Dec 6, 2026, on Andi and ‘An hour or more’: "you cannot expect her to add 60 to whatever the numbers are.
+       She just is not there yet ... There are too many concepts that are getting conflated here". From here a time of
+       an hour or more is said the way a clock shows it, in hours and minutes ("1 hour and 25 minutes"), and never
+       needs adding 60: one idea a level, built on his own steps (one hour after the start; is the end before, on or
+       after it; then count the long hand). Changing hours into minutes (60 + 25 = 85) is grade 4 work (4.MD.A.1) and
+       comes after, in the grade 4 levels. */
+    hourLater() {
+      const h = ri(1, 12), m = ri(0, 11) * 5, start = V(h, m), v = V(h + 1, m);
+      const extra = [V(h, m === 55 ? 50 : m + 5), V(h + 2, m), V(h - 1, m), swapped(start)];
+      return mk('hourLater', 'choice', v, { t: 'clock', v: start, label: 'Start', text: 'Which clock shows 1 hour later?' }, 'Which clock shows one hour after ' + SPOKEN_TIME(start) + '?',
+        'hl:' + start, 'hourLater' + (m === 0 ? 'o' : ''), { choices: timeChoices(v, extra), view: 'clock', data: { answer: v, start } });
+    },
+    hourCompare() {
+      const r = ri(1, 10), h = ri(1, 10);
+      let m, d;
+      if (r === 1) { m = ri(0, 8) * 5; d = ri(2, (55 - m) / 5) * 5; }
+      /* the trap: the short hand has moved on to the next number, but the long hand has not come all the way round */
+      else if (r <= 4) { m = ri(5, 11) * 5; d = ri((65 - m) / 5, 11) * 5; }
+      else if (r <= 6) { m = ri(0, 11) * 5; d = 60; }
+      else { m = ri(0, 11) * 5; d = ri(13, 18) * 5; }
+      const start = V(h, m), end = addMin(start, d), ans = d < 60 ? LESS : d === 60 ? EXACT : MORE;
+      return mk('hourCompare', 'choice', ans, { t: 'two', from: start, to: end, text: 'How long is it?' },
+        'From ' + SPOKEN_TIME(start) + ' to ' + SPOKEN_TIME(end) + '. Is it less than 1 hour, exactly 1 hour, or more than 1 hour?',
+        'hc:' + start + '-' + end, 'hourCompare' + (d < 60 ? 'l' : d === 60 ? 'e' : 'm'),
+        { choices: [LESS, EXACT, MORE], keepOrder: true, view: 'phrase', data: { answer: ans, start, end, d, later: addMin(start, 60) } });
+    },
+    hourThen() {
+      const h = ri(1, 10), m = ri(0, 11) * 5, start = V(h, m), mid = V(h + 1, m), n = ri(1, 9) * 5, end = addMin(mid, n);
+      return mk('hourThen', 'keypad', n, { t: 'three', from: start, mid, to: end, text: '1 hour and how many minutes?' },
+        'From ' + SPOKEN_TIME(start) + ' to ' + SPOKEN_TIME(end) + ' is 1 hour and how many minutes?',
+        'hn:' + start + '-' + end, 'hourThen' + (m + n >= 60 ? 'x' : ''), { input: 'min', pre: '1 hour and', data: { answer: n, start, mid, end } });
+    },
+    hoursMins() {
+      const r = ri(1, 10), h = ri(1, 10);
+      let m, d;
+      if (r === 1) { m = ri(0, 8) * 5; d = ri(2, (55 - m) / 5) * 5; }
+      else if (r <= 4) { m = ri(5, 11) * 5; d = ri((65 - m) / 5, 11) * 5; }
+      else if (r === 5) { m = ri(0, 11) * 5; d = 60; }
+      else { m = ri(0, 11) * 5; d = 60 + ri(1, 9) * 5; }
+      const start = V(h, m), end = addMin(start, d), ans = Math.floor(d / 60) * 100 + (d % 60);
+      return mk('hoursMins', 'keypad', ans, { t: 'two', from: start, to: end, text: 'How long is it?' }, 'How long is it from ' + SPOKEN_TIME(start) + ' to ' + SPOKEN_TIME(end) + '?',
+        'hm:' + start + '-' + end, 'hoursMins' + (d < 60 ? 'u' : 'o'), { input: 'hm', data: { answer: ans, start, end, d, later: addMin(start, 60) } });
+    },
+    /* grade 4 (4.MD.A.1: an hour said in minutes): 1 hour is 60 minutes, then count on by 5s for the rest */
+    hrToMin() {
+      const n = ri(0, 11) * 5, words = n ? '1 hour and ' + n + ' minutes' : '1 hour';
+      return mk('hrToMin', 'keypad', 60 + n, { t: 'hm', words, text: 'How many minutes is it?' }, 'How many minutes is ' + words + '?',
+        'hx:' + n, 'hrToMin', { input: 'min', data: { answer: 60 + n, n, words } });
+    },
     hourPlus() {
       let m, e;
       if (ri(1, 4) === 1) { m = 0; e = ri(0, 6) * 5; } else { do { m = ri(1, 11) * 5; e = m + ri(0, 6) * 5; } while (e > 55); }
@@ -4885,8 +4964,25 @@ const TimeCurriculum = (() => {
   L('sameHour', 'minutes', 'G3', 'Minutes in the same hour', 'Same hour', 14, { step: true });
   L('toHour', 'minutes', 'G3', 'Minutes to the next hour', 'To the hour', 16, { step: true });
   L('acrossUnder', 'minutes', 'G3', 'Across the hour, under an hour', 'Across the hour', 18, { step: true });
-  L('hourPlus', 'minutes', 'G3', 'An hour or more', 'An hour or more', 18, { step: true });
-  L('interval', 'minutes', 'G3', 'How many minutes?', 'Minutes between', 18);
+  L('hourLater', 'minutes', 'G3', 'One hour later', 'One hour later', 10, { step: true });
+  L('hourCompare', 'minutes', 'G3', 'More or less than an hour?', 'More than an hour?', 10, { step: true });
+  L('hourThen', 'minutes', 'G3', 'The hour, then count the minutes', 'Hour, then minutes', 16, { step: true });
+  L('hoursMins', 'minutes', 'G3', 'How long? Hours and minutes', 'Hours and minutes', 20, { step: true });
+  /* grade 4 (JB, Dec 6, 2026: "You can call this grade 4 or the part that applies to grade 4, grade 4"): an hour or
+     more said in minutes alone, which takes 60 + 25 */
+  L('hrToMin', 'minutes', 'G4', 'Change an hour into minutes', 'Hour into minutes', 12, { step: true });
+  L('hourPlus', 'minutes', 'G4', 'More than an hour, in minutes', 'Hour+ in minutes', 18, { step: true });
+  L('interval', 'minutes', 'G4', 'How many minutes?', 'Minutes between', 18);
+  /* Each level's number: its grade, then its place in that grade, the way the Common Core numbers its standards (3.MD.A.1
+     is grade 3): 3.6 is grade 3, level 6 (JB, Dec 6, 2026: "index numbers need to be added, like 3, referencing grade 3 or
+     whatever, 3.whatever, 3.1 or something ... It's up to you to come up with an appropriate convention"). */
+  const GRADE_NO = { PK: 'PK', K: 'K', G1: '1', G2: '2', G3: '3', G4: '4' };
+  const inGrade = {};
+  LEVELS.forEach((lv) => {
+    inGrade[lv.group] = (inGrade[lv.group] || 0) + 1;
+    lv.num = GRADE_NO[lv.group] + '.' + inGrade[lv.group]; lv.plain = lv.name;
+    lv.name = lv.num + ' ' + lv.name; lv.short = lv.num + ' ' + lv.short;
+  });
 
   const TIPS = {
     hands: 'The short hand shows the hour. The long hand shows the minutes.',
@@ -4899,10 +4995,15 @@ const TimeCurriculum = (() => {
     ampm: 'a.m. is the morning. p.m. is the afternoon, evening and night.',
     addTime: 'Move the hands forward on the clock, then read the new time.',
     countHours: 'Count the hours on the clock, one number at a time.',
-    countMinutes: 'Count on from the start: up to the next hour first, then the extra minutes.',
+    countMinutes: 'Find 1 hour after the start. If the end is after it, that hour is 60 minutes: count on by 5s from 60 for the rest. If not, count by 5s from the start.',
     sameHour: 'Count by 5s for each number the long hand moves past, from the start time to the end time.',
     toHour: 'Count by 5s for each number the long hand passes on its way round to the 12.',
-    hourMore: 'Count up to the next hour first, then add the extra minutes. A whole hour is 60 minutes.',
+    hourMore: '1 hour is 60 minutes. From 1 hour after the start, count on by 5s from 60 to the end.',
+    pastTwelve: 'Count by 5s for each number the long hand moves past, all the way round past the 12.',
+    oneHour: 'In 1 hour, the long hand goes all the way round and comes back to the same place. The short hand moves on one number.',
+    hourCheck: 'Find 1 hour after the start first. Is the end before it, on it, or after it?',
+    afterHour: 'The hour is done. Now count by 5s for each number the long hand moves past, from 1 hour later to the end.',
+    hourIs60: '1 hour is 60 minutes. Count on by 5s from 60 for the extra minutes.',
     dayPart: 'Morning is when we wake up and eat breakfast. Afternoon comes after lunch. Night is when it is dark and we go to sleep.',
     findNum: 'The numbers go around the clock in order, like a circle: 1, 2, 3, all the way to 12.',
     order: 'Count around the clock: 1, 2, 3. After 12 comes 1 again.',
@@ -4911,7 +5012,8 @@ const TimeCurriculum = (() => {
   const CODE_LABEL = {
     hands: 'Mixed up the hands', byFives: 'Counting by fives', nextHour: 'Hour hand near the next number', hourHand: 'Reading the hour',
     minuteHand: 'Reading the minutes', quarterTo: 'Quarter to', halfPast: 'Half past', ampm: 'a.m. and p.m.', addTime: 'Time later',
-    countHours: 'Counting hours', countMinutes: 'Minutes between times', sameHour: 'Minutes in the same hour', toHour: 'Minutes to the next hour', hourMore: 'An hour or more', dayPart: 'Times of day', findNum: 'Finding numbers on the clock', order: 'Clock number order', other: 'Other slips'
+    countHours: 'Counting hours', countMinutes: 'Minutes between times', sameHour: 'Minutes in the same hour', toHour: 'Minutes to the next hour', hourMore: 'An hour or more', dayPart: 'Times of day', findNum: 'Finding numbers on the clock', order: 'Clock number order', other: 'Other slips',
+    pastTwelve: 'Minutes past the 12', oneHour: 'One hour later', hourCheck: 'More or less than an hour', afterHour: 'Minutes after the hour', hourIs60: 'An hour in minutes'
   };
   function readCode(ans, g) {
     if (typeof g !== 'number') return 'other';
@@ -4935,8 +5037,13 @@ const TimeCurriculum = (() => {
       case 'interval': return 'countMinutes';
       case 'sameHour': return 'sameHour';
       case 'toHour': return 'toHour';
-      case 'acrossUnder': return 'countMinutes';
+      case 'acrossUnder': return 'pastTwelve';
       case 'hourPlus': return 'hourMore';
+      case 'hourLater': return 'oneHour';
+      case 'hourCompare': return 'hourCheck';
+      case 'hourThen': return 'afterHour';
+      case 'hoursMins': return typeof given === 'number' && Math.floor(given / 100) !== Math.floor(p.answer / 100) ? 'hourCheck' : 'afterHour';
+      case 'hrToMin': return 'hourIs60';
       case 'later': {
         if (given === d.start) return 'addTime';
         if (typeof given === 'number' && mOf(given) === mOf(p.answer)) return 'countHours';
@@ -4965,7 +5072,28 @@ const TimeCurriculum = (() => {
       case 'ampm': return d.text + ' (' + fmt(d.v) + ')';
       case 'later': return fmt(d.start) + ' + ' + d.words;
       case 'interval': case 'sameHour': case 'toHour': case 'acrossUnder': case 'hourPlus': return fmt(d.start) + ' to ' + fmt(d.end);
+      case 'hourLater': return '1 hour after ' + fmt(d.start);
+      case 'hourCompare': return fmt(d.start) + ' to ' + fmt(d.end) + ': more or less than 1 hour?';
+      case 'hourThen': return fmt(d.start) + ' to ' + fmt(d.end) + ': 1 hour and how many minutes?';
+      case 'hoursMins': return fmt(d.start) + ' to ' + fmt(d.end) + ': how long?';
+      case 'hrToMin': return d.words + ' in minutes';
       default: return 'clock at ' + fmt(pr.v);
+    }
+  }
+  /* the hint after a miss on the hours-and-minutes levels, with the problem's own times: each step of the way, short of
+     the last count, which stays hers */
+  function tipFor(code, p) {
+    const d = (p && p.data) || {};
+    if (!p || code === 'other') return null;
+    switch (p.kind) {
+      case 'hourLater': return 'In 1 hour, the long hand goes all the way round and comes back to the ' + handNum(mOf(d.start)) + '. The short hand moves on one number, so the hour goes from ' + hOf(d.start) + ' to ' + wrap(hOf(d.start) + 1) + '.';
+      case 'hourCompare': return '1 hour after ' + fmt(d.start) + ' is ' + fmt(d.later) + '. Does ' + fmt(d.end) + ' come before it, is it the same, or does it come after it?';
+      case 'hourThen': return 'From ' + fmt(d.mid) + ', count by 5s for each number the long hand moves past, until it gets to ' + fmt(d.end) + '.';
+      case 'hoursMins': return d.d >= 60
+        ? '1 hour after ' + fmt(d.start) + ' is ' + fmt(d.later) + '. ' + fmt(d.end) + (d.d === 60 ? ' is the same, so it is 1 hour and 0 minutes.' : ' comes after it, so write 1 hour. Then count the long hand by 5s from ' + fmt(d.later) + ' to ' + fmt(d.end) + '.')
+        : '1 hour after ' + fmt(d.start) + ' is ' + fmt(d.later) + '. ' + fmt(d.end) + ' comes before it, so write 0 hours. Then count the long hand by 5s from ' + fmt(d.start) + ' to ' + fmt(d.end) + '.';
+      case 'hrToMin': return d.n ? '1 hour is 60 minutes. Then count on by 5s for the ' + d.n + ' minutes, starting after 60: 65, 70…' : '1 hour is 60 minutes.';
+      default: return null;
     }
   }
   function refresh(p) { return p; }
@@ -4993,9 +5121,15 @@ const TimeCurriculum = (() => {
     later: { show: { type: 'big', text: '1:50  + 15 minutes' }, steps: ['Count on 10 minutes to get to 2:00.', 'Then 5 more minutes: 2:05.'] },
     sameHour: { show: { type: 'two', from: 115, to: 145 }, steps: ['At 1:15 the long hand is on the 3. At 1:45 it is on the 9.', 'Count by 5s for each number it moves past: 5, 10, 15, 20, 25, 30.', 'From 1:15 to 1:45 is 30 minutes.'] },
     toHour: { show: { type: 'two', from: 115, to: 200 }, steps: ['At 1:15 the long hand is on the 3.', 'To get to 2:00, it moves round to the 12.', 'Count by 5s for each number it passes: 5, 10, 15, 20, 25, 30, 35, 40, 45.', 'From 1:15 to 2:00 is 45 minutes.'] },
-    acrossUnder: { show: { type: 'two', from: 140, to: 210 }, steps: ['First, up to the hour: from 1:40 to 2:00 is 20 minutes.', 'Then the extra minutes: from 2:00 to 2:10 is 10 more.', '20 + 10 = 30 minutes.'] },
-    hourPlus: { show: { type: 'two', from: 115, to: 245 }, steps: ['First, up to the hour: from 1:15 to 2:00 is 45 minutes.', 'Then the extra minutes: from 2:00 to 2:45 is 45 more.', '45 + 45 = 90 minutes.', 'A whole hour is 60 minutes, so from 2:15 to 3:15 is 60 minutes.'] },
-    interval: { show: { type: 'two', from: 500, to: 620 }, steps: ['From 5:00 to 6:00 is 60 minutes.', 'From 6:00 to 6:20 is 20 more.', '60 + 20 = 80 minutes.'] }
+    /* counting the long hand's jumps by 5s, past the 12 as anywhere else: no adding (JB, Dec 6, 2026) */
+    acrossUnder: { show: { type: 'two', from: 140, to: 210 }, steps: ['At 1:40 the long hand is on the 8. At 2:10 it is on the 2.', 'Count by 5s for each number it moves past, all the way round past the 12: 5, 10, 15, 20, 25, 30.', 'From 1:40 to 2:10 is 30 minutes.'] },
+    hourLater: { show: { type: 'two', from: 225, to: 325, labels: ['Start', '1 hour later'] }, steps: ['In 1 hour, the long hand goes all the way round and comes back to the same place: the 5.', 'The short hand moves on one number, so the hour goes from 2 to 3.', '1 hour after 2:25 is 3:25.'] },
+    hourCompare: { show: { type: 'three', from: 225, mid: 325, to: 350, after: 'more' }, steps: ['Find 1 hour after the start: 1 hour after 2:25 is 3:25.', 'The end, 3:50, comes after 3:25, so it is more than 1 hour.', 'If the end came before 3:25, it would be less than 1 hour. If it were 3:25, it would be exactly 1 hour.'] },
+    hourThen: { show: { type: 'three', from: 225, mid: 325, to: 350, after: '25 minutes' }, steps: ['From 2:25 to 3:25 is 1 hour.', 'Then count by 5s for each number the long hand moves past, from 3:25 to 3:50: 5, 10, 15, 20, 25.', 'From 2:25 to 3:50 is 1 hour and 25 minutes.'] },
+    hoursMins: { show: { type: 'three', from: 140, mid: 240, to: 310, after: '30 minutes' }, steps: ['Find 1 hour after the start: 1 hour after 1:40 is 2:40.', 'The end, 3:10, comes after 2:40, so write 1 hour.', 'Count by 5s from 2:40 to 3:10, round past the 12: 5, 10, 15, 20, 25, 30. Write 30 minutes.', 'If the end came before 1 hour later, you would write 0 hours and count the minutes from the start.'] },
+    hrToMin: { show: { type: 'big', text: '1 hour and 25 minutes' }, steps: ['1 hour is 60 minutes: the long hand goes all the way round once.', 'Then count on by 5s for the 25 minutes, starting after 60: 65, 70, 75, 80, 85.', '1 hour and 25 minutes is 85 minutes.'] },
+    hourPlus: { show: { type: 'three', from: 115, mid: 215, to: 245, after: '30 minutes' }, steps: ['From 1:15 to 2:15 is 1 hour: 60 minutes.', 'From 2:15 to 2:45 the long hand moves 30 minutes. Count on by 5s from 60: 65, 70, 75, 80, 85, 90.', 'From 1:15 to 2:45 is 90 minutes.'] },
+    interval: { show: { type: 'two', from: 500, to: 620 }, steps: ['From 5:00 to 6:00 is 1 hour: 60 minutes.', 'From 6:00 to 6:20 is 20 more. Count on by 5s from 60: 65, 70, 75, 80.', 'From 5:00 to 6:20 is 80 minutes.', 'When the end comes before 1 hour later, just count the minutes by 5s.'] }
   };
   function example(levelId) {
     const lv = LEVELS.find((l) => l.id === levelId), e = EX[levelId];
@@ -5004,10 +5138,10 @@ const TimeCurriculum = (() => {
   }
 
   return {
-    key: 'clock', levels: LEVELS, stages: STAGES, tips: TIPS, codeLabels: CODE_LABEL, diagnose, problemText, refresh, example,
-    groupLabel: (g) => ({ PK: 'Pre-K', G1: 'US Grade 1', G2: 'US Grade 2', G3: 'US Grade 3' }[g] || g), untimedGroups: { PK: true, G1: true }, minTestLevels: 2, testNBy: { PK: 10 }, testAllowedBy: { PK: 1 },
+    key: 'clock', levels: LEVELS, stages: STAGES, tips: TIPS, codeLabels: CODE_LABEL, diagnose, problemText, refresh, example, tipFor,
+    groupLabel: (g) => ({ PK: 'Pre-K', G1: 'US Grade 1', G2: 'US Grade 2', G3: 'US Grade 3', G4: 'US Grade 4' }[g] || g), untimedGroups: { PK: true, G1: true }, minTestLevels: 2, testNBy: { PK: 10 }, testAllowedBy: { PK: 1 },
     defaults: { sheetLen: 10, allowed: 1, dailyMin: 5 }, sheetsDefault: 2, sheetsMin: 1, sheetsMax: 6,
-    fmt, hOf, mOf, addMin, swapped, _data: { AMPM, DAYS }
+    fmt, fmtHM, hOf, mOf, addMin, swapped, _data: { AMPM, DAYS }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TimeCurriculum;
@@ -15175,19 +15309,37 @@ function clockSVG(v, o) {
 }
 const fmtTime = (v) => TimeCurriculum.fmt(v);
 /* "How many minutes?" and the four levels before it: the start and the end as two clock faces side by side */
-const twoClocks = (from, to, cls) => '<div class="two-clocks' + (cls ? ' ' + cls : '') + '"><div class="tc"><small>Start</small><div class="clock-wrap">' + clockSVG(from, { label: 'Start clock' }) + '</div></div>' +
-  '<span class="arrow" aria-hidden="true">→</span><div class="tc"><small>End</small><div class="clock-wrap">' + clockSVG(to, { label: 'End clock' }) + '</div></div></div>';
+const twoClocks = (from, to, cls, labels) => { const lb = labels || ['Start', 'End'];
+  return '<div class="two-clocks' + (cls ? ' ' + cls : '') + '"><div class="tc"><small>' + esc(lb[0]) + '</small><div class="clock-wrap">' + clockSVG(from, { label: lb[0] + ' clock' }) + '</div></div>' +
+  '<span class="arrow" aria-hidden="true">→</span><div class="tc"><small>' + esc(lb[1]) + '</small><div class="clock-wrap">' + clockSVG(to, { label: lb[1] + ' clock' }) + '</div></div></div>'; };
+/* the hours-and-minutes levels: the start, one hour later and the end, as a line of three clock faces, the first step
+   marked "1 hour" and the second the minutes still to count (JB, Dec 6, 2026: the process, not only the answer) */
+const threeClocks = (from, mid, to, cls, after) => '<div class="three-wrap"><div class="three-clocks' + (cls ? ' ' + cls : '') + '">' +
+  '<div class="tc"><small>Start</small><div class="clock-wrap">' + clockSVG(from, { label: 'Start clock' }) + '</div></div>' +
+  '<div class="arr" aria-hidden="true"><b>1 hour</b><span>→</span></div>' +
+  '<div class="tc mid"><small>1 hour later</small><div class="clock-wrap">' + clockSVG(mid, { label: 'One hour later' }) + '</div></div>' +
+  '<div class="arr" aria-hidden="true"><b>' + esc(after || '? minutes') + '</b><span>→</span></div>' +
+  '<div class="tc"><small>End</small><div class="clock-wrap">' + clockSVG(to, { label: 'End clock' }) + '</div></div></div></div>';
 const timeInputFmt = (s) => (s.length >= 3 ? s.slice(0, -2) + ':' + s.slice(-2) : s);
+/* hours, then minutes: the first digit typed is the hours, the rest the minutes */
+const hmBoxes = (ctx) => {
+  const s = ctx.input || '', h = s.slice(0, 1), m = s.slice(1);
+  return '<div class="seq hm-line"><span class="box' + (h ? ' filled' : ' active') + '" id="ansH">' + (h ? esc(h) : '&nbsp;') + '</span><span class="ask-time" id="ansHu">' + (h && h !== '1' ? 'hours' : 'hour') + '</span>' +
+    '<span class="box' + (m ? ' filled' : '') + (h && m.length < 2 ? ' active' : '') + '" id="ans">' + (m ? esc(m) : '&nbsp;') + '</span><span class="ask-time">minutes</span></div>';
+};
+/* how a typed clock answer reads back: hours and minutes in words, a time as 3:30 */
+const clockAnsText = (p, v) => (p.input === 'hm' ? TimeCurriculum.fmtHM(v) : p.input === 'time' ? fmtTime(v) : String(v));
 function clockPrompt(p, ctx) {
   const pr = p.prompt || {};
   const sayBtn = '<button class="say-btn" data-act="say" aria-label="Hear it again">' + ICON.speaker + '</button>';
-  const ans = p.mode === 'keypad' ? '<div class="seq">' + ansBox(ctx, p.input === 'time' ? timeInputFmt : null) + (p.input === 'min' ? '<span class="ask-time">minutes</span>' : '') + '</div>' : '';
+  const ans = p.mode !== 'keypad' ? '' : p.input === 'hm' ? hmBoxes(ctx)
+    : '<div class="seq">' + (p.pre ? '<span class="ask-time">' + esc(p.pre) + '</span>' : '') + ansBox(ctx, p.input === 'time' ? timeInputFmt : null) + (p.input === 'min' ? '<span class="ask-time">minutes</span>' : '') + '</div>';
   switch (pr.t) {
     case 'day': return '<div class="scene"><div class="icon" aria-hidden="true">' + pr.icon + '</div><p>' + esc(pr.text) + '</p></div><div class="prompt">' + sayBtn + '<span>Morning, afternoon or night?</span></div>';
     case 'find': return '<div class="prompt">' + sayBtn + '<span>Find the</span><b class="find-n">' + pr.n + '</b></div><div class="clock-wrap">' + clockSVG(0, { noHands: true, pick: true, wrong: ctx.wrongChoices, right: ctx.rightChoice }) + '</div>';
     case 'missing': return '<div class="prompt">' + sayBtn + '<span>Which number is missing?</span></div><div class="clock-wrap">' + clockSVG(0, { noHands: true, missing: pr.n }) + '</div>';
     case 'clock':
-      return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text || (pr.minuteOnly ? 'How many minutes past?' : 'What time is it?')) + '</span></div><div class="clock-row"><div class="clock-wrap">' + clockSVG(pr.v, { minuteOnly: pr.minuteOnly, handOnly: pr.handOnly }) + '</div>' + ans + '</div>';
+      return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text || (pr.minuteOnly ? 'How many minutes past?' : 'What time is it?')) + '</span></div><div class="clock-row">' + (pr.label ? '<div class="clock-col"><small class="clock-lab">' + esc(pr.label) + '</small>' : '') + '<div class="clock-wrap">' + clockSVG(pr.v, { minuteOnly: pr.minuteOnly, handOnly: pr.handOnly, label: pr.label ? pr.label + ' clock' : '' }) + '</div>' + (pr.label ? '</div>' : '') + ans + '</div>';
     case 'set': {
       const v = (ctx.setH || 12) * 100 + (ctx.setM || 0);
       return '<div class="prompt">' + sayBtn + '<span>Show ' + esc(fmtTime(pr.v)) + '</span></div><div class="clock-wrap">' + clockSVG(v, { setting: true, active: pr.hourOnly ? 'hour' : ctx.hand }) + '</div>';
@@ -15198,7 +15350,9 @@ function clockPrompt(p, ctx) {
     /* the start and end times as two clock faces, never digital numbers (JB, Nov 24, 2026: "You should show an analog
        clock not a ... digital clock. She's going from analog this entire time to digital ... Put the analog clock
        back. That way it's easier for her.") */
-    case 'two': return '<div class="prompt">' + sayBtn + '<span>How many minutes?</span></div>' + twoClocks(pr.from, pr.to) + ans;
+    case 'two': return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text || 'How many minutes?') + '</span></div>' + twoClocks(pr.from, pr.to) + ans;
+    case 'three': return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text) + '</span></div>' + threeClocks(pr.from, pr.mid, pr.to) + ans;
+    case 'hm': return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text) + '</span></div><div class="words-big hm-big">' + esc(pr.words) + '</div>' + ans;
     default: return '';
   }
 }
@@ -15235,7 +15389,7 @@ function keypadHTML(input, okLabel, hint) {
 function padHTML(subj, p, ctx, okLabel) {
   if (p.mode === 'choice') {
     const wrong = ctx.wrongChoices || [], right = ctx.rightChoice;
-    const viewCls = p.kind === 'compare' ? 'cmp-card' : p.kind === 'groups' ? 'grp-card' : p.view === 'pic' ? 'ch-pic' : p.view === 'word' ? 'ch-word' : p.view === 'letter' ? 'ch-letter' : p.view === 'time' ? 'ch-time' : p.view === 'clock' ? 'ch-clock' : p.view === 'daypart' ? 'ch-day' : p.view === 'text' ? 'ch-text' : p.view === 'sent' ? 'ch-sent' : '';
+    const viewCls = p.kind === 'compare' ? 'cmp-card' : p.kind === 'groups' ? 'grp-card' : p.view === 'pic' ? 'ch-pic' : p.view === 'word' ? 'ch-word' : p.view === 'letter' ? 'ch-letter' : p.view === 'time' ? 'ch-time' : p.view === 'clock' ? 'ch-clock' : p.view === 'daypart' ? 'ch-day' : p.view === 'text' ? 'ch-text' : p.view === 'sent' ? 'ch-sent' : p.view === 'phrase' ? 'ch-phrase' : '';
     return '<div class="choices n' + p.choices.length + ' v-' + (p.kind === 'compare' ? 'cmp' : p.kind === 'groups' ? 'grp' : p.view || 'num') + '">' + p.choices.map((c, ci) => {
       const isWrong = wrong.indexOf(c) >= 0;
       const st = isWrong ? ' wrong' : right === c ? ' right' : '';
@@ -15262,7 +15416,7 @@ function padHTML(subj, p, ctx, okLabel) {
         '<p class="set-hint">Pick a hand, then tap a number on the clock.</p>';
     return toggle + '<button class="btn btn-gold btn-big" data-act="key" data-k="ok" id="okKey">' + esc(okLabel || 'Next') + '</button>';
   }
-  const hint = p.input === 'time' ? 'Type the hour, then the minutes: 3 3 0 is 3:30' : '';
+  const hint = p.input === 'time' ? 'Type the hour, then the minutes: 3 3 0 is 3:30' : p.input === 'hm' ? 'Hours first, then minutes: 1 2 5 is 1 hour 25 minutes' : '';
   return keypadHTML(ctx.input, okLabel, hint);
 }
 
@@ -15270,13 +15424,14 @@ function padHTML(subj, p, ctx, okLabel) {
 function maxLen(p) {
   if (p.kind === 'v') return p.data.width;
   if (p.input === 'time') return 4;
-  if (p.input === 'min') return 3;
+  if (p.input === 'min' || p.input === 'hm') return 3;
   return Math.min(4, String(p.answer).length + 1);
 }
 function inputValue(p, input) {
   if (!input) return null;
   if (p.kind === 'v') return parseInt(input.split('').reverse().join(''), 10);
   if (p.input === 'time') { const n = parseInt(input, 10); return input.length <= 2 ? n * 100 : n; }
+  if (p.input === 'hm') return parseInt(input.slice(0, 1), 10) * 100 + (input.length > 1 ? parseInt(input.slice(1), 10) : 0);
   return parseInt(input, 10);
 }
 /* Celestina: AJ's sheet tutor. An original character, drawn as layered SVG.
@@ -16536,6 +16691,13 @@ function updateInputUI() {
       el.textContent = c.input[j] || '';
       el.classList.toggle('active', j === c.input.length && c.input.length < W);
     }
+  } else if (p.input === 'hm') {
+    /* hours, then minutes: the box being typed in is lit */
+    const s = c.input || '', h = s.slice(0, 1), m = s.slice(1);
+    const eh = document.getElementById('ansH'), em = document.getElementById('ans'), eu = document.getElementById('ansHu');
+    if (eh) { eh.textContent = h || ' '; eh.classList.toggle('filled', !!h); eh.classList.toggle('active', !h); }
+    if (em) { em.textContent = m || ' '; em.classList.toggle('filled', !!m); em.classList.toggle('active', !!h && m.length < 2); }
+    if (eu) eu.textContent = h && h !== '1' ? 'hours' : 'hour';
   } else {
     const el = document.getElementById('ans');
     if (el) { el.textContent = c.input ? (p.input === 'time' ? timeInputFmt(c.input) : c.input) : ' '; el.classList.toggle('filled', !!c.input); }
@@ -16549,6 +16711,8 @@ function unfinished(c, p) {
   if (c.nudged === p) return false;
   if (p.mode === 'clockset') return c.touched !== p && p.answer !== 1200;
   if (p.mode !== 'keypad' || !c.input) return false;
+  /* only the hours typed, and that is not the whole answer */
+  if (p.input === 'hm') return c.input.length < 2 && inputValue(p, c.input) !== p.answer;
   const want = p.kind === 'v' ? String(p.answer).split('').reverse().join('') : String(p.answer);
   return c.input.length < want.length && want.indexOf(c.input) === 0 && inputValue(p, c.input) !== p.answer;
 }
@@ -16791,7 +16955,7 @@ function collectStars(from, to) {
 function givenText(subj, p, r) {
   if (r.given == null) return 'No answer';
   if (p.kind === 'groups') return 'Picked ' + MathCurriculum.groupOf(p, r.given);
-  const shown = p.mode === 'clockset' || p.view === 'time' || p.view === 'clock' || (subj === 'clock' && p.input === 'time') ? fmtTime(r.given) : p.view === 'pic' ? ReadingCurriculum.spoken(r.given) : String(r.given);
+  const shown = p.input === 'hm' ? clockAnsText(p, r.given) : p.mode === 'clockset' || p.view === 'time' || p.view === 'clock' || (subj === 'clock' && p.input === 'time') ? fmtTime(r.given) : p.view === 'pic' ? ReadingCurriculum.spoken(r.given) : String(r.given);
   return (p.mode === 'choice' ? 'Picked ' : p.mode === 'clockset' ? 'Showed ' : p.mode === 'numtap' ? 'Tapped ' : p.mode === 'build' ? 'Built ' : 'Wrote ') + shown;
 }
 /* the right answer, written the way givenText writes the child's, without the verb */
@@ -16799,10 +16963,11 @@ function answerText(subj, p) {
   const a = p.answer;
   if (a == null) return '';
   if (p.kind === 'groups') return MathCurriculum.groupOf(p, a);
+  if (p.input === 'hm') return clockAnsText(p, a);
   return p.mode === 'clockset' || p.view === 'time' || p.view === 'clock' || (subj === 'clock' && p.input === 'time') ? fmtTime(a) : p.view === 'pic' ? ReadingCurriculum.spoken(a) : String(a);
 }
 function tileHTML(subj, p, r) {
-  const given = r.given == null ? '—' : p.kind === 'groups' ? MathCurriculum.groupOf(p, r.given) : (p.view === 'time' || p.view === 'clock' || (subj === 'clock' && p.input === 'time') ? fmtTime(r.given) : p.view === 'pic' ? ReadingCurriculum.spoken(r.given) : r.given);
+  const given = r.given == null ? '—' : p.kind === 'groups' ? MathCurriculum.groupOf(p, r.given) : p.input === 'hm' ? clockAnsText(p, r.given) : (p.view === 'time' || p.view === 'clock' || (subj === 'clock' && p.input === 'time') ? fmtTime(r.given) : p.view === 'pic' ? ReadingCurriculum.spoken(r.given) : r.given);
   const verb = p.mode === 'choice' ? 'You picked ' : p.mode === 'clockset' ? 'You showed ' : p.mode === 'numtap' ? 'You tapped ' : p.mode === 'build' ? 'You built ' : 'You wrote ';
   const shown = p.mode === 'clockset' ? fmtTime(r.given) : given;
   return '<div class="tile ' + (r.ok ? 'ok' : 'no') + '"><span class="q">' + esc(ENG[subj].problemText(p)) + '</span>' +
@@ -16884,7 +17049,7 @@ function fixHintText(it) {
   const tip = E.tipFor(it.code, it.p);
   if ((it.p.mode === 'choice' || it.p.mode === 'numtap') && it.tries === 0) return tip;
   const shownRaw = it.lastGiven != null ? it.lastGiven : it.given;
-  const shown = shownRaw == null ? null : it.p.kind === 'groups' ? MathCurriculum.groupOf(it.p, shownRaw) : (it.p.view === 'time' || it.p.mode === 'clockset' || it.p.input === 'time' ? fmtTime(shownRaw) : shownRaw);
+  const shown = shownRaw == null ? null : it.p.kind === 'groups' ? MathCurriculum.groupOf(it.p, shownRaw) : it.p.input === 'hm' ? clockAnsText(it.p, shownRaw) : (it.p.view === 'time' || it.p.mode === 'clockset' || it.p.input === 'time' ? fmtTime(shownRaw) : shownRaw);
   const verb = it.p.mode === 'choice' ? 'You picked ' : it.p.mode === 'clockset' ? 'You showed ' : it.p.mode === 'numtap' ? 'You tapped ' : it.p.mode === 'build' ? 'You built ' : 'You wrote ';
   return (shown != null ? verb + shown + '. ' : '') + tip;
 }
@@ -17228,7 +17393,7 @@ const GRADE_NAME = Object.fromEntries(GRADES.map((g) => [g[0], g[1]]));
 const GRADE_END_IDS = {
   math: { '-3': 'c5', '-2': 'c10', '-1': 'c20', 0: 'm100', 1: 'subRev', 2: 'v33s', 3: 'dfact', 4: 'd2', 5: 'd2' },
   reading: { '-3': 'rpic', '-2': 'rpic', '-1': 'lmatch', 0: 'sight1', 1: 'seq', 2: 'context', 3: 'why', 4: 'why', 5: 'why' },
-  clock: { '-3': 'cDay', '-2': 'cDay', '-1': 'cNum', 0: 'cHour', 1: 'hhSet', 2: 'ampm', 3: 'interval', 4: 'interval', 5: 'interval' }
+  clock: { '-3': 'cDay', '-2': 'cDay', '-1': 'cNum', 0: 'cHour', 1: 'hhSet', 2: 'ampm', 3: 'hoursMins', 4: 'interval', 5: 'interval' }
 };
 /* Level ids, turned into positions on each subject's ladder once the ladders exist. */
 const GRADE_END = {};
@@ -17292,10 +17457,18 @@ if (typeof window !== 'undefined') window.addEventListener('resize', () => { con
    back to ‘Minutes in the same hour’ by a record repair at his word 35 minutes later, before she did a sheet on it: "That
    blip is an unfair anomaly and not her fault". tools/dashboard.js draws the parents' dashboard's chart and the
    Percentiles page by the same rule. asc: the subject's sheets, oldest first; n: the move's place in it. */
+/* The level a sheet is drawn at: its own level, unless a record repair on JB's word gave it another to be drawn at
+   (chartLevel, written once on the sheet with the repair and logged in the guard log). JB, Dec 6, 2026, when new clock
+   levels were put in below the one Andi had been moved up to, so that her days on it would otherwise stand above the
+   level she was put back on: "I don't want to see a dip. Get rid of it because, again, this is your fault not hers."
+   The sheet keeps its own level everywhere else. A move up with a chartLevel of its own is drawn there too, whatever
+   came after it (JB, the same day, of her four sheets on the level she had been moved up to, taken off her record:
+   "just make this as if this set never happened"). */
+const chartLevelOf = (s) => (s && s.chartLevel) || (s && s.levelId);
 function upLevelIndex(E, asc, n) {
   for (let k = n + 1; k < asc.length; k++) {
     if (asc[k].kind === 'placement') break;
-    const j = E.levelIndex(asc[k].levelId);
+    const j = E.levelIndex(chartLevelOf(asc[k]));
     if (j >= 0) return j;
   }
   return E.levelIndex(asc[n].to);
@@ -17303,9 +17476,10 @@ function upLevelIndex(E, asc, n) {
 function levelHistory(E, sessions, t) {
   const by = new Map(), asc = sessions.slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
   asc.forEach((s, n) => {
-    let i = E.levelIndex(s.levelId);
+    let i = E.levelIndex(chartLevelOf(s));
     if (i < 0) return;
     if (s.change === 'up' && s.to && !s.undoneAt && E.levelIndex(s.to) >= 0) i = upLevelIndex(E, asc, n);
+    if (s.chartLevel && E.levelIndex(s.chartLevel) >= 0) i = E.levelIndex(s.chartLevel);
     const k = dayKey(new Date(s.at)), cur = by.get(k) || { k, i: -1, n: 0, place: false };
     if (s.kind === 'placement') { cur.place = true; cur.i = i; } else { cur.i = Math.max(cur.i, i); cur.n++; }
     by.set(k, cur);
@@ -17767,7 +17941,8 @@ function exVisual(show) {
       return '<div class="ex-sentence">' + (show.pic ? '<span class="e" aria-hidden="true">' + show.pic + '</span>' : '') + '<p>' + t + '</p>' + (show.q ? '<p class="q">' + esc(show.q) + ' <span class="ex-fill">' + esc(show.fill) + '</span></p>' : '') + '</div>';
     }
     case 'clock': return '<div class="clock-wrap ex-clock">' + clockSVG(show.v, { noHands: show.noHands, handOnly: show.handOnly, minuteOnly: show.minuteOnly }) + '</div>';
-    case 'two': return twoClocks(show.from, show.to, 'ex-two');
+    case 'two': return twoClocks(show.from, show.to, 'ex-two', show.labels);
+    case 'three': return threeClocks(show.from, show.mid, show.to, 'ex-three', show.after === 'more' ? 'and more' : show.after);
     case 'jobs': return '<div class="ex-jobs">' + show.words.map((w, i) => '<span class="ex-job' + (w[1] ? ' j-' + w[1] : '') + '" style="animation-delay:' + (0.3 + i * 0.45).toFixed(2) + 's"><b>' + esc(w[0]) + '</b><small>' + (w[1] ? esc(w[2] || w[1]) : '&nbsp;') + '</small></span>').join('') + '</div>';
     case 'order': return '<div class="ex-order">' + (show.pic ? '<span class="e" aria-hidden="true">' + show.pic + '</span>' : '') + '<p class="ok">✓ ' + esc(show.right) + '</p><p class="no">✗ ' + esc(show.wrong) + '</p></div>';
     case 'seq3': return '<div class="ex-seq3"><p class="txt">' + esc(show.text) + '</p><ol>' + show.items.map((it, i) => '<li style="animation-delay:' + (0.5 + i * 0.6).toFixed(2) + 's"><i>' + esc(it[0]) + '</i><span>' + esc(it[1]) + '</span></li>').join('') + '</ol></div>';
@@ -20474,7 +20649,10 @@ function levelChanges(l) {
          puts it back. It never moves down (JB, Nov 10, 2026), so there is nothing else to list */
       if (kind === 'readaloud' && s.raChange === 'up' && s.raTo) out.push({ kind, subj: 'reading', s, from: s.raFrom, to: s.raTo, change: s.raChange, ra: true });
       if (['up', 'back', 'return'].indexOf(s.change) < 0 || !s.to) return;
-      out.push({ kind, subj: trackKey(kind), s, from: kind === 'readaloud' ? s.from : s.levelId, to: s.to, change: s.change });
+      /* a move a record repair named another level for (chartLevel; Andi's clock move of Dec 5, 2026, made under the
+         clock's older list) is shown going there, as the level chart draws it (JB, Dec 6, 2026: "just make this as if
+         this set never happened") */
+      out.push({ kind, subj: trackKey(kind), s, from: kind === 'readaloud' ? s.from : s.levelId, to: (kind !== 'readaloud' && s.chartLevel) || s.to, change: s.change });
     });
   });
   out.sort((a, b) => String(b.s.at).localeCompare(String(a.s.at)));
