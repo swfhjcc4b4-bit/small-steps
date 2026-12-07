@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261206191252";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261207065036";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1842,6 +1842,19 @@ table.hist.spl-table { min-width: 0; }
 .spl-gprint { margin: 2px 0 0; }
 .spl-printrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 @media (max-width: 460px) { .spl-printrow { width: 100%; } .spl-printrow .btn { flex: 1 1 auto; } }
+/* the box numbers and pictures (JB, Dec 6, 2026: "Numbers and pictures is great"): for grown-ups only, the number of
+   each word's box as on her paper, in a small circle before the word, and the picture of its box, cut out of her photo,
+   under each missed word and each word to check; big on the card a tap on a word opens while fixing */
+.spl-wl { display: inline-flex; align-items: center; }
+.spl-num { font-style: normal; display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; margin-right: 8px; padding: 0 3px; border-radius: 999px; background: #E6E9EF; color: #3A4458; font-family: var(--font-body, system-ui); font-weight: 800; font-size: 13px; letter-spacing: 0; flex: none; }
+canvas.spl-boxpic { display: block; margin-top: 6px; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #D9DEE7; background: #fff; }
+canvas.spl-boxpic.big { margin-top: 2px; border-radius: 12px; border: 2px solid var(--card-line); }
+.spl-boxwait { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--card-soft); white-space: normal; }
+.spl-boxwait.big { color: var(--ink-soft); }
+.spl-numkey { display: flex; align-items: center; margin-top: -10px; }
+.spl-numkey .spl-num { margin-right: 6px; }
+.spl-wholebtn { margin-top: 2px; }
+.spl-check canvas.spl-boxpic { border-color: rgba(255, 255, 255, 0.35); }
 /* Celestina's portrait (celestina-portrait.js), JB, Nov 14, 2026. The rules supplied in assets/celestina/START_HERE.txt,
    with one change, which the handoff asks for ("Calibrate masks in CSS if needed; preserve the base face"): the eye
    and mouth masks were measured against the pictures themselves. They are centred on her real eyes and mouth and made
@@ -5737,6 +5750,42 @@ const Spelling = (() => {
     return { box: n, page: k + 1, of: pages.length };
   }
 
+  /* ---------- the box numbers (JB, Dec 6, 2026) ----------
+     "For the spelling report I want you to include what number each word is on the sheet itself so it is easier to
+     cross reference than just scanning through the sheet itself manually"; shown numbers only and numbers and
+     pictures, "Numbers and pictures is great", and on mockups made from her worst pictures, "COOL! Build it". A list
+     written on the printed paper has a numbered box for each word, and a word's number is the box it goes in, the one
+     the iPad shows her while it says the word (boxOf: the word's number on the list). Where the neatness check read the
+     word in another box (her Nov 30 kindergarten list: she skipped "do" and wrote it last, in box 34, with "are" to
+     "why" one box early), it is the box she used: the one box whose reading is what the scorer read for the word, when
+     the word's own box holds something else and that box's own word was read as something else. A list on plain paper
+     has none: onPaper is false where the scorer found no printed page in its pictures (boxpics.found 0, or no neatness
+     found), and true where it found one. The scorer cuts each box out of her picture into one picture a list
+     (boxpics, score.js); boxPic says where a box is in it. Nothing here counts for anything, and none of it is shown to
+     her. */
+  function onPaper(s) {
+    if (!s || s.kind === 'speed') return false;
+    if (s.boxpics && typeof s.boxpics.found === 'number') return s.boxpics.found > 0;
+    return !!(s.neat && s.neat.found === true);
+  }
+  function wordBox(s, i) {
+    if (!onPaper(s) || !Array.isArray(s.words) || !(i >= 0 && i < s.words.length)) return null;
+    const own = i + 1, nw = s.neat && Array.isArray(s.neat.words) ? s.neat.words : null, sw = s.score && Array.isArray(s.score.words) ? s.score.words : null;
+    if (!nw || !sw) return own;
+    const r = (x) => (x && typeof x.wrote === 'string' ? norm(x.wrote) : '');
+    const mine = r(sw[i]);
+    if (mine.length < 2 || r(nw[i]) === mine) return own;
+    const at = [];
+    nw.forEach((x, j) => { if (j !== i && j < sw.length && r(x) === mine && r(sw[j]) !== mine) at.push(j); });
+    return at.length === 1 ? at[0] + 1 : own;
+  }
+  /* where a box is in a list's box pictures ({ path, y, w, h, page, ppi: dots to the inch of her paper }), or null */
+  function boxPic(s, box) {
+    const b = s && s.boxpics, it = b && b.items ? b.items[box] : null;
+    if (!b || typeof b.path !== 'string' || !Array.isArray(it) || it.length < 3 || !(it[1] > 0 && it[2] > 0)) return null;
+    return { path: b.path, y: it[0], w: it[1], h: it[2], page: it[3] || 0, ppi: b.ppi > 0 ? b.ppi : 120 };
+  }
+
   /* ---------- neat words, neat days and her step ----------
      JB's rules (Nov 30, 2026, "Build the paper and delete the copy", his answer to these, each as put to him):
        1. A word is neat when it sits inside its own box and on the green line, its tall letters reach the top line, its
@@ -5885,7 +5934,7 @@ const Spelling = (() => {
 
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
     FIX, fixesOf, newFix, decisions, paperOf,
-    PAPER, LONG, paperPages, boxOf, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
+    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -19267,12 +19316,38 @@ function splSheetBack() {
   if (!P) return;
   P.phase = P.sheetBack || 'day'; P.sheetBack = ''; S.anim = false; Sfx.tap(); render(); window.scrollTo(0, 0);
 }
-/* after each redraw: draw her paper into each new canvas */
+/* ---------- her boxes, one at a time (JB, Dec 6, 2026: "Numbers and pictures is great") ----------
+   The scorer cuts each box of a list on the printed paper out of her picture, lined up on its own printed lines, into
+   one picture a list (Spelling.boxPic says where each box is in it). Shown only to grown-ups: under each missed word
+   and each word for a grown-up to check in the grown-ups' view of a list and while fixing the score, on the card a tap
+   on a word opens while fixing, and beside each word for you to decide in Parents → Reading. Drawn on a canvas from the
+   list's one picture once it is in (the master copy: the sync's copy; the kids' website: fetched from the folder). */
+/* every box at one size on the screen, a paper inch as SPL_BOX_IN pixels (twice that on the card), so a box cut wider for
+   a word that runs past it shows its letters at the same size as the others */
+const SPL_BOX_IN = 80;
+function splBoxPicHTML(s, box, big) {
+  const bp = box ? Spelling.boxPic(s, box) : null;
+  if (!bp) return '';
+  const x = SpellPics.want(bp.path), wide = Math.round((bp.w / bp.ppi) * SPL_BOX_IN * (big ? 2 : 1));
+  if (x.state !== 'ok') return '<small class="spl-boxwait' + (big ? ' big' : '') + '">' + (x.state === 'loading' ? 'Loading box ' + box + '…' : x.state === 'failed' ? 'Couldn’t load box ' + box + '. Check the internet.' : 'The picture of box ' + box + ' comes with the next sync.') + '</small>';
+  return '<canvas class="spl-boxpic' + (big ? ' big' : '') + '" style="width:' + wide + 'px" data-src="' + esc(x.url) + '" data-cut="' + [bp.y, bp.w, bp.h].join(',') + '" width="' + bp.w + '" height="' + bp.h + '" role="img" aria-label="Box ' + box + ', as she wrote it"></canvas>';
+}
+function splBoxDraw(cv, img) {
+  const c = String(cv.getAttribute('data-cut') || '').split(',').map(Number);
+  if (c.length < 3 || !(c[1] > 0 && c[2] > 0)) return;
+  cv.width = c[1]; cv.height = c[2];
+  cv.getContext('2d').drawImage(img, 0, c[0], c[1], c[2], 0, 0, c[1], c[2]);
+  cv.setAttribute('data-drawn', '1');
+}
+/* after each redraw: draw her paper, and her boxes, into each new canvas */
 function splAfterRender(root) {
   (root || document).querySelectorAll('canvas.spl-paper[data-paper]:not([data-drawn])').forEach((cv) => {
     let pp = null;
     try { pp = JSON.parse(cv.getAttribute('data-paper')); } catch (e) { return; }
     splPaperImg(cv.getAttribute('data-src'), (img) => { if (cv.isConnected) splPaperDraw(cv, img, pp, SPL_PAPER_SMALL); });
+  });
+  (root || document).querySelectorAll('canvas.spl-boxpic[data-cut]:not([data-drawn])').forEach((cv) => {
+    splPaperImg(cv.getAttribute('data-src'), (img) => { if (cv.isConnected) splBoxDraw(cv, img); });
   });
 }
 const spellTests = (kid) => Store.sessionsFor(kid, 'spelling').filter((s) => s && s.kind === 'test');
@@ -19704,22 +19779,29 @@ function splFixIdle() {
 document.addEventListener('pointerdown', () => { if (S.sp && S.sp.fix) splFixTouch(); }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sp && S.sp.fix && Date.now() - S.sp.fix.at > FIX_IDLE) splFixIdle(); });
 const splSaid = (x) => '“' + esc(x) + '”';
-/* grown: the parents' view (each missed word with what Claude read under it); fixing: each word is a button */
-function splGroupsHTML(t, fixing, grown) {
+/* grown: the parents' view (each missed word with what Claude read under it); fixing: each word is a button. s: the
+   list, for its box numbers and pictures, shown to grown-ups only (in the grown-ups' view and while fixing, never on her
+   own screen otherwise): the number of the box each word is in, as on her paper, before it; the picture of that box
+   under each missed word and each word to check */
+function splGroupsHTML(t, fixing, grown, s) {
+  const paper = (grown || fixing) && Spelling.onPaper(s);
   const word = (p, cls) => {
     const sub = grown && p.v === 'wrong' && p.wrote && p.wrote !== p.w ? '<small>wrote ' + splSaid(p.wrote) + '</small>' : '';
-    const own = p.by === 'fix' || p.by === 'parent';
-    const inner = '<span>' + esc(p.w) + (own ? '<i class="spl-pen" aria-label="decided by a grown-up">✎</i>' : '') + '</span>' + sub;
+    const own = p.by === 'fix' || p.by === 'parent', bx = paper ? Spelling.wordBox(s, p.i) : null;
+    const num = bx ? '<i class="spl-num" aria-label="box ' + bx + '">' + bx + '</i>' : '';
+    const pic = bx && (p.v === 'wrong' || p.v === 'check') ? splBoxPicHTML(s, bx) : '';
+    const inner = '<span class="spl-wl">' + num + esc(p.w) + (own ? '<i class="spl-pen" aria-label="decided by a grown-up">✎</i>' : '') + '</span>' + sub + pic;
     const c = 'spl-w ' + cls + (own ? ' own' : '');
-    return fixing ? '<li><button class="' + c + '" data-act="splFixWord" data-i="' + p.i + '" aria-label="' + esc(p.w) + ', change how it counts">' + inner + '</button></li>' : '<li class="' + c + '">' + inner + '</li>';
+    return fixing ? '<li><button class="' + c + '" data-act="splFixWord" data-i="' + p.i + '" aria-label="' + esc(p.w) + (bx ? ', box ' + bx : '') + ', change how it counts">' + inner + '</button></li>' : '<li class="' + c + '">' + inner + '</li>';
   };
   const right = t.per.filter((p) => p.v === 'right'), miss = t.per.filter((p) => p.v === 'wrong'), chk = t.per.filter((p) => p.v === 'check');
   const group = (cls, sign, title, note, ps) => '<section class="spl-g ' + cls + '"><h2><span class="spl-sign" aria-hidden="true">' + sign + '</span>' + title + '<b>' + ps.length + '</b></h2>' +
     (note && ps.length ? '<p class="spl-gnote">' + note + '</p>' : '') + (ps.length ? '<ul>' + ps.map((p) => word(p, cls)).join('') + '</ul>' : '<p class="spl-gnone">None</p>') + '</section>';
   return '<div class="spl-groups">' + group('ok', '✓', 'Spelled right', '', right) +
-    group('miss', '✗', 'Missed', grown ? 'Each shown spelled right, with what Claude read.' : 'Each shown spelled right.', miss) +
+    group('miss', '✗', 'Missed', grown ? 'Each shown spelled right, with what Claude read' + (paper ? ' and her box.' : '.') : 'Each shown spelled right.', miss) +
     (chk.length ? group('chk', '?', 'For a grown-up to check', grown ? 'Claude couldn’t tell. ' + (fixing ? 'Tap each one to decide it.' : 'Tap Fix the score to decide them.') : '', chk) : '') + '</div>' +
-    (t.per.some((p) => p.by === 'fix' || p.by === 'parent') ? '<p class="spl-gkey">✎ Decided by a grown-up</p>' : '');
+    (t.per.some((p) => p.by === 'fix' || p.by === 'parent') ? '<p class="spl-gkey">✎ Decided by a grown-up</p>' : '') +
+    (paper ? '<p class="spl-gkey spl-numkey"><i class="spl-num" aria-hidden="true">1</i> The number of its box on her paper</p>' : '');
 }
 const splFixBanner = () => '<div class="spl-fixing" role="status"><b>' + ICON.lock + ' Fixing the score</b><span>Tap any word that was counted wrong. Fixing closes when you leave this screen, or after 2 minutes without a tap.</span></div>';
 /* the ÷ question first (the grown-ups' question), then fixing is open for this list */
@@ -19757,10 +19839,20 @@ function splFixHTML(o) {
   const acts = p.v === 'wrong' ? btn('right', 'Count it right', true) + btn('keep', 'Keep it missed')
     : p.v === 'right' ? btn('wrong', 'Count it missed', true) + btn('keep', 'Keep it right')
     : btn('right', 'Spelled right', true) + btn('wrong', 'Spelled wrong', true) + btn('keep', 'Not now');
+  /* on the printed paper: the number of its box, and the picture of that box, with her whole page a tap away (JB,
+     Dec 6, 2026: "Numbers and pictures is great"); else her paper as before */
+  const bx = Spelling.wordBox(s, o.i), pic = bx ? splBoxPicHTML(s, bx, true) : '', bp = bx ? Spelling.boxPic(s, bx) : null;
+  const whole = (() => {
+    if (!pic || !bp || !s.photos || !s.photos[bp.page]) return '';
+    const x = SpellPics.want(s.photos[bp.page]), pp = Spelling.paperOf(s, bp.page);
+    if (x.state !== 'ok') return '';
+    return pp ? '<button class="btn btn-glass btn-small spl-wholebtn" data-act="splPaperOpen" data-src="' + esc(x.url) + '" data-paper="' + esc(JSON.stringify(pp)) + '">See her whole page</button>'
+      : '<button class="btn btn-glass btn-small spl-wholebtn" data-act="splPic" data-src="' + esc(x.url) + '">See her whole page</button>';
+  })();
   return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="fixTitle"><div class="dialog glass spl-fixdlg">' +
-    '<p class="spl-fixk">Word ' + (o.i + 1) + ' of ' + s.words.length + ' on ' + esc(l.name) + '’s page</p><h2 id="fixTitle" class="spl-fixw">' + esc(p.w) + '</h2>' +
-    '<p>Counted now: <b>' + now + '</b>. ' + read + who + '</p>' + splPaperHTML(s) +
-    '<p class="spl-fixtip">Tap the page to see it whole, then tap again to zoom in.</p>' +
+    '<p class="spl-fixk">' + (bx ? 'Box ' + bx + ' on ' + esc(l.name) + '’s page (word ' + (o.i + 1) + ' of ' + s.words.length + ')' : 'Word ' + (o.i + 1) + ' of ' + s.words.length + ' on ' + esc(l.name) + '’s page') + '</p><h2 id="fixTitle" class="spl-fixw">' + esc(p.w) + '</h2>' +
+    '<p>Counted now: <b>' + now + '</b>. ' + read + who + '</p>' +
+    (pic ? pic + whole : splPaperHTML(s) + '<p class="spl-fixtip">Tap the page to see it whole, then tap again to zoom in.</p>') +
     '<div class="actions center">' + acts + '</div></div></div>';
 }
 function splFixSet(v) {
@@ -19843,7 +19935,7 @@ function viewSpell() {
       (fixing ? '' : splSheetBtn(s, l, false)) +
       /* said to a parent in plain words (JB, Nov 13, 2026: "talk in simple English"): the master copy is the parents' */
       (t.check && !fixing && !s.voided ? '<p class="spl-how">Claude couldn’t tell whether ' + (t.check === 1 ? 'this one was' : 'these were') + ' spelled right, so ' + (t.check === 1 ? 'it is' : 'they are') + ' for you to decide: tap Fix the score, then ' + (t.check === 1 ? 'the word' : 'each word') + '.</p>' : '') +
-      (t.scored ? splGroupsHTML(t, fixing, true) : '') + (rev ? '<p class="spl-how">Right, but written backwards: ' + rev + '.</p>' : '') +
+      (t.scored ? splGroupsHTML(t, fixing, true, s) : '') + (rev ? '<p class="spl-how">Right, but written backwards: ' + rev + '.</p>' : '') +
       (spellStarsShown(l, s) ? '<p class="spl-how">Stars for this list: <b>' + starWord(spellStarsShown(l, s)) + '</b> (1 for finishing it, 3 with 90% of the words right or more, 5 with every word right).</p>' : '') +
       (s.photos && s.photos.length ? '<h2 class="spl-h2">' + esc(l.name) + '’s ' + (s.photos.length > 1 ? s.photos.length + ' pages' : 'page') + '</h2>' + splPagesHTML(s) : '<p class="spl-how">No picture was sent with this list.</p>') + '</section>' +
       acts(fixing ? '<button class="btn btn-gold btn-big" data-act="splFixDone">Done fixing</button>' : (t.scored && !s.voided ? '<button class="btn btn-glass" data-act="splFixOpen">' + ICON.lock + ' Fix the score</button>' : '') + back);
@@ -19961,7 +20053,7 @@ function viewSpell() {
       /* the words she spelled right and the words she missed, each missed word spelled right, to look at (JB, Nov 13,
          2026: "Take them out and show the words"; Nov 26: "break down correctly spelled words and incorrectly spelled
          words into two columns or groups"); what she wrote is not shown to her */
-      splGroupsHTML(t, fixing, false) + '</section>' +
+      splGroupsHTML(t, fixing, false, s) + '</section>' +
       acts(fixing ? '<button class="btn btn-gold btn-big" data-act="splFixDone">Done fixing</button>' : '<button class="btn btn-gold btn-big" data-act="splDayBack">Done</button>') +
       (fixing || !t.scored || s.voided ? '' : '<div class="actions center"><button class="spl-fixbtn" data-act="splFixOpen">' + ICON.lock + '<span>Grown-ups: fix the score</span></button></div>');
     if (all && S.anim) after(200, () => Confetti.party());
@@ -20022,8 +20114,11 @@ function spellParentHTML(l) {
   const checks = [];
   list.forEach((s) => { if (s.voided) return; Spelling.tally(s).per.forEach((p) => { if (p.v === 'check') checks.push({ s, p }); }); });
   const quote = (x) => '“' + esc(x) + '”';
-  const checkRows = checks.map(({ s, p }) => '<div class="spl-check"><div><b>' + esc(p.w) + '</b> <span class="muted">· ' + nm(s) + ' words, ' + esc(fmtWhen(s.at)) + ', word ' + (p.i + 1) + ' of ' + s.words.length + '</span>' +
-    '<p class="help">' + (p.wrote2 != null ? 'Claude read it as ' + quote(p.wrote) + ' one time and ' + quote(p.wrote2) + ' the other.' : p.wrote ? 'Claude read it as ' + quote(p.wrote) + '. ' + esc(p.why) : esc(p.why)) + ' Look at ' + esc(l.name) + '’s paper or its picture.</p>' + splPagesHTML(s, true) + '</div>' +
+  /* where a word is on her paper: its box (and its number on the list when she wrote it in another box), or its number on
+     the list when the list is on plain paper */
+  const where = (s, i) => { const bx = Spelling.wordBox(s, i); return bx ? 'box ' + bx + (bx !== i + 1 ? ' (word ' + (i + 1) + ' of the list)' : '') : 'word ' + (i + 1) + ' of ' + s.words.length; };
+  const checkRows = checks.map(({ s, p }) => '<div class="spl-check"><div><b>' + esc(p.w) + '</b> <span class="muted">· ' + nm(s) + ' words, ' + esc(fmtWhen(s.at)) + ', ' + where(s, p.i) + '</span>' +
+    '<p class="help">' + (p.wrote2 != null ? 'Claude read it as ' + quote(p.wrote) + ' one time and ' + quote(p.wrote2) + ' the other.' : p.wrote ? 'Claude read it as ' + quote(p.wrote) + '. ' + esc(p.why) : esc(p.why)) + ' Look at ' + esc(l.name) + '’s paper or its picture.</p>' + splBoxPicHTML(s, Spelling.wordBox(s, p.i)) + splPagesHTML(s, true) + '</div>' +
     '<div class="actions"><button class="btn btn-gold btn-small" data-act="splMark" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '" data-i="' + p.i + '" data-v="right">Spelled right</button>' +
     '<button class="btn btn-glass btn-small" data-act="splMark" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '" data-i="' + p.i + '" data-v="wrong">Spelled wrong</button></div></div>').join('');
   const hand = S.spHand && list.find((s) => s.id === S.spHand.id);
@@ -20035,7 +20130,7 @@ function spellParentHTML(l) {
   }
   const rows = list.map((s) => {
     const t = Spelling.tally(s), st = s.voided ? 'void' : Spelling.status(s), stars = spellStarsShown(l, s);
-    const miss = t.misses.map((m) => esc(m.w) + (m.wrote ? ' (' + quote(m.wrote) + ')' : m.by === 'claude' ? ' (not written)' : '')).join(' · ');
+    const miss = t.misses.map((m) => { const bx = Spelling.wordBox(s, m.i), at = bx ? 'box ' + bx : ''; return esc(m.w) + (m.wrote ? ' (' + (at ? at + ', ' : '') + quote(m.wrote) + ')' : m.by === 'claude' ? ' (' + (at ? at + ', ' : '') + 'not written)' : at ? ' (' + at + ')' : ''); }).join(' · ');
     const rev = t.reversed.map((p) => esc(p.rev.map((r) => r.letter).join(', ')) + ' in ' + esc(p.w)).join(' · ');
     const stat = st === 'void' ? '<span class="chip chip-void">Voided</span>' : st === 'checking' ? '<span class="chip">Claude is checking</span>' : st === 'error' ? '<span class="chip chip-warn">Not scored</span><div class="muted">' + esc((s.scoreError && s.scoreError.why) || '') + '</div>'
       : st === 'check' ? '<span class="chip chip-warn">' + t.check + ' for you to decide</span>' : '<span class="chip chip-ok">Scored' + (s.hand ? ' by hand' : '') + '</span>';
