@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261207065036";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261207234842";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1855,6 +1855,17 @@ canvas.spl-boxpic.big { margin-top: 2px; border-radius: 12px; border: 2px solid 
 .spl-numkey .spl-num { margin-right: 6px; }
 .spl-wholebtn { margin-top: 2px; }
 .spl-check canvas.spl-boxpic { border-color: rgba(255, 255, 255, 0.35); }
+/* Parents → Reading (Dec 7, 2026): under each list on the printed paper, the box of each word it missed, the whole width
+   of the table, so a box shows at the same size as on the grown-ups' view of a list */
+table.hist tr.spl-hasm td { border-bottom: none; padding-bottom: 2px; }
+table.hist tr.spl-mrow td { padding-top: 0; }
+.spl-mpics { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-start; }
+.spl-mpic { margin: 0; max-width: 100%; }
+.spl-mpic figcaption { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; font-size: 15px; }
+.spl-mpic figcaption small { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.spl-mpic canvas.spl-boxpic { border-color: rgba(255, 255, 255, 0.35); }
+.spl-mpic .spl-boxwait { color: var(--ink-soft); }
+.spl-mnote { margin: 6px 0 2px; font-size: 14px; }
 /* Celestina's portrait (celestina-portrait.js), JB, Nov 14, 2026. The rules supplied in assets/celestina/START_HERE.txt,
    with one change, which the handoff asks for ("Calibrate masks in CSS if needed; preserve the base face"): the eye
    and mouth masks were measured against the pictures themselves. They are centred on her real eyes and mouth and made
@@ -19320,8 +19331,9 @@ function splSheetBack() {
    The scorer cuts each box of a list on the printed paper out of her picture, lined up on its own printed lines, into
    one picture a list (Spelling.boxPic says where each box is in it). Shown only to grown-ups: under each missed word
    and each word for a grown-up to check in the grown-ups' view of a list and while fixing the score, on the card a tap
-   on a word opens while fixing, and beside each word for you to decide in Parents → Reading. Drawn on a canvas from the
-   list's one picture once it is in (the master copy: the sync's copy; the kids' website: fetched from the folder). */
+   on a word opens while fixing, and in Parents → Reading beside each word for you to decide and under each list, for
+   each word it missed (Dec 7, 2026). Drawn on a canvas from the list's one picture once it is in (the master copy: the
+   sync's copy; the kids' website: fetched from the folder). */
 /* every box at one size on the screen, a paper inch as SPL_BOX_IN pixels (twice that on the card), so a box cut wider for
    a word that runs past it shows its letters at the same size as the others */
 const SPL_BOX_IN = 80;
@@ -20105,6 +20117,29 @@ function splNeatLine(s) {
   if (!(Date.parse(s.at) >= Date.parse(Spelling.WRITE.from))) return '';
   return '<div class="muted">Neatness: ' + (s.neatError ? 'not checked yet (' + esc(s.neatError.why || s.neatError.code || '') + ')' : 'Claude is checking it') + '</div>';
 }
+/* Parents → Reading, under each list on the printed paper: the picture of the box of each word it missed, with the box's
+   number, the word and what Claude read (JB, Dec 7, 2026: "Where the fuck are the box pictures on the iPad? How come it's
+   not showing up?"). The plan he took on Dec 6 ("Numbers and pictures is great") had the picture of the box under each
+   missed word on the grown-ups' screens, and this screen had only the numbers. A box with no picture says why: the boxes
+   are cut out a few minutes after the score, and a box on a page Claude could not find in her picture has none. Not for a
+   voided list, nor for one on plain paper. */
+function splMissPicsHTML(s, t) {
+  if (!s || s.voided || !t.scored || !t.misses.length || !Spelling.onPaper(s)) return '';
+  const figs = [], none = [];
+  t.misses.forEach((m) => {
+    const bx = Spelling.wordBox(s, m.i);
+    if (!bx) return;
+    if (!Spelling.boxPic(s, bx)) { none.push(bx); return; }
+    figs.push('<figure class="spl-mpic"><figcaption><i class="spl-num" aria-label="box ' + bx + '">' + bx + '</i><b>' + esc(m.w) + '</b>' +
+      (m.wrote ? '<small>wrote ' + splSaid(m.wrote) + '</small>' : m.by === 'claude' ? '<small>not written</small>' : '') + '</figcaption>' + splBoxPicHTML(s, bx) + '</figure>');
+  });
+  const nums = (a) => a.length === 1 ? String(a[0]) : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const note = !none.length ? '' : !s.boxpics ? 'The pictures of her boxes come a few minutes after the score.'
+    : none.length === 1 ? 'Box ' + none[0] + ' has no picture: Claude could not find its page in her picture.'
+    : 'Boxes ' + nums(none) + ' have no picture: Claude could not find their page in her picture.';
+  if (!figs.length && !note) return '';
+  return (figs.length ? '<div class="spl-mpics">' + figs.join('') + '</div>' : '') + (note ? '<p class="muted spl-mnote">' + note + '</p>' : '');
+}
 function spellParentHTML(l) {
   if (!spellWanted(l)) return '';
   const every = Store.sessionsFor(l.id, 'spelling', { withVoided: true }).filter((s) => s.kind === 'test');
@@ -20138,8 +20173,10 @@ function spellParentHTML(l) {
       (!t.scored || st === 'error' ? '<button class="btn-link" data-act="splHand" data-id="' + esc(s.id) + '">Score by hand</button>' : '') +
       (st === 'error' ? ' <button class="btn-link" data-act="splRescore" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '">Try Claude again</button>' : '') +
       ' <button class="btn-link" data-act="splVoid" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '">Void</button>';
-    return '<tr' + (s.voided ? ' class="voided"' : '') + '><td>' + esc(fmtWhen(s.at)) + '<div class="muted">' + nm(s) + '</div></td><td>' + (t.scored ? t.right + '/' + t.n : '—') + (stars ? '<div class="spl-starn">' + ICON.star + ' ' + starWord(stars) + '</div>' : '') + (miss ? '<div class="muted">Missed: ' + miss + '</div>' : '') + (rev ? '<div class="muted">Backwards: ' + rev + '</div>' : '') + splNeatLine(s) +
-      splPagesHTML(s, true) + '</td><td>' + stat + '<div class="spl-acts">' + acts + '</div></td></tr>';
+    const pics = splMissPicsHTML(s, t);
+    return '<tr' + (s.voided || pics ? ' class="' + [s.voided ? 'voided' : '', pics ? 'spl-hasm' : ''].join(' ').trim() + '"' : '') + '><td>' + esc(fmtWhen(s.at)) + '<div class="muted">' + nm(s) + '</div></td><td>' + (t.scored ? t.right + '/' + t.n : '—') + (stars ? '<div class="spl-starn">' + ICON.star + ' ' + starWord(stars) + '</div>' : '') + (miss ? '<div class="muted">Missed: ' + miss + '</div>' : '') + (rev ? '<div class="muted">Backwards: ' + rev + '</div>' : '') + splNeatLine(s) +
+      splPagesHTML(s, true) + '</td><td>' + stat + '<div class="spl-acts">' + acts + '</div></td></tr>' +
+      (pics ? '<tr class="spl-mrow" data-id="' + esc(s.id) + '"><td colspan="3">' + pics + '</td></tr>' : '');
   }).join('');
   const more = every.length > 12 ? '<p><button class="btn-link" data-act="splAll">' + (S.spAll ? 'Show the 12 newest' : 'Show all ' + every.length + ' tests') + '</button></p>' : '';
   return '<section class="glass panel"><h3>Spelling</h3>' +
