@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209021655";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209044758";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -5808,9 +5808,18 @@ const Spelling = (() => {
     }
     return false;
   }
+  /* Dec 8, 2026 (JB: "You should also plan for her inadvertently using the wrong sheet ie kindergarten for grade 1 and
+     vice versa WHICH SHOULD BE IRRELEVANT YOU SHOULD FIGURE OUT A WAY TO RECONCILE HER MISTAKES REGARDLESS AND ALWAYS
+     PUT THEM IN BOXES"): the scorer now finds the box each word is in, whichever sheet and box she wrote it in
+     (score.js placeWords), and keeps it with the word: in the neatness record (each word's box and the page it is on,
+     at) and in the box pictures (words: each word's box by the word's number on the list, its box's number last).
+     Where a list has them, that is the word's box; a list judged before keeps the rule below. */
   function wordBox(s, i) {
     if (!onPaper(s) || !Array.isArray(s.words) || !(i >= 0 && i < s.words.length)) return null;
+    const bs = boxSet(s), bw = bs && bs.words ? bs.words[i + 1] : null;
+    if (Array.isArray(bw) && bw[5] > 0) return bw[5];
     const own = i + 1, nw = s.neat && Array.isArray(s.neat.words) ? s.neat.words : null, sw = s.score && Array.isArray(s.score.words) ? s.score.words : null;
+    if (nw && nw[i] && nw[i].at && nw[i].box > 0) return nw[i].box;
     if (!nw || !sw || neatPagesClash(s)) return own;
     const r = (x) => (x && typeof x.wrote === 'string' ? norm(x.wrote) : '');
     /* its own box never seen: on a page the check could not find, or off the picture (an empty box she skipped is seen) */
@@ -5826,6 +5835,21 @@ const Spelling = (() => {
     const b = boxSet(s), it = b && b.items ? b.items[box] : null;
     if (!b || typeof b.path !== 'string' || !Array.isArray(it) || it.length < 3 || !(it[1] > 0 && it[2] > 0)) return null;
     return { path: b.path, y: it[0], w: it[1], h: it[2], page: it[3] || 0, ppi: b.ppi > 0 ? b.ppi : 120 };
+  }
+  /* the picture of word i's box: { path, y, w, h, page, ppi, box, sheet } (sheet: its page, as "k:1:1" or "g1:1:2",
+     where known), or null. A set of box pictures made word by word gives each word its own box, so two words in boxes
+     of one number on two sheets each show their own; a word it has no box for has no picture */
+  function wordPic(s, i) {
+    const b = boxSet(s);
+    if (b && b.words && typeof b.path === 'string') {
+      const it = b.words[i + 1];
+      if (!Array.isArray(it) || it.length < 3 || !(it[1] > 0 && it[2] > 0)) return null;
+      return { path: b.path, y: it[0], w: it[1], h: it[2], page: it[3] || 0, ppi: b.ppi > 0 ? b.ppi : 120, box: it[5] > 0 ? it[5] : i + 1, sheet: typeof it[4] === 'string' ? it[4] : '' };
+    }
+    const bx = wordBox(s, i), p = bx ? boxPic(s, bx) : null;
+    if (!p) return null;
+    const it = b && b.items ? b.items[bx] : null;
+    return Object.assign(p, { box: bx, sheet: Array.isArray(it) && typeof it[4] === 'string' ? it[4] : '' });
   }
 
   /* ---------- neat words, neat days and her step ----------
@@ -5976,7 +6000,7 @@ const Spelling = (() => {
 
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
     FIX, fixesOf, newFix, decisions, paperOf,
-    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, boxSet, BOXSETS, neatPagesClash, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
+    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, wordPic, boxSet, BOXSETS, neatPagesClash, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -14055,6 +14079,32 @@ const Merge = (() => {
     });
     return out;
   }
+  /* A child's record with no common copy known (Dec 8, 2026, after an old copy of AJ's record, from the morning of Dec 5,
+     was saved over his progress of Dec 6 to 8, JB: "DO WHATEVER IS THE RIGHT THING TO DO"): neither copy is taken
+     whole. Each subject comes from the copy with the newer sheet in it; the buddy keeps everything owned or earned on
+     either copy (what is owned and the trophies, both kept; growth, sheets and food counted at the higher); the rest
+     comes from the copy saved last. */
+  const MATH_KEYS = ['levelId', 'levelSince', 'top', 'passes', 'runDays', 'lastBoost', 'lowRun', 'backFrom', 'testFor', 'testWait', 'sheets', 'passed', 'dayStreak',
+    'planDay', 'planSheets', 'dayCount', 'lastDay', 'lastAt', 'raGate', 'bridge', 'review', 'undo', 'stops', 'exSeen', 'placeNext', 'placedAt', 'settings'];
+  const later = (a, b) => String((a && a.lastAt) || '') > String((b && b.lastAt) || '');
+  const union = (a, b) => { const x = Array.isArray(a) ? a.slice() : []; (Array.isArray(b) ? b : []).forEach((v) => { if (!x.some((y) => eq(y, v))) x.push(v); }); return x; };
+  function learnersNoBase(mine, theirs) {
+    const first = stamp(mine) >= stamp(theirs) ? mine : theirs, other = first === mine ? theirs : mine;
+    const out = JSON.parse(JSON.stringify(first));
+    if (later(other, first)) MATH_KEYS.forEach((k) => { if (k in other) out[k] = other[k]; else delete out[k]; });
+    ['reading', 'clock'].forEach((s) => { if (isObj(other[s]) && (!isObj(first[s]) || later(other[s], first[s]))) out[s] = other[s]; });
+    const a = isObj(first.buddy) ? first.buddy : null, b = isObj(other.buddy) ? other.buddy : null;
+    if (a && b) {
+      const bd = out.buddy;
+      bd.owned = union(a.owned, b.owned);
+      bd.achievements = union(a.achievements, b.achievements);
+      ['lifetime', 'sheets', 'levelUps', 'fed', 'treats'].forEach((k) => { if (typeof a[k] === 'number' || typeof b[k] === 'number') bd[k] = Math.max(Number(a[k]) || 0, Number(b[k]) || 0); });
+      if (isObj(a.ate) || isObj(b.ate)) { bd.ate = Object.assign({}, a.ate); Object.keys(isObj(b.ate) ? b.ate : {}).forEach((k) => { bd.ate[k] = Math.max(Number(bd.ate[k]) || 0, Number(b.ate[k]) || 0); }); }
+    } else if (b) out.buddy = b;
+    const newest = [stamp(mine), stamp(theirs)].sort().pop();
+    if (newest) out.updatedAt = newest;
+    return out;
+  }
   /* kind: 'learners' | 'logs' | 'feedback' | other. base may be null (no common copy known). */
   function mergeDoc(kind, base, mine, theirs) {
     if (mine == null) return theirs;
@@ -14062,6 +14112,7 @@ const Merge = (() => {
     if (eq(mine, theirs)) return mine;
     if (kind === 'logs') return Object.assign({}, theirs, mine, { sessions: unionById(theirs.sessions, mine.sessions) });
     const mineWins = stamp(mine) >= stamp(theirs);
+    if (kind === 'learners' && !base && isObj(mine) && isObj(theirs)) return learnersNoBase(mine, theirs);
     if (kind === 'learners' && base) {
       const out = merge3(base, mine, theirs, mineWins);
       const newest = [stamp(mine), stamp(theirs)].sort().pop();
@@ -14411,7 +14462,10 @@ const SiteSync = (() => {
         const br = await api('GET', repoPath('/git/blobs/' + e.sha));
         if (!br.ok) continue;
         const b = await br.json();
-        try { files[e.path] = { sha: e.sha, doc: JSON.parse(b64dec(b.content)) }; changed.add(split(e.path).name); } catch (err) { /* skip a file that is not JSON */ }
+        let doc;
+        try { doc = JSON.parse(b64dec(b.content)); } catch (err) { continue; /* skip a file that is not JSON */ }
+        rebase(e.path, doc);
+        files[e.path] = { sha: e.sha, doc }; changed.add(split(e.path).name);
       }
       Object.keys(files).forEach((p) => { if (!seen.has(p)) { const s = split(p); delete files[p]; if (s) changed.add(s.name); } });
       headSha = sha; saveFiles(); markSynced();
@@ -14421,6 +14475,20 @@ const SiteSync = (() => {
   function markSynced() { lastSync = syncedHere = new Date().toISOString(); lsSet(LS_SEEN, lastSync); if (lastError && !Object.keys(pending).length) note(''); else statusFns.forEach((fn) => fn()); }
 
   /* ---------- saving ---------- */
+  /* A save waiting on this device was made from the copy of the record it last saw (its base). When the folder holds a
+     newer copy than that, the waiting save is merged with it at once, and the newer copy becomes its base. Sent as it
+     was, with the newer copy's sha, it would have put the older copy back over the newer progress: on Dec 8, 2026 a
+     device that had held a save of AJ's record since the morning of Dec 5 sent it at 4:21pm, over his progress of Dec 6
+     to 8 (JB: "DO WHATEVER IS THE RIGHT THING TO DO", answering: fix the way devices save). */
+  function rebase(path, doc) {
+    const p = pending[path], s = split(path);
+    if (!p || p.op !== 'set' || !s) return false;
+    if (p.base && Merge.eq(p.base, doc)) return false;
+    p.doc = Merge.mergeDoc(s.name, p.base || null, p.doc, doc);
+    p.base = doc;
+    savePending();
+    return true;
+  }
   async function fetchOne(path) {
     const r = await api('GET', repoPath('/contents/' + path + '?ref=' + CFG.branch));
     if (r.status === 404) return null;
@@ -14439,6 +14507,8 @@ const SiteSync = (() => {
         if (r.status === 409 || r.status === 422) { const now = await fetchOne(path); if (now) files[path] = now; else { delete files[path]; return true; } continue; }
         throw new Error('delete ' + r.status);
       }
+      /* the folder's copy as last seen is not the one this save was made from: merge with it first (see rebase) */
+      if (cur && !(job.base && Merge.eq(job.base, cur.doc))) { job.doc = Merge.mergeDoc(name, job.base || null, job.doc, cur.doc); job.base = cur.doc; }
       const body = { message: 'Save ' + path, content: b64enc(JSON.stringify(job.doc, null, 1)), branch: CFG.branch };
       if (cur) body.sha = cur.sha;
       const r = await api('PUT', repoPath('/contents/' + path), body);
@@ -19368,9 +19438,11 @@ function splSheetBack() {
 /* every box at one size on the screen, a paper inch as SPL_BOX_IN pixels (twice that on the card), so a box cut wider for
    a word that runs past it shows its letters at the same size as the others */
 const SPL_BOX_IN = 80;
-function splBoxPicHTML(s, box, big) {
-  const bp = box ? Spelling.boxPic(s, box) : null;
+/* word i's box (Spelling.wordPic: the box she wrote it in, whichever sheet, Dec 8, 2026: "ALWAYS PUT THEM IN BOXES") */
+function splBoxPicHTML(s, i, big) {
+  const bp = i != null && i >= 0 ? Spelling.wordPic(s, i) : null;
   if (!bp) return '';
+  const box = bp.box;
   const x = SpellPics.want(bp.path), wide = Math.round((bp.w / bp.ppi) * SPL_BOX_IN * (big ? 2 : 1));
   if (x.state !== 'ok') return '<small class="spl-boxwait' + (big ? ' big' : '') + '">' + (x.state === 'loading' ? 'Loading box ' + box + '…' : x.state === 'failed' ? 'Couldn’t load box ' + box + '. Check the internet.' : 'The picture of box ' + box + ' comes with the next sync.') + '</small>';
   return '<canvas class="spl-boxpic' + (big ? ' big' : '') + '" style="width:' + wide + 'px" data-src="' + esc(x.url) + '" data-cut="' + [bp.y, bp.w, bp.h].join(',') + '" width="' + bp.w + '" height="' + bp.h + '" role="img" aria-label="Box ' + box + ', as she wrote it"></canvas>';
@@ -19837,7 +19909,7 @@ function splGroupsHTML(t, fixing, grown, s) {
     const sub = grown && p.v === 'wrong' && p.wrote && p.wrote !== p.w ? '<small>wrote ' + splSaid(p.wrote) + '</small>' : '';
     const own = p.by === 'fix' || p.by === 'parent', bx = paper ? Spelling.wordBox(s, p.i) : null;
     const num = bx ? '<i class="spl-num" aria-label="box ' + bx + '">' + bx + '</i>' : '';
-    const pic = bx && got ? splBoxPicHTML(s, bx) : '';
+    const pic = bx && got ? splBoxPicHTML(s, p.i) : '';
     const inner = '<span class="spl-wl">' + num + esc(p.w) + (own ? '<i class="spl-pen" aria-label="decided by a grown-up">✎</i>' : '') + '</span>' + sub + pic;
     const c = 'spl-w ' + cls + (own ? ' own' : '');
     return fixing ? '<li><button class="' + c + '" data-act="splFixWord" data-i="' + p.i + '" aria-label="' + esc(p.w) + (bx ? ', box ' + bx : '') + ', change how it counts">' + inner + '</button></li>' : '<li class="' + c + '">' + inner + '</li>';
@@ -19871,7 +19943,7 @@ function splPicsNote(s, per, set, who) {
     else if (st !== 'ok') note = 'The pictures of ' + who + ' boxes come with the next sync.';
     else {
       const none = [];
-      per.forEach((p) => { const bx = Spelling.wordBox(s, p.i); if (bx && !Spelling.boxPic(s, bx) && none.indexOf(bx) < 0) none.push(bx); });
+      per.forEach((p) => { const bx = Spelling.wordBox(s, p.i); if (bx && !Spelling.wordPic(s, p.i) && none.indexOf(bx) < 0) none.push(bx); });
       if (none.length) note = (none.length === 1 ? 'Box ' + none[0] + ' has no picture: Claude could not find it in ' : 'Boxes ' + splBoxNums(none) + ' have no picture: Claude could not find them in ') + who + ' picture.';
     }
   }
@@ -19900,6 +19972,14 @@ function splFixWord(i) {
   if (!s || !splFixing(P)) return render();
   S.overlay = { type: 'splFix', kid: P.kid, id: s.id, i }; Sfx.tap(); render();
 }
+/* the other list's sheet, when she wrote the word on it (Dec 8, 2026: "her inadvertently using the wrong sheet"):
+   "Kindergarten " or "Grade 1 page 2 ", else nothing */
+function splSheetWords(s, bp) {
+  const m = bp && typeof bp.sheet === 'string' ? /^([a-z0-9]+):(\d+):(\d+)$/.exec(bp.sheet) : null;
+  if (!m || m[1] === s.list || !Spelling.BY[m[1]]) return '';
+  const L = Spelling.BY[m[1]], pages = Spelling.paperPages ? Spelling.paperPages(Number(m[2]) || 1, m[1]).length : 1;
+  return esc((L.short || L.name || m[1]) + (pages > 1 ? ' page ' + m[3] : '')) + ' ';
+}
 function splFixHTML(o) {
   const l = Store.learner(o.kid), s = spellTests(o.kid).find((x) => x.id === o.id);
   if (!s || !l) return '';
@@ -19915,7 +19995,7 @@ function splFixHTML(o) {
     : btn('right', 'Spelled right', true) + btn('wrong', 'Spelled wrong', true) + btn('keep', 'Not now');
   /* on the printed paper: the number of its box, and the picture of that box, with her whole page a tap away (JB,
      Dec 6, 2026: "Numbers and pictures is great"); else her paper as before */
-  const bx = Spelling.wordBox(s, o.i), pic = bx ? splBoxPicHTML(s, bx, true) : '', bp = bx ? Spelling.boxPic(s, bx) : null;
+  const bx = Spelling.wordBox(s, o.i), pic = bx ? splBoxPicHTML(s, o.i, true) : '', bp = bx ? Spelling.wordPic(s, o.i) : null;
   const whole = (() => {
     if (!pic || !bp || !s.photos || !s.photos[bp.page]) return '';
     const x = SpellPics.want(s.photos[bp.page]), pp = Spelling.paperOf(s, bp.page);
@@ -19924,7 +20004,7 @@ function splFixHTML(o) {
       : '<button class="btn btn-glass btn-small spl-wholebtn" data-act="splPic" data-src="' + esc(x.url) + '">See her whole page</button>';
   })();
   return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="fixTitle"><div class="dialog glass spl-fixdlg">' +
-    '<p class="spl-fixk">' + (bx ? 'Box ' + bx + ' on ' + esc(l.name) + '’s page (word ' + (o.i + 1) + ' of ' + s.words.length + ')' : 'Word ' + (o.i + 1) + ' of ' + s.words.length + ' on ' + esc(l.name) + '’s page') + '</p><h2 id="fixTitle" class="spl-fixw">' + esc(p.w) + '</h2>' +
+    '<p class="spl-fixk">' + (bx ? 'Box ' + bx + ' on ' + esc(l.name) + '’s ' + splSheetWords(s, bp) + 'page (word ' + (o.i + 1) + ' of ' + s.words.length + ')' : 'Word ' + (o.i + 1) + ' of ' + s.words.length + ' on ' + esc(l.name) + '’s page') + '</p><h2 id="fixTitle" class="spl-fixw">' + esc(p.w) + '</h2>' +
     '<p>Counted now: <b>' + now + '</b>. ' + read + who + '</p>' +
     (pic ? pic + whole : splPaperHTML(s) + '<p class="spl-fixtip">Tap the page to see it whole, then tap again to zoom in.</p>') +
     '<div class="actions center">' + acts + '</div></div></div>';
@@ -20191,9 +20271,9 @@ function splMissPicsHTML(s, t) {
   t.misses.forEach((m) => {
     const bx = Spelling.wordBox(s, m.i);
     if (!bx) return;
-    if (!Spelling.boxPic(s, bx)) { none.push(bx); return; }
+    if (!Spelling.wordPic(s, m.i)) { none.push(bx); return; }
     figs.push('<figure class="spl-mpic"><figcaption><i class="spl-num" aria-label="box ' + bx + '">' + bx + '</i><b>' + esc(m.w) + '</b>' +
-      (m.wrote ? '<small>wrote ' + splSaid(m.wrote) + '</small>' : m.by === 'claude' ? '<small>not written</small>' : '') + '</figcaption>' + splBoxPicHTML(s, bx) + '</figure>');
+      (m.wrote ? '<small>wrote ' + splSaid(m.wrote) + '</small>' : m.by === 'claude' ? '<small>not written</small>' : '') + '</figcaption>' + splBoxPicHTML(s, m.i) + '</figure>');
   });
   const nums = (a) => a.length === 1 ? String(a[0]) : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const note = !none.length ? '' : !Spelling.boxSet(s) ? 'The pictures of her boxes come a few minutes after the score.'
@@ -20215,7 +20295,7 @@ function spellParentHTML(l) {
      the list when the list is on plain paper */
   const where = (s, i) => { const bx = Spelling.wordBox(s, i); return bx ? 'box ' + bx + (bx !== i + 1 ? ' (word ' + (i + 1) + ' of the list)' : '') : 'word ' + (i + 1) + ' of ' + s.words.length; };
   const checkRows = checks.map(({ s, p }) => '<div class="spl-check"><div><b>' + esc(p.w) + '</b> <span class="muted">· ' + nm(s) + ' words, ' + esc(fmtWhen(s.at)) + ', ' + where(s, p.i) + '</span>' +
-    '<p class="help">' + (p.wrote2 != null ? 'Claude read it as ' + quote(p.wrote) + ' one time and ' + quote(p.wrote2) + ' the other.' : p.wrote ? 'Claude read it as ' + quote(p.wrote) + '. ' + esc(p.why) : esc(p.why)) + ' Look at ' + esc(l.name) + '’s paper or its picture.</p>' + splBoxPicHTML(s, Spelling.wordBox(s, p.i)) + splPagesHTML(s, true) + '</div>' +
+    '<p class="help">' + (p.wrote2 != null ? 'Claude read it as ' + quote(p.wrote) + ' one time and ' + quote(p.wrote2) + ' the other.' : p.wrote ? 'Claude read it as ' + quote(p.wrote) + '. ' + esc(p.why) : esc(p.why)) + ' Look at ' + esc(l.name) + '’s paper or its picture.</p>' + (Spelling.wordBox(s, p.i) ? splBoxPicHTML(s, p.i) : '') + splPagesHTML(s, true) + '</div>' +
     '<div class="actions"><button class="btn btn-gold btn-small" data-act="splMark" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '" data-i="' + p.i + '" data-v="right">Spelled right</button>' +
     '<button class="btn btn-glass btn-small" data-act="splMark" data-kid="' + esc(l.id) + '" data-id="' + esc(s.id) + '" data-i="' + p.i + '" data-v="wrong">Spelled wrong</button></div></div>').join('');
   const hand = S.spHand && list.find((s) => s.id === S.spHand.id);
