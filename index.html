@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261207234842";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209000525";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -5773,26 +5773,57 @@ const Spelling = (() => {
      has none: onPaper is false where the scorer found no printed page in its pictures (boxpics.found 0, or no neatness
      found), and true where it found one. The scorer cuts each box out of her picture into one picture a list
      (boxpics, score.js); boxPic says where a box is in it. Nothing here counts for anything, and none of it is shown to
-     her. */
+     her.
+     Dec 8, 2026 (JB, on her Grade 1 list of that day: "Fuck aren't the pictures showing in the individual wrong answers
+     and the numbers as well? ... It's not done. Fuck you and do it", with a picture of her fixing screen: "does" showing
+     her "look" box, look, today, another, pull, every, know and knew with page 1's numbers 2, 5, 16, 17, 19, 20 and 21,
+     and no picture for her six missed words on page 2): her second picture, page 2, had been taken for page 1. Two
+     things here followed from it and are mended: a word whose own box the neatness check never read (a page it could not
+     find) is never moved to another box, and nor is any word of a list whose neatness check took two pictures for the
+     same page (its readings are of the wrong boxes). And a list's boxes are cut out again when the program that finds
+     her pages is mended (score.js PIC.fv): each new cut is a field of its own, boxpics_2, boxpics_3 and so on, written
+     once (an iPad's older copy of a field wins when it saves, so a field changed in place could come back old), and the
+     newest is the one used (boxSet). */
+  const BOXSETS = 9;
+  function boxSet(s) {
+    if (!s) return null;
+    let best = s.boxpics && typeof s.boxpics === 'object' ? s.boxpics : null;
+    for (let k = 2; k <= BOXSETS; k++) { const b = s['boxpics_' + k]; if (b && typeof b === 'object' && (!best || String(b.at || '') > String(best.at || ''))) best = b; }
+    return best;
+  }
   function onPaper(s) {
     if (!s || s.kind === 'speed') return false;
-    if (s.boxpics && typeof s.boxpics.found === 'number') return s.boxpics.found > 0;
+    const bs = boxSet(s);
+    if (bs && typeof bs.found === 'number') return bs.found > 0;
     return !!(s.neat && s.neat.found === true);
+  }
+  /* whether a list's neatness check took two pictures for the same page */
+  function neatPagesClash(s) {
+    const pg = s && s.neat && Array.isArray(s.neat.pages) ? s.neat.pages : [], seen = new Set();
+    for (const p of pg) {
+      if (!p || p.kind !== 'list') continue;
+      const k = [p.list, p.step, p.page].join('|');
+      if (seen.has(k)) return true;
+      seen.add(k);
+    }
+    return false;
   }
   function wordBox(s, i) {
     if (!onPaper(s) || !Array.isArray(s.words) || !(i >= 0 && i < s.words.length)) return null;
     const own = i + 1, nw = s.neat && Array.isArray(s.neat.words) ? s.neat.words : null, sw = s.score && Array.isArray(s.score.words) ? s.score.words : null;
-    if (!nw || !sw) return own;
+    if (!nw || !sw || neatPagesClash(s)) return own;
     const r = (x) => (x && typeof x.wrote === 'string' ? norm(x.wrote) : '');
+    /* its own box never seen: on a page the check could not find, or off the picture (an empty box she skipped is seen) */
+    const unseen = (x) => !!x && !r(x) && typeof x.why === 'string' && /not found in the pictures|not in the pictures|no look answered/.test(x.why);
     const mine = r(sw[i]);
-    if (mine.length < 2 || r(nw[i]) === mine) return own;
+    if (mine.length < 2 || unseen(nw[i]) || r(nw[i]) === mine) return own;
     const at = [];
     nw.forEach((x, j) => { if (j !== i && j < sw.length && r(x) === mine && r(sw[j]) !== mine) at.push(j); });
     return at.length === 1 ? at[0] + 1 : own;
   }
   /* where a box is in a list's box pictures ({ path, y, w, h, page, ppi: dots to the inch of her paper }), or null */
   function boxPic(s, box) {
-    const b = s && s.boxpics, it = b && b.items ? b.items[box] : null;
+    const b = boxSet(s), it = b && b.items ? b.items[box] : null;
     if (!b || typeof b.path !== 'string' || !Array.isArray(it) || it.length < 3 || !(it[1] > 0 && it[2] > 0)) return null;
     return { path: b.path, y: it[0], w: it[1], h: it[2], page: it[3] || 0, ppi: b.ppi > 0 ? b.ppi : 120 };
   }
@@ -5945,7 +5976,7 @@ const Spelling = (() => {
 
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
     FIX, fixesOf, newFix, decisions, paperOf,
-    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
+    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, boxSet, BOXSETS, neatPagesClash, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -20134,7 +20165,7 @@ function splMissPicsHTML(s, t) {
       (m.wrote ? '<small>wrote ' + splSaid(m.wrote) + '</small>' : m.by === 'claude' ? '<small>not written</small>' : '') + '</figcaption>' + splBoxPicHTML(s, bx) + '</figure>');
   });
   const nums = (a) => a.length === 1 ? String(a[0]) : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  const note = !none.length ? '' : !s.boxpics ? 'The pictures of her boxes come a few minutes after the score.'
+  const note = !none.length ? '' : !Spelling.boxSet(s) ? 'The pictures of her boxes come a few minutes after the score.'
     : none.length === 1 ? 'Box ' + none[0] + ' has no picture: Claude could not find its page in her picture.'
     : 'Boxes ' + nums(none) + ' have no picture: Claude could not find their page in her picture.';
   if (!figs.length && !note) return '';
