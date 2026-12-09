@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209044758";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209142451";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -401,6 +401,12 @@ button { cursor: pointer; touch-action: manipulation; border: 0; background: non
 .stars3 { display: flex; gap: 10px; align-items: flex-end; }
 .stars3 svg { width: clamp(64px, 11vw, 92px); height: auto; }
 .stars3 svg:nth-child(2) { width: clamp(78px, 13vw, 112px); }
+.stars3[data-act] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stars3.twinkle svg { animation: starTwinkle .9s ease-out both; }
+.stars3.twinkle svg:nth-child(2) { animation-delay: .1s; }
+.stars3.twinkle svg:nth-child(3) { animation-delay: .2s; }
+@keyframes starTwinkle { 0% { transform: none; filter: none; } 35% { transform: scale(1.18) rotate(-8deg); filter: drop-shadow(0 0 14px rgba(255, 214, 90, .95)); } 70% { transform: scale(.96) rotate(4deg); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .stars3.twinkle svg { animation: none; filter: drop-shadow(0 0 10px rgba(255, 214, 90, .9)); } }
 .big-star .fill { fill: #2A3F66; }
 .big-star.on .fill { fill: url(#starGrad); }
 .big-star.on { animation: starPop 0.55s var(--spring) both; filter: drop-shadow(0 6px 14px rgba(255, 190, 40, 0.55)); }
@@ -1503,6 +1509,49 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .ex-grp .gx { animation: none; opacity: 1; }
   .ex-grp.more { animation: none; background: #DDF6E8; border-color: var(--mint-deep); }
 }
+
+/* My progress (JB, Dec 9, 2026): the button at the top of each child's column on the trophy shelf, and the page */
+.prog-btn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-height: 44px; padding: 6px 16px 6px 12px; border-radius: 999px; font-family: var(--font-display); font-size: 21px; color: #0B3B22; background: linear-gradient(180deg, var(--mint-hi), var(--mint) 60%, #20B866); box-shadow: 0 4px 0 var(--mint-deep); white-space: nowrap; }
+.prog-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--mint-deep); }
+.prog-btn svg { width: 24px; height: 24px; flex: none; }
+.prog-screen { gap: 16px; }
+.prog-title { font-size: clamp(32px, 5vw, 44px); color: #fff; text-align: center; filter: drop-shadow(0 3px 0 rgba(4, 14, 40, 0.6)); }
+.prog-sub { margin: -10px 0 0; text-align: center; color: var(--ink-soft); font-weight: 700; }
+.prog-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.prog-card { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; align-content: start; gap: 8px; min-height: 0 !important; padding: 16px 16px 14px; text-align: left; border-top: 6px solid var(--acc); transition: box-shadow 0.3s; }
+.prog-card.saying { box-shadow: 0 0 0 4px var(--acc), 0 26px 60px var(--shadow-deep); }
+.prog-head { display: flex; align-items: center; gap: 10px; }
+.prog-head h2 { font-size: 28px; color: var(--card-ink); flex: 1; min-width: 0; }
+.prog-say.say-btn { width: 48px; height: 48px; }
+.prog-say.cel { background: #FFF2E2; box-shadow: 0 4px 0 #E4A35A, 0 8px 16px rgba(228, 163, 90, 0.35); overflow: hidden; }
+.prog-cel { display: block; width: 100%; height: 100%; border-radius: 50%; background-image: var(--cel-face); background-repeat: no-repeat; background-size: 330% auto; background-position: 50% 18%; }
+.prog-belt { display: inline-flex; flex-direction: column; align-items: center; gap: 0; color: var(--card-soft); font-weight: 800; font-size: 12px; }
+.prog-belt svg.belt { width: 52px; height: auto; }
+.prog-now { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--card-ink); }
+.prog-now b { font-family: var(--font-read); font-size: 19px; }
+.prog-grade { font-size: 14px; font-weight: 800; color: #fff; background: var(--acc); border-radius: 999px; padding: 2px 10px; }
+.prog-chart { position: relative; }
+.prog-svg { width: 100%; height: auto; display: block; }
+.prog-svg .pg-band { fill: #F1F5FC; }
+.prog-svg .pg-band.odd { fill: #E4ECF8; }
+.prog-svg .pg-ylab, .prog-svg .pg-xlab { font: 700 11px var(--font-ui); fill: #5A6A8A; }
+.prog-svg .pg-ylab { text-anchor: end; }
+.prog-svg .pg-line { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.prog-svg .pg-dot { stroke: #FFFDF8; stroke-width: 1.6; }
+.pg-buddy { position: absolute; width: 13%; min-width: 34px; max-width: 58px; transform: translate(-58%, -92%); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(10, 30, 70, 0.25)); }
+.pg-buddy svg { display: block; width: 100%; height: auto; }
+.pg-end { position: absolute; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid #fff; }
+.prog-none { margin: 4px 0; color: var(--card-soft); font-weight: 700; }
+.prog-ups { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--card-ink); }
+.prog-ups svg { width: 20px; height: 20px; }
+.prog-medals { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 2px; align-items: end; }
+.pg-m { display: grid; justify-items: center; gap: 1px; }
+.pg-m .medal.tiny { width: 100%; max-width: 22px; }
+.pg-m i { display: block; width: 10px; height: 10px; margin: 6px 0 5px; border-radius: 50%; border: 2px solid #C5D2E6; }
+.pg-m.tried i { border-color: #8FA0BA; background: #E4ECF8; }
+.pg-m small { font-size: 11px; font-weight: 800; color: var(--card-soft); }
+.prog-mline { margin: 0; color: var(--card-soft); font-weight: 700; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .prog-card { transition: none; } }
 /* ---------- ceremonies: a new belt, the day's medals (ui-cere.js) ---------- */
 .cere { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: radial-gradient(120% 80% at 50% 30%, #1B3A8C, #040A24 70%); color: #fff; animation: cereIn 0.35s ease-out; outline: none; overflow: hidden; }
 .cere.out { animation: cereOut 0.26s ease-in forwards; }
@@ -1585,6 +1634,10 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .medal-day.sad b { font-family: inherit; font-weight: 800; font-size: 17px; color: var(--ink-soft); line-height: 1.35; }
 .medal-sofar { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-weight: 800; }
 .medal-sofar .medal { width: 26px; }
+.medal-day[data-act], .medal-sofar[data-act] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.medal-day.shine, .medal-sofar.shine { animation: medalShine .9s ease-out both; }
+@keyframes medalShine { 0% { transform: none; filter: none; } 40% { transform: scale(1.12) rotate(-4deg); filter: drop-shadow(0 0 16px rgba(255, 224, 120, .95)) brightness(1.12); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .medal-day.shine, .medal-sofar.shine { animation: none; filter: drop-shadow(0 0 12px rgba(255, 224, 120, .9)); } }
 /* the new belt's place on the ladder, on the level-up screen */
 .belt-new-row { width: min(100%, 460px); }
 .belt-new-row .bl-belts { width: 100%; }
@@ -1635,6 +1688,10 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 /* Celestina, the tutor (tutor.js) */
 .tutor { position: fixed; z-index: 40; pointer-events: none; display: flex; align-items: flex-end; gap: 4px; }
 .tutor[hidden] { display: none; }
+/* a tap on her on the score and All fixed! screens (tutor.js tapped): a little hop as she waves */
+.tutor.t-tap .t-fig { animation: tTap .7s ease-out; }
+@keyframes tTap { 0% { transform: none; } 30% { transform: translateY(-10px) rotate(-3deg); } 60% { transform: translateY(0) rotate(2deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tutor.t-tap .t-fig { animation: none; } }
 .tutor .t-fig { position: relative; height: var(--th, 180px); width: var(--th, 180px); flex: none; }
 /* her portrait (17-celestina.css; JB, Nov 14, 2026): square pictures, one shadow under the whole of her, and nothing
    shown until all four pictures are ready */
@@ -1866,6 +1923,41 @@ table.hist tr.spl-mrow td { padding-top: 0; }
 .spl-mpic canvas.spl-boxpic { border-color: rgba(255, 255, 255, 0.35); }
 .spl-mpic .spl-boxwait { color: var(--ink-soft); }
 .spl-mnote { margin: 6px 0 2px; font-size: 14px; }
+
+/* how she is doing: a line for each list and one for the speed check (JB, Dec 8–9, 2026: "build the trends") */
+.spl-trends { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; gap: 14px; padding: 18px 18px 14px; min-height: 0 !important; text-align: left; color: var(--card-ink); }
+.spl-trends > h2 { margin: 0; font-family: var(--font-display); font-size: clamp(20px, 2.8vw, 26px); color: var(--card-ink); }
+.spl-trgrid { display: grid; gap: 14px 26px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.spl-trend { display: grid; gap: 4px; align-content: start; border-top: 1px solid var(--card-line); padding-top: 12px; min-width: 0; }
+.spl-trh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--card-ink); }
+.spl-trh b { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+.spl-trh span { display: inline-flex; align-items: center; font-weight: 800; font-size: 16px; color: var(--card-ink); white-space: nowrap; }
+.tr-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #1E8A50; margin-right: 7px; flex: none; }
+.spl-trn { margin: 0; color: var(--card-soft); font-size: 14px; font-weight: 600; }
+.spl-trtip { margin-top: -2px; }
+.spl-trsvg { width: 100%; height: auto; display: block; -webkit-tap-highlight-color: transparent; }
+.spl-trsvg .tr-grid { stroke: #E3EAF5; stroke-width: 1; }
+.spl-trsvg .tr-ylab { font: 600 11px var(--font-ui); fill: #5A6A8A; text-anchor: end; }
+.spl-trsvg .tr-xlab { font: 600 11px var(--font-ui); fill: #5A6A8A; }
+.spl-trsvg .tr-ref { stroke: #9AA6BC; stroke-width: 1.2; stroke-dasharray: 4 4; }
+.spl-trsvg .tr-reflab { font: 700 11px var(--font-ui); fill: #5A6A8A; }
+.spl-trsvg .tr-line { fill: none; stroke: #1E8A50; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spl-trsvg .tr-dot { fill: #1E8A50; stroke: #FFFDF8; stroke-width: 2; }
+.spl-trsvg .tr-dot.ring { fill: #FFFDF8; stroke: #1E8A50; stroke-width: 2; }
+.spl-trsvg .tr-star { fill: #FFC531; stroke: #B86E00; stroke-width: 1.2; stroke-linejoin: round; }
+.spl-trsvg .tr-halo { fill: rgba(30, 138, 80, 0.14); stroke: #1E8A50; stroke-width: 1.5; }
+.spl-trsvg .tr-cross { stroke: #9AA6BC; stroke-width: 1; }
+.spl-trsvg .tr-hit { fill: #000; fill-opacity: 0; cursor: pointer; }
+.spl-trpick { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 8px 10px 8px 12px; border-radius: 12px; background: #EAF6EF; color: var(--card-ink); font-size: 15px; font-weight: 700; }
+.spl-trpick b { font-weight: 800; margin-right: 4px; }
+.spl-trpick .btn { min-height: 40px; }
+.spl-trsay.say-btn { width: 40px; height: 40px; box-shadow: 0 3px 0 var(--sky-deep); }
+.spl-trsay.say-btn svg { width: 20px; height: 20px; }
+.spl-trends.mine .spl-trh b { font-size: 23px; }
+.spl-trends.mine .spl-trh span { font-size: 21px; }
+.spl-trends.mine .spl-trn { font-size: 16px; }
+.panel .spl-trends { margin: 4px 0 6px; }
+.spl-trends.mine .spl-trh { flex-direction: column; align-items: flex-start; gap: 2px; }
 /* Celestina's portrait (celestina-portrait.js), JB, Nov 14, 2026. The rules supplied in assets/celestina/START_HERE.txt,
    with one change, which the handoff asks for ("Calibrate masks in CSS if needed; preserve the base face"): the eye
    and mouth masks were measured against the pictures themselves. They are centred on her real eyes and mouth and made
@@ -2068,30 +2160,52 @@ function makeEngine(C) {
     if (from === id || levelIndex(from) < 0 || levelIndex(from) >= levelIndex(id) || step < 0 || step >= BRIDGE_NEW.length) return null;
     return { from, step, share: BRIDGE_NEW[step] };
   }
+  /* ---------- No repeats today (JB, Dec 9, 2026: "No repeats today") ----------
+     Put to him on Dec 4: "the app remembers every question asked in a subject that day and asks none again on a later
+     sheet while the level still has ones not yet asked that day; practice-again questions come back as now; a level
+     too small for a day still repeats". `today` holds the keys of the questions on the day's sheets in the subject
+     (ui-flow.js askedToday, from the keys each sheet logs). A new question is looked for first among those not asked
+     today (and not on this sheet); only when the level has none left does it fall back to the old way, which keeps a
+     sheet's own questions different. Review questions (the app's "Practice again") are picked as before. */
+  const FRESH_TRIES = 400;
+  function freshGen(lv, seen, today) {
+    let p = lv.gen();
+    if (today && today.size) {
+      for (let t = 0; (seen.has(p.key) || today.has(p.key)) && t < FRESH_TRIES; t++) p = lv.gen();
+      if (!seen.has(p.key) && !today.has(p.key)) return p;
+    }
+    for (let t = 0; seen.has(p.key) && t < 40; t++) p = lv.gen();
+    return p;
+  }
+  /* the passes over a level's runs: first only questions not asked today, then (a level too small for the day) any
+     not on this sheet */
+  const freshPasses = (today) => (today && today.size ? [true, false] : [false]);
   /* problems of one level, keeping runs that belong together (one story and its questions); `chunks` holds
      each run (or each single problem) as one piece, so a mixed sheet can lay the two levels out without
      cutting a story in two */
-  function genFor(id, count, seen) {
+  function genFor(id, count, seen, today) {
     const lv = BY[id], chunks = [];
     let got = 0;
     if (lv.multi) {
-      for (let tries = 0; got < count && tries < 60; tries++) {
-        const run = [];
-        lv.multi().forEach((p) => { if (got < count && !seen.has(p.key)) { seen.add(p.key); p.lv = id; run.push(p); got++; } });
-        if (run.length) chunks.push(run);
-      }
+      freshPasses(today).forEach((fresh) => {
+        for (let tries = 0; got < count && tries < 60; tries++) {
+          const run = [];
+          lv.multi().forEach((p) => { if (got < count && !seen.has(p.key) && !(fresh && today.has(p.key))) { seen.add(p.key); p.lv = id; run.push(p); got++; } });
+          if (run.length) chunks.push(run);
+        }
+      });
     }
     for (; got < count; got++) {
-      let p = lv.gen(), t = 0;
-      while (seen.has(p.key) && t++ < 40) p = lv.gen();
+      const p = freshGen(lv, seen, today);
       seen.add(p.key);
       p.lv = id;
       chunks.push([p]);
     }
     return chunks;
   }
-  function makeSheet(levelId, n, learner) {
+  function makeSheet(levelId, n, learner, asked) {
     const lv = BY[levelId];
+    const today = asked instanceof Set ? asked : new Set(asked || []);
     const rev = reviewPick(learner, levelId, Math.floor(n * REVIEW_SHARE));
     const seen = new Set(rev.map((p) => p.key));
     let out = [];
@@ -2099,7 +2213,7 @@ function makeEngine(C) {
     if (br && m >= 2) {
       /* a mixed sheet: the new level's share (rounded up) and the rest from the level just left, laid out evenly */
       const newN = Math.min(m - 1, Math.ceil(m * br.share)), oldN = m - newN;
-      const nw = genFor(levelId, newN, seen), od = genFor(br.from, oldN, seen);
+      const nw = genFor(levelId, newN, seen, today), od = genFor(br.from, oldN, seen, today);
       od.forEach((c) => c.forEach((p) => { p.bridge = true; }));
       const total = nw.length + od.length;
       let ni = 0, oi = 0;
@@ -2109,13 +2223,14 @@ function makeEngine(C) {
       }
     } else if (lv.multi) {
       /* runs of problems that belong together, such as one story and all its questions */
-      for (let tries = 0; out.length < n - rev.length && tries < 60; tries++) {
-        lv.multi().forEach((p) => { if (out.length < n - rev.length && !seen.has(p.key)) { seen.add(p.key); p.lv = levelId; out.push(p); } });
-      }
+      freshPasses(today).forEach((fresh) => {
+        for (let tries = 0; out.length < n - rev.length && tries < 60; tries++) {
+          lv.multi().forEach((p) => { if (out.length < n - rev.length && !seen.has(p.key) && !(fresh && today.has(p.key))) { seen.add(p.key); p.lv = levelId; out.push(p); } });
+        }
+      });
     }
     for (let i = out.length; i < n - rev.length; i++) {
-      let p = lv.gen(), t = 0;
-      while (seen.has(p.key) && t++ < 40) p = lv.gen();
+      const p = freshGen(lv, seen, today);
       seen.add(p.key);
       p.lv = levelId;
       out.push(p);
@@ -5791,15 +5906,27 @@ const Spelling = (() => {
     for (let k = 2; k <= BOXSETS; k++) { const b = s['boxpics_' + k]; if (b && typeof b === 'object' && (!best || String(b.at || '') > String(best.at || ''))) best = b; }
     return best;
   }
+  /* The newest set of a list's neatness verdicts (Dec 9, 2026, JB: "rejudge them"). Once the program that finds her
+     pages in the pictures was mended (Dec 2 to Dec 8, 2026), the scorer judged her lists from Dec 1 on again and wrote
+     the new verdicts as a field of their own (neat_2, neat_3 ...), never over the old ones, because an iPad's older copy
+     of a field wins when it saves; the newest set (by its time) is the one that counts everywhere. */
+  const NEATSETS = 9;
+  function neatSet(s) {
+    if (!s) return null;
+    let best = s.neat && typeof s.neat === 'object' ? s.neat : null;
+    for (let k = 2; k <= NEATSETS; k++) { const x = s['neat_' + k]; if (x && typeof x === 'object' && (!best || String(x.at || '') > String(best.at || ''))) best = x; }
+    return best;
+  }
   function onPaper(s) {
     if (!s || s.kind === 'speed') return false;
     const bs = boxSet(s);
     if (bs && typeof bs.found === 'number') return bs.found > 0;
-    return !!(s.neat && s.neat.found === true);
+    const ns = neatSet(s);
+    return !!(ns && ns.found === true);
   }
   /* whether a list's neatness check took two pictures for the same page */
   function neatPagesClash(s) {
-    const pg = s && s.neat && Array.isArray(s.neat.pages) ? s.neat.pages : [], seen = new Set();
+    const ns = neatSet(s), pg = ns && Array.isArray(ns.pages) ? ns.pages : [], seen = new Set();
     for (const p of pg) {
       if (!p || p.kind !== 'list') continue;
       const k = [p.list, p.step, p.page].join('|');
@@ -5818,7 +5945,7 @@ const Spelling = (() => {
     if (!onPaper(s) || !Array.isArray(s.words) || !(i >= 0 && i < s.words.length)) return null;
     const bs = boxSet(s), bw = bs && bs.words ? bs.words[i + 1] : null;
     if (Array.isArray(bw) && bw[5] > 0) return bw[5];
-    const own = i + 1, nw = s.neat && Array.isArray(s.neat.words) ? s.neat.words : null, sw = s.score && Array.isArray(s.score.words) ? s.score.words : null;
+    const ns = neatSet(s), own = i + 1, nw = ns && Array.isArray(ns.words) ? ns.words : null, sw = s.score && Array.isArray(s.score.words) ? s.score.words : null;
     if (nw && nw[i] && nw[i].at && nw[i].box > 0) return nw[i].box;
     if (!nw || !sw || neatPagesClash(s)) return own;
     const r = (x) => (x && typeof x.wrote === 'string' ? norm(x.wrote) : '');
@@ -5880,7 +6007,7 @@ const Spelling = (() => {
   }
   /* a list's neat words, from the scorer's verdicts: null until it has judged the list */
   function neatOf(s) {
-    const x = s && s.neat;
+    const x = neatSet(s);
     /* a list with no picture (scored by hand) has nothing to judge: none of its words is neat */
     if (s && (!Array.isArray(s.photos) || !s.photos.length)) return { n: (s.words && s.words.length) || 0, neat: 0, judged: 0, found: false };
     if (!x || typeof x !== 'object' || !Array.isArray(x.words)) return null;
@@ -6000,7 +6127,7 @@ const Spelling = (() => {
 
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
     FIX, fixesOf, newFix, decisions, paperOf,
-    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, wordPic, boxSet, BOXSETS, neatPagesClash, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
+    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, wordPic, boxSet, BOXSETS, neatPagesClash, NEATSETS, neatSet, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -16734,6 +16861,29 @@ const Tutor = (() => {
   }
   function allFixed() { sayNow('All fixed! Great job, ' + nameOf() + '!', { pose: 'cheer', happy: true }); }
 
+  /* A tap on her on the score screen or the All fixed! screen (JB, Dec 9, 2026: "Make the taps work"; put to him on
+     Dec 4: "a tap on Celestina on AJ's score and All fixed! screens makes her wave and say a short cheer, checked on
+     screen so that she never blocks a button"). She never catches a tap herself: her figure lets every tap through
+     (pointer-events: none), so she never covers a button. A tap that lands on her picture where nothing tappable is
+     behind her is hers: she hops and waves, and says a short cheer unless she is talking already. */
+  const CHEERS = ['High five, NAME!', 'You did it, NAME!', 'Yay! Great work, NAME!', 'I’m so proud of you, NAME!'];
+  let cheerN = 0, hopTimer = 0;
+  function tapped() {
+    if (!shown || !el || el.hidden || ['results', 'fixed'].indexOf(S.view) < 0) return false;
+    el.classList.remove('t-tap'); void el.offsetWidth; el.classList.add('t-tap');
+    clearTimeout(hopTimer); hopTimer = setTimeout(() => { if (el) el.classList.remove('t-tap'); }, 750);
+    if (!busy) say(CHEERS[cheerN++ % CHEERS.length].replace('NAME', nameOf()), { pose: 'wave', happy: true });
+    return true;
+  }
+  function onTap(e) {
+    if (!shown || !fig || !el || el.hidden || ['results', 'fixed'].indexOf(S.view) < 0) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('button,a,input,select,textarea,label,[data-act]')) return;
+    const r = fig.getBoundingClientRect();
+    if (!r.width || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    tapped();
+  }
+
   function speakCurrent(force) {
     if (S.view === 'sheet' && S.sheet) return ask(S.sheet.problems[S.sheet.idx], force);
     if (S.view === 'fix') return fixItem(force);
@@ -16757,11 +16907,13 @@ const Tutor = (() => {
        buddy sounds with their own pitch stay as they are */
     Speech.say = function (text, o) { if (active() && !(o && (o.pitch || o.rate))) return sayNow(text, { pose: 'think' }); return raw(text, o); };
     try { window.addEventListener('resize', () => { if (shown) place(); }); } catch (e) { /* no window */ }
+    try { document.addEventListener('click', onTap, true); } catch (e) { /* no page */ }
   }
   init();
   /* for the tests: which renderer is showing her, and her portrait's state */
   function look() { return { renderer: portrait ? 'portrait' : (imgA ? 'drawing' : 'none'), portrait, pose: now.pose }; }
-  return { active, on, wants, speakCurrent, sheetStart, answered, results, isCompare, countHint, fixRight, allFixed, afterRender, say, stop, art, look };
+  /* her voice, for her lines read away from her screens (My progress, ui-progress.js) */
+  return { active, on, wants, speakCurrent, sheetStart, answered, results, isCompare, countHint, fixRight, allFixed, afterRender, say, stop, art, look, tapped, VOICE };
 })();
 /* Small Steps: state, subjects and the play flows (sheet, results, corrections, celebrations,
    between sheets, placement). */
@@ -16955,6 +17107,17 @@ function updateClock() {
   if (clk) clk.innerHTML = '<b>' + ENG.math.fmtTime(el) + '</b> of ' + ENG.math.fmtTime(sh.target);
 }
 
+/* No repeats today (JB, Dec 9, 2026: "No repeats today"): the keys of the questions asked on today's sheets in this
+   subject, from the keys each finished sheet logs (finishSheet), by this device's day. A later sheet asks none of
+   them again while its level has others not yet asked (core.js makeSheet). Practice-again questions are not among
+   them: they come back as before. */
+function askedToday(kidId, subj, E) {
+  const day = E.todayKey(new Date()), out = new Set();
+  Store.sessionsFor(kidId, subj).forEach((x) => {
+    if (x && (x.kind === 'sheet' || x.kind === 'test') && !x.voided && Array.isArray(x.keys) && x.at && E.todayKey(new Date(x.at)) === day) x.keys.forEach((k) => { if (k != null) out.add(k); });
+  });
+  return out;
+}
 function startSheet(kidId, subj, opts) {
   const l = Store.learner(kidId);
   if (!l) return;
@@ -16967,7 +17130,7 @@ function startSheet(kidId, subj, opts) {
   /* the bridge: the first sheets after a move up mix in the level just left (JB, Nov 16, 2026: "Build the bridge") */
   const bridge = test ? null : E.bridgeOf(t, t.levelId);
   if (test) { problems = E.makeTest(t.testFor, E.testNOf(t.testFor)); target = E.testTarget(problems, s.pace, s.speak); timed = E.groupTimed(t.testFor); }
-  else { const n = E.lenFor(t.levelId, s.sheetLen); problems = E.makeSheet(t.levelId, n, t); target = E.sheetTarget(problems, t.levelId, n, s.pace, s.speak); timed = E.isTimed(t.levelId); }
+  else { const n = E.lenFor(t.levelId, s.sheetLen); problems = E.makeSheet(t.levelId, n, t, askedToday(kidId, subj, E)); target = E.sheetTarget(problems, t.levelId, n, s.pace, s.speak); timed = E.isTimed(t.levelId); }
   const plan = E.todayPlan(t);
   S.kid = kidId; S.subj = subj; S.result = null; S.fix = null;
   S.sheet = {
@@ -17084,7 +17247,9 @@ function finishSheet() {
     missed: sh.problems.filter((p, i) => !g.res[i].ok).slice(0, 12).map((p) => E.problemText(p)),
     reviewItems: sh.problems.filter((p) => p.review).length, stars: credit ? award.total : 0, items,
     change: ev.levelUp ? 'up' : ev.stepBack ? 'back' : ev.returned ? 'return' : ev.testReady ? 'test' : ev.readGate ? 'readFirst' : '', to: ev.to,
-    day: sh.dayNo, plan: sh.dayTotal, bridgeRule: 1, rushRule: 1
+    day: sh.dayNo, plan: sh.dayTotal, bridgeRule: 1, rushRule: 1,
+    /* the keys of its questions that are not practice-again, so later sheets today ask none of them again */
+    keys: sh.problems.filter((p) => !p.review).map((p) => p.key)
   };
   /* a mixed sheet of the bridge: the level it mixed in, its step, and which questions came from that level */
   if (ev.bridge) session.bridge = { from: ev.bridge.from, step: ev.bridge.step, at: sh.problems.map((p, i) => (p.bridge ? i : -1)).filter((i) => i >= 0) };
@@ -17184,15 +17349,43 @@ function viewResults() {
     ? 'Fix ' + (R.g.wrong === 1 ? 'the miss' : 'the ' + R.g.wrong + ' misses') + ' and I’ll collect <b>+' + R.award.total + ' stars</b>!'
     : 'We earned <b>+' + R.award.total + ' stars</b>!');
   const stars = [true, ev.pass, R.g.wrong === 0].map((on) => starSVG(on)).join('');
+  const starsSay = starsLine(R);
   const action = pending ? '<button class="btn btn-gold btn-big" data-act="startFix">Fix my mistakes</button>' : '<button class="btn btn-gold btn-big" data-act="afterSheet">Continue</button>';
   return '<div class="screen"><div class="topbar"><span class="sub-chip" style="--acc:' + SUBJ[sh.subj].acc + '">' + SUBJ[sh.subj].name + '</span><span class="muted">' + esc(isTest ? 'Level test' : lv.name) + '</span><span class="spacer"></span>' + starTotalChip(l, R.starsBefore) + '</div>' +
-    '<section class="glass results-top"><div style="display:grid;gap:12px;justify-items:inherit"><h2 class="res-banner">' + esc(head) + '</h2><div class="stars3">' + stars + '</div>' +
+    '<section class="glass results-top"><div style="display:grid;gap:12px;justify-items:inherit"><h2 class="res-banner">' + esc(head) + '</h2><div class="stars3" data-act="toyStars" role="button" aria-label="' + esc(starsSay) + '">' + stars + '</div>' +
       '<div class="res-score">' + right + '<small> / ' + n + '</small></div><p class="res-line">' + timeLine + '</p>' + progress +
       (Store.readOnly ? '<p class="res-line">This view can’t save progress.</p>' : '') + '</div>' +
       '<div>' + (hasBuddy(l) ? Buddy.svg(Buddy.of(l), { mood: ev.pass ? 'cheer' : 'think' }) : '') + '</div></section>' +
     '<section class="glass" style="padding:16px 18px;display:grid;gap:10px"><div class="bubble" style="max-width:none"><b>' + esc(bname.charAt(0).toUpperCase() + bname.slice(1)) + ':</b> ' + talk + '</div>' + awardChips(R.award, pending) + '</section>' +
     '<div class="actions">' + action + '</div>' +
     '<div class="tiles">' + sh.problems.map((p, i) => tileHTML(sh.subj, p, R.g.res[i])).join('') + '</div></div>';
+}
+
+/* The taps (JB, Dec 9, 2026: "Make the taps work"; put to him on Dec 4: "a tap on the score screen's three stars makes
+   them twinkle and the voice says what each lit star was for (finishing, passing, every answer right); a tap on the
+   day's medal on the screen between sheets makes it shine and reads its line"). Things a child taps that are toys,
+   not buttons, carry data-act="toy…": they never change the screen. */
+function starsLine(R) {
+  const on = [true, !!R.ev.pass, R.g.wrong === 0], why = ['finishing', 'passing', 'getting every answer right'];
+  const lit = why.filter((w, i) => on[i]), n = lit.length;
+  const list = n === 1 ? lit[0] : lit.slice(0, -1).join(', ') + (n > 2 ? ',' : '') + ' and ' + lit[n - 1];
+  const head = (n === 3 ? 'Three stars' : n === 2 ? 'Two stars' : 'One star') + '! ' + (n === 1 ? 'A star for ' : 'Stars for ') + list + '.';
+  if (n === 3) return head;
+  /* what lights the stars still dark */
+  const left = !on[1] && !on[2] ? 'Pass the sheet with every answer right to light the other two.' : !on[1] ? 'Pass the sheet to light the middle star.' : 'Get every answer right to light the last star.';
+  return head + ' ' + left;
+}
+function starsTap(t) {
+  const R = S.result; if (!R || S.view !== 'results') return;
+  const box = t && t.classList ? t : document.querySelector('.stars3');
+  if (box) { box.classList.remove('twinkle'); void box.offsetWidth; box.classList.add('twinkle'); setTimeout(() => box.classList.remove('twinkle'), 1100); }
+  if (Sfx.sparkle) Sfx.sparkle(); else Sfx.pick();
+  Speech.say(starsLine(R));
+}
+function medalTap(t) {
+  const kid = t.getAttribute('data-kid'), subj = t.getAttribute('data-subj');
+  t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine'); setTimeout(() => t.classList.remove('shine'), 1100);
+  medalInfo(kid, subj);
 }
 
 /* ---------- corrections ---------- */
@@ -17370,8 +17563,10 @@ function viewBetween() {
     (credit && credit.unlocked.length ? '<div class="chips">' + credit.unlocked.map((id) => '<span class="chip chip-warn">New: ' + esc(Buddy.ITEM[id].name) + '</span>').join('') + '</div>' : '');
   const ring = '<div class="ring-big">' + ringSVG(plan.done, plan.total, 70) + '<b>' + plan.done + '/' + plan.total + '</b></div>';
   const mr = l.id ? kidMedals(l)[subj] : null, mline = mr ? medalLine(mr, SUBJ[subj].name) : '';
-  const medal = mr && mr.done >= mr.plan ? '<div class="medal-day' + (mr.medal === 'ribbon' || !mr.medal ? ' sad' : '') + '">' + medalSVG(mr.medal, subj, 'medal-big') + '<b>' + esc(mline) + '</b></div>'
-    : mline ? '<div class="medal-sofar">' + (mr.medal ? medalSVG(mr.medal, subj) : '') + '<span>' + esc(mline) + '</span></div>' : '';
+  /* a tap on the day's medal makes it shine and reads its line (medalTap) */
+  const tapMedal = ' data-act="toyMedal" data-kid="' + esc(kid) + '" data-subj="' + subj + '" role="button" aria-label="' + esc(mline) + '"';
+  const medal = mr && mr.done >= mr.plan ? '<div class="medal-day' + (mr.medal === 'ribbon' || !mr.medal ? ' sad' : '') + '"' + tapMedal + '>' + medalSVG(mr.medal, subj, 'medal-big') + '<b>' + esc(mline) + '</b></div>'
+    : mline ? '<div class="medal-sofar"' + tapMedal + '>' + (mr.medal ? medalSVG(mr.medal, subj) : '') + '<span>' + esc(mline) + '</span></div>' : '';
   if (plan.left > 0) {
     return '<div class="screen grow"><div class="topbar"><span class="sub-chip" style="--acc:' + SUBJ[subj].acc + '">' + SUBJ[subj].name + '</span><span class="spacer"></span>' + starTotalChip(l, Buddy.of(l).stars) + '</div>' +
       '<section class="glass cele" style="--acc:' + SUBJ[subj].acc + '">' + extras + (hasBuddy(l) ? '<div class="stage-buddy">' + Buddy.svg(Buddy.of(l), { mood: credit && (credit.grew || (credit.steps || []).length) ? 'cheer' : 'idle' }) + '</div>' : '') + ring +
@@ -18994,7 +19189,10 @@ function shelfHTML(kids) {
     const T = kidTrophies(l), nAll = Awards.medalsWon(kidAllMedals(l));
     return '<div class="shelf-kid" style="' + kidStyle(l.color) + '"><div class="shelf-head"><b>' + esc(l.name) + '</b>' +
       '<span class="shelf-count" aria-label="' + T.won + ' trophies on the shelf">🏆 ' + T.won + '</span>' +
-      '<button class="shelf-count medal-count" data-act="medalTally" data-kid="' + esc(l.id) + '" aria-label="' + esc(nMedals(nAll) + ' in all') + '">🏅 ' + nAll + '</button></div>' +
+      '<button class="shelf-count medal-count" data-act="medalTally" data-kid="' + esc(l.id) + '" aria-label="' + esc(nMedals(nAll) + ' in all') + '">🏅 ' + nAll + '</button>' +
+      /* My progress (JB, Dec 9, 2026: "include "see my performance" button ... maybe put it in the medals and trophies
+         section at the top"): each child's own page of how they are doing (ui-progress.js) */
+      '<button class="prog-btn" data-act="progOpen" data-kid="' + esc(l.id) + '" aria-label="' + esc(l.name + '’s progress') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 L9 12 L13 15 L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6 H20 V11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>My progress</button></div>' +
       medalRowHTML(l) + beltLadderHTML(l) + '<div class="trophies">' + T.series.map((s) => trophyTile(l, s)).join('') + '</div></div>';
   }).join('');
   return '<section class="glass shelf"><h2 class="shelf-title">Trophy shelf</h2><div class="shelf-kids">' + cols + '</div>' +
@@ -19668,7 +19866,7 @@ const SPELL_ICON = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2
 /* ---------- the flow ---------- */
 function splOpen(kid) {
   if (!Spelling.ready()) return toast('The spelling lists are not in the app yet.');
-  S.sp = { kid, phase: 'day', look: spellLook() }; S.kid = kid; S.view = 'spell'; S.anim = true;
+  S.sp = { kid, phase: 'day', look: spellLook() }; S.kid = kid; S.view = 'spell'; S.anim = true; splTrendPick = null;
   Sfx.unlock(); Sfx.pick(); render(); window.scrollTo(0, 0);
 }
 function splStartList(id) {
@@ -20073,6 +20271,7 @@ function viewSpell() {
       (d.s ? '<button class="btn btn-gold" data-act="splView" data-id="' + esc(d.s.id) + '">See it</button>' : '') + '</section>').join('') +
       '<section class="card spl-list spl-speedc' + (sp ? ' sent' : '') + '"><div><h2>Speed check</h2><p>' + esc(sp ? speedLine(sp) : 'Not done yet today') + '</p></div>' +
       (sp ? '<button class="btn btn-gold" data-act="splSpeedSee" data-id="' + esc(sp.id) + '">See it</button>' : '') + '</section></div>' +
+      spellTrendsHTML(P.kid, false) +
       (earlier.length ? '<section class="card spl-earlier"><h2>Earlier</h2>' + earlier.map((s) => '<button class="spl-row" data-act="splView" data-id="' + esc(s.id) + '"><span>' + esc(fmtWhen(s.at)) + '</span><span>' +
         esc((Spelling.BY[s.list] && Spelling.BY[s.list].short) || s.listName || s.list) + '</span><b>' + esc(line(s)) + '</b></button>').join('') + '</section>' : '') +
       acts('<button class="btn btn-glass" data-act="splQuit">Back home</button>');
@@ -20112,7 +20311,7 @@ function viewSpell() {
       const btn = !sp ? '<button class="btn btn-gold btn-big" data-act="splSpeed">Start</button>'
         : '<button class="btn ' + (st === 'done' && seen.indexOf(sp.id) < 0 ? 'btn-gold' : 'spl-soft') + '" data-act="splSpeedSee" data-id="' + esc(sp.id) + '">' + (st === 'done' ? 'See my speed' : 'See') + '</button>';
       return '<section class="card spl-list spl-speedc' + (sp ? ' sent' : '') + '"><div><h2>Speed check</h2><p>' + esc(sp ? speedLine(sp, true) : 'Copy the sentence as many times as you can in 90 seconds.') + '</p></div>' + btn + '</section>';
-    })() + '</div>' + acts('<button class="btn btn-glass" data-act="splQuit">Back home</button>');
+    })() + '</div>' + spellTrendsHTML(P.kid, true) + acts('<button class="btn btn-glass" data-act="splQuit">Back home</button>');
   } else if (P.phase === 'intro') {
     const pgs = Spelling.paperPages(P.step || 1, P.list).length, boxes = (Spelling.PAPER[P.step || 1] || Spelling.PAPER[1]).boxes;
     body = '<section class="card spl-card"><h1 class="spl-title">' + esc(L.name) + '</h1><p class="spl-how">Get your paper and pencil. Listen to each word, write it down, then tap <b>Next</b>. Tap the speaker to hear a word again.</p>' +
@@ -20213,6 +20412,199 @@ function viewSpell() {
     if (all && S.anim) after(200, () => Confetti.party());
   }
   return '<div class="screen fill spl-screen">' + head + body + '</div>';
+}
+
+/* ---------- how she is doing: a line for each list and one for the speed check ----------
+   JB, Dec 8, 2026, on the Earlier list of his phone: "Can we turn this into some sort of trend line for each of the three
+   spelling tasks: kindergarten, grade 1, and speed test? If so how would we do it? Mock it up if you agree"; on the
+   mockup, Dec 9: "build the trends", and on her own Spelling screen too: "no put the trend line in the actual spelling
+   section as well because she likes seeing her own progress". The same lines on her Spelling screen (in her own words),
+   on the master copy's spelling view above Earlier, and in Parents → Reading. One dot a day: the words right on that
+   day's list, after a grown-up's fixes (a list with words still waiting for a grown-up shows the words decided so far,
+   as a ring), and her letters a minute. A dashed line marks 3 stars (90% of the words right), and on the speed check the
+   averages of a first and a second grader (Graham and others, 1998, as the copy task's guide gives them). The last 60
+   days. A tap on a day shows it under its line, with a button to open it; on her screen the voice says it, and a day
+   with every word right is a gold star. Numbers only: it moves nothing. */
+const TREND_DAYS = 60;
+const trendDn = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+const trendDate = (d, long) => { try { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), 12)).toLocaleDateString('en-US', { timeZone: 'UTC', month: long ? 'long' : 'short', day: 'numeric' }); } catch (e) { return d; } };
+const trendDay = (d) => { try { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), 12)).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return d; } };
+/* her days: { k: [...], g1: [...], speed: [...] }, each oldest first, one a day (the newest of the day) */
+function spellTrendData(kid) {
+  const dk = Spelling.dayKey, cut = dk(new Date(Date.now() - (TREND_DAYS - 1) * 864e5).toISOString());
+  const keep = (m, o) => { if (o.d && o.d >= cut && (!m[o.d] || String(m[o.d].at) < String(o.at))) m[o.d] = o; };
+  const by = {}, sp = {};
+  Spelling.LISTS.forEach((L) => { by[L.id] = {}; });
+  spellTests(kid).forEach((s) => {
+    if (s.voided || !by[s.list]) return;
+    const t = Spelling.tally(s);
+    if (t.scored) keep(by[s.list], { d: dk(s.at), v: t.right, n: t.n, check: t.check, id: s.id, at: s.at });
+  });
+  spellSpeeds(kid).forEach((s) => {
+    const x = !s.voided && Spelling.speedOf(s);
+    if (x) keep(sp, { d: dk(s.at), v: Math.round(Number(x.lpm) * 10) / 10, letters: x.letters, mistakes: x.mistakes, id: s.id, at: s.at });
+  });
+  const arr = (m) => Object.keys(m).sort().map((d) => m[d]);
+  const out = { speed: arr(sp) };
+  Spelling.LISTS.forEach((L) => { out[L.id] = arr(by[L.id]); });
+  return out;
+}
+/* the picked day of a line (a tap on it), by kid and line */
+let splTrendPick = null;
+const splTrendPicked = (kid, k, pts) => (splTrendPick && splTrendPick.kid === kid && splTrendPick.k === k ? pts.findIndex((p) => p.d === splTrendPick.d) : -1);
+/* one line: o = { key, kid, pts, min, max, ticks, refs: [{ v, label }], from, to, aria, mine, unit } */
+function splTrendSVG(o) {
+  const W = 340, H = 160, L = 32, R = 12, T = 14, B = 24, pw = W - L - R, ph = H - T - B;
+  const x0 = trendDn(o.from), x1 = trendDn(o.to), span = x1 - x0;
+  const X = (d) => L + (span > 0 ? ((trendDn(d) - x0) / span) * pw : pw / 2), Y = (v) => T + (1 - (v - o.min) / (o.max - o.min)) * ph;
+  const pick = splTrendPicked(o.kid, o.key, o.pts);
+  let s = '<svg class="spl-trsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">';
+  o.ticks.forEach((v) => { s += '<line class="tr-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="tr-ylab" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '">' + v + '</text>'; });
+  /* each dashed line's words where her dots leave the most room: left or right end, above or below the line */
+  const placed = [];
+  (o.refs || []).forEach((r) => {
+    const y = Y(r.v), w = r.label.length * 6.1 + 6;
+    let best = null;
+    [['l', -1], ['r', -1], ['l', 1], ['r', 1]].forEach(([side, up]) => {
+      const bx0 = side === 'l' ? L + 4 : W - R - 4 - w, bx1 = bx0 + w, by0 = up < 0 ? y - 16 : y + 3, by1 = by0 + 13;
+      if (by0 < T - 6 || by1 > H - B + 4) return;
+      let hits = 0;
+      o.pts.forEach((q, k) => {
+        const qx = X(q.d), qy = Y(q.v);
+        if (qx >= bx0 - 6 && qx <= bx1 + 6 && qy >= by0 - 6 && qy <= by1 + 6) hits += 3;
+        const nx = o.pts[k + 1];
+        if (nx) { const ax = X(nx.d), ay = Y(nx.v); for (let f = 0.25; f < 1; f += 0.25) { const mx = qx + (ax - qx) * f, my = qy + (ay - qy) * f; if (mx >= bx0 && mx <= bx1 && my >= by0 - 2 && my <= by1 + 2) hits++; } }
+      });
+      placed.forEach((p) => { if (bx0 < p[2] && bx1 > p[0] && by0 < p[3] && by1 > p[1]) hits += 10; });
+      if (!best || hits < best.hits) best = { hits, x: side === 'l' ? bx0 : bx1, anchor: side === 'l' ? 'start' : 'end', ty: by0 + 10, box: [bx0, by0, bx1, by1] };
+    });
+    s += '<line class="tr-ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+    if (best) { placed.push(best.box); s += '<text class="tr-reflab" x="' + best.x.toFixed(1) + '" y="' + best.ty.toFixed(1) + '" text-anchor="' + best.anchor + '">' + esc(r.label) + '</text>'; }
+  });
+  const P = o.pts.map((q) => ({ x: X(q.d), y: Y(q.v), q }));
+  if (pick >= 0) s += '<line class="tr-cross" x1="' + P[pick].x.toFixed(1) + '" x2="' + P[pick].x.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+  if (P.length > 1) s += '<polyline class="tr-line" points="' + P.map((p) => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '"/>';
+  const star = (x, y, r) => { let d = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; d += (k ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return '<path class="tr-star" d="' + d + 'Z"/>'; };
+  P.forEach((p, k) => {
+    const last = k === P.length - 1, on = k === pick;
+    if (on) s += '<circle class="tr-halo" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (o.mine ? 11 : 9) + '"/>';
+    if (o.mine && p.q.n && p.q.v === p.q.n && !p.q.check) s += star(p.x, p.y, last || on ? 9 : 7.5);
+    else s += '<circle class="tr-dot' + (p.q.check ? ' ring' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (last || on ? 5.5 : 4) + '"/>';
+  });
+  const xl = span >= 4 ? [o.from, new Date(((x0 + x1) / 2) * 864e5).toISOString().slice(0, 10), o.to] : span > 0 ? [o.from, o.to] : [o.from];
+  xl.forEach((d, k) => { s += '<text class="tr-xlab" x="' + X(d).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (xl.length === 1 ? 'middle' : k === 0 ? 'start' : k === xl.length - 1 ? 'end' : 'middle') + '">' + esc(trendDate(d)) + '</text>'; });
+  /* a tap anywhere over a day picks it: each day owns the strip from halfway to the day before to halfway to the next */
+  P.forEach((p, k) => {
+    const a = k ? (P[k - 1].x + p.x) / 2 : L - 6, b = k < P.length - 1 ? (p.x + P[k + 1].x) / 2 : W - R + 6;
+    s += '<rect class="tr-hit" data-act="splTrend" data-kid="' + esc(o.kid) + '" data-k="' + o.key + '" data-d="' + p.q.d + '" x="' + a.toFixed(1) + '" y="0" width="' + Math.max(1, b - a).toFixed(1) + '" height="' + H + '"><title>' + esc(trendDay(p.q.d)) + '</title></rect>';
+  });
+  return s + '</svg>';
+}
+/* one line's block: its name and newest day, the line, a note, and the picked day */
+function splTrendBlock(kid, key, pts, mine, where) {
+  const L = Spelling.BY[key], speed = key === 'speed', name = speed ? 'Speed check' : L.name;
+  if (!pts.length) return '<div class="spl-trend" data-k="' + key + '"><div class="spl-trh"><b>' + esc(name) + '</b></div><p class="spl-trn">' + (speed ? 'No speed check yet.' : 'No scores yet.') + '</p></div>';
+  const last = pts[pts.length - 1], first = pts[0], vals = pts.map((p) => p.v);
+  let o;
+  if (speed) {
+    const g = Spelling.GRADE_LPM, hi0 = Math.max.apply(null, vals);
+    const lo = Math.min.apply(null, vals.concat([g[0][1]])), hi = Math.max.apply(null, vals.concat([g[1][1]]).concat(hi0 + 6 >= g[2][1] ? [g[2][1]] : []));
+    const min = Math.max(0, Math.floor((lo - 4) / 10) * 10), max = Math.ceil((hi + 4) / 10) * 10, step = max - min > 40 ? 20 : 10, ticks = [];
+    for (let v = min; v <= max; v += step) ticks.push(v);
+    const words = ['first', 'second', 'third'];
+    o = { min, max, ticks, refs: g.filter((x) => x[1] > min && x[1] < max).map((x) => ({ v: x[1], label: 'Average ' + words[x[0] - 1] + ' grader: ' + x[1] })) };
+  } else {
+    const n = Math.max.apply(null, pts.map((p) => p.n || 0)) || L.words.length, r3 = Math.ceil((n * 9) / 10);
+    const lo = Math.min.apply(null, vals.concat([r3]));
+    let min = Math.max(0, Math.floor((lo - 2) / 5) * 5);
+    if (n - min < 5) min = Math.max(0, n - 10);
+    const step = [5, 10, 15, 20, 25, 50].find((x) => (n - min) / x <= 3) || 50, ticks = [];
+    for (let v = min; v < n - step * 0.4; v += step) ticks.push(v);
+    ticks.push(n);
+    o = { min, max: n, ticks, refs: [{ v: r3, label: mine ? '3 stars' : '3 stars (' + r3 + ' right)' }] };
+  }
+  const dl = (d) => trendDate(d);
+  Object.assign(o, { key, kid, pts, mine, from: first.d, to: last.d, aria: speed ? 'Letters a minute each day' : name + ' right each day' });
+  /* the dates of a block's line: the lists share one span, the speed check has its own */
+  if (!speed && where && where.from) { o.from = where.from; o.to = where.to; }
+  const nn = last.n || (L && L.words.length);
+  const head = speed ? (mine ? Math.round(last.v) + ' a minute' : Math.round(last.v) + ' a minute on ' + dl(last.d)) : (mine ? last.v + ' / ' + nn : last.v + ' of ' + nn + ' on ' + dl(last.d));
+  const best = Math.max.apply(null, vals), full = pts.filter((p) => p.n && p.v === p.n && !p.check).length;
+  const note = speed
+    ? (mine ? 'Letters a minute. Your best: ' + Math.round(best) + '.' : 'Letters copied right a minute, each day since ' + dl(first.d) + '.')
+    : mine ? splTrendCheer(pts, dl)
+    : 'Words right each day, out of ' + nn + '. ' + (full ? 'Every word right on ' + full + ' of her ' + pts.length + (pts.length === 1 ? ' day.' : ' days.') : '') +
+      (pts.length > 1 && last.v !== first.v ? (full ? ' ' : '') + (last.v > first.v ? 'Up' : 'Down') + ' from ' + first.v + ' on ' + dl(first.d) + '.' : '');
+  const k = splTrendPicked(kid, key, pts), pk = k >= 0 ? pts[k] : null;
+  let pickHTML = '';
+  if (pk) {
+    const what = speed ? Math.round(pk.v) + ' letters a minute' + (mine ? '' : ' (' + pk.letters + ' letters, ' + pk.mistakes + (pk.mistakes === 1 ? ' mistake' : ' mistakes') + ')')
+      : pk.v + ' of ' + pk.n + ' right' + (pk.check ? ' · ' + pk.check + (mine ? ' for a grown-up to check' : ' for you to decide') : '');
+    const open = where && where.parent ? (speed ? '' : '<button class="btn btn-gold btn-small" data-act="splTrendOpen" data-kid="' + esc(kid) + '" data-id="' + esc(pk.id) + '" data-k="' + key + '">See it</button>')
+      : '<button class="btn btn-gold btn-small" data-act="splTrendOpen" data-kid="' + esc(kid) + '" data-id="' + esc(pk.id) + '" data-k="' + key + '">' + (mine ? (speed ? 'See my speed' : 'See my score') : 'See it') + '</button>';
+    pickHTML = '<div class="spl-trpick" role="status"><span><b>' + esc(trendDay(pk.d)) + '</b> ' + esc(what) + '</span>' + open + '</div>';
+  }
+  const hear = mine ? '<button class="say-btn spl-trsay" data-act="splTrendSay" data-kid="' + esc(kid) + '" data-k="' + key + '" aria-label="Hear it">' + ICON.speaker + '</button>' : '';
+  return '<div class="spl-trend" data-k="' + key + '"><div class="spl-trh"><b>' + hear + esc(name) + '</b><span><i class="tr-key" aria-hidden="true"></i>' + esc(head) + '</span></div>' +
+    splTrendSVG(o) + pickHTML + '<p class="spl-trn">' + esc(note) + '</p></div>';
+}
+/* the card: mine on her own screen, else the grown-ups' (where.parent in Parents) */
+function spellTrendsHTML(kid, mine, where) {
+  const l = Store.learner(kid);
+  if (!l) return '';
+  const D = spellTrendData(kid), lists = Spelling.LISTS.map((L) => L.id);
+  if (!lists.some((k) => D[k].length) && !D.speed.length) return '';
+  const days = lists.reduce((a, k) => a.concat(D[k].map((p) => p.d)), []).sort();
+  const span = days.length ? { from: days[0], to: days[days.length - 1] } : {};
+  return '<section class="card spl-trends' + (mine ? ' mine' : '') + '"><h2>' + (mine ? 'How I’m doing' : 'How ' + esc(l.name) + ' is doing') + '</h2><div class="spl-trgrid">' +
+    lists.map((k) => splTrendBlock(kid, k, D[k], mine, Object.assign({}, where, span))).join('') + splTrendBlock(kid, 'speed', D.speed, mine, where) + '</div>' +
+    '<p class="spl-trn spl-trtip">' + (mine ? 'Tap a day to hear it.' : 'Tap a day on a line to see it' + (where && where.parent ? '' : ' and open it') + '. The last ' + TREND_DAYS + ' days.') + '</p></section>';
+}
+/* what a line says out loud on her screen */
+function splTrendSayText(kid, key) {
+  const pts = spellTrendData(kid)[key] || [], L = Spelling.BY[key], speed = key === 'speed', name = speed ? 'Speed check' : L.name;
+  if (!pts.length) return name + '. ' + (speed ? 'No speed check yet.' : 'No scores yet.');
+  const last = pts[pts.length - 1], best = Math.max.apply(null, pts.map((p) => p.v));
+  if (speed) return name + '. ' + Math.round(last.v) + ' letters a minute on ' + trendDate(last.d, true) + '. Your best is ' + Math.round(best) + '.';
+  return name + '. ' + last.v + ' of ' + last.n + ' right on ' + trendDate(last.d, true) + '. ' + splTrendCheer(pts, (d) => trendDate(d, true));
+}
+/* what her line says for her: every word right when that is three days or more, or most of her days; else how far she
+   has come since her first day shown; else her best */
+function splTrendCheer(pts, dl) {
+  const first = pts[0], last = pts[pts.length - 1], full = pts.filter((p) => p.n && p.v === p.n && !p.check).length, best = Math.max.apply(null, pts.map((p) => p.v));
+  if (full && (full >= 3 || full * 2 >= pts.length)) return 'Every word right on ' + full + (full === 1 ? ' day!' : ' days!');
+  if (last.v > first.v) return 'Up from ' + first.v + ' on ' + dl(first.d) + '!';
+  if (full) return 'Every word right on ' + full + (full === 1 ? ' day!' : ' days!');
+  return 'Your best: ' + best + '.';
+}
+function splTrendTap(t) {
+  const kid = t.getAttribute('data-kid'), k = t.getAttribute('data-k'), d = t.getAttribute('data-d');
+  splTrendPick = splTrendPick && splTrendPick.kid === kid && splTrendPick.k === k && splTrendPick.d === d ? null : { kid, k, d };
+  Sfx.tap(); render();
+  /* on her own screen the voice says the day */
+  const mine = S.view === 'spell' && S.sp && !S.sp.look;
+  if (mine && splTrendPick) {
+    const p = (spellTrendData(kid)[k] || []).find((x) => x.d === d);
+    if (p) Speech.say(trendDate(d, true) + '. ' + (k === 'speed' ? Math.round(p.v) + ' letters a minute.' : p.v + ' of ' + p.n + ' words right.'));
+  }
+}
+/* open the picked day: her score or speed on her screen, the list on the grown-ups' (from Parents, back to Parents) */
+function splTrendOpen(t) {
+  const kid = t.getAttribute('data-kid'), id = t.getAttribute('data-id'), k = t.getAttribute('data-k');
+  splTrendPick = null;
+  if (S.view === 'parent') {
+    if (k === 'speed' || !spellTests(kid).some((x) => x.id === id)) return;
+    S.sp = { kid, phase: 'view', look: spellLook(), sid: id, from: 'parent' };
+    S.view = 'spell'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
+    return;
+  }
+  if (!S.sp) return;
+  if (k === 'speed') return splSpeedSee(id);
+  if (S.sp.look) {
+    S.sp.mode = 'list'; S.sp.sid = id; S.sp.phase = 'view'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
+    return;
+  }
+  splResult(id);
 }
 
 /* ---------- parents: the record, words to check, scoring by hand ---------- */
@@ -20325,6 +20717,7 @@ function spellParentHTML(l) {
     '<p class="sub">Each day ' + esc(l.name) + ' writes both lists on paper and sends a picture of each. Claude reads each picture twice, separately, and a word the two readings disagree on waits for you here. A capital is never a mistake, and a letter written backwards or upside down counts as right, with a note.</p>' +
     '<p class="sub">If Claude counted a word the wrong way, tap Fix the score beside that list, then tap the word.</p>' +
     (hasBuddy(l) ? '<p class="sub">Each list earns ' + esc(l.name) + ' stars for her buddy: 1 for finishing it, 3 with 90% of the words right or more, 5 with every word right. A word you decide here counts once you decide it, and a voided list’s stars are taken back.</p>' : '') +
+    spellTrendsHTML(l.id, false, { parent: true }) +
     spellPaperHTML(l) +
     /* in plain words (JB, Nov 13, 2026: "talk in simple English"): what these words are and what to do */
     (checks.length ? '<h4>' + checks.length + (checks.length === 1 ? ' word for you to decide' : ' words for you to decide') + '</h4>' +
@@ -20394,6 +20787,9 @@ function spellAct(act, t) {
     case 'splFixSet': splFixSet(t.getAttribute('data-v')); return true;
     case 'splFixDone': splFixDone(); return true;
     case 'splQuit': splQuit(); return true;
+    case 'splTrend': splTrendTap(t); return true;
+    case 'splTrendOpen': splTrendOpen(t); return true;
+    case 'splTrendSay': Sfx.tap(); Speech.say(splTrendSayText(t.getAttribute('data-kid'), t.getAttribute('data-k'))); return true;
     case 'splMark': splMark(t.getAttribute('data-kid'), t.getAttribute('data-id'), Number(t.getAttribute('data-i')), t.getAttribute('data-v')); return true;
     case 'splHand': S.spHand = { id: t.getAttribute('data-id'), wrong: {} }; Sfx.tap(); render(); return true;
     case 'splHandWord': if (S.spHand) { const i = Number(t.getAttribute('data-i')); S.spHand.wrong[i] = !S.spHand.wrong[i]; Sfx.key(); render(); } return true;
@@ -20401,6 +20797,147 @@ function spellAct(act, t) {
     case 'splHandCancel': S.spHand = null; Sfx.tap(); render(); return true;
     case 'splVoid': splVoid(t.getAttribute('data-kid'), t.getAttribute('data-id')); return true;
     case 'splRescore': { const kid = t.getAttribute('data-kid'), s = spellTests(kid).find((x) => x.id === t.getAttribute('data-id')); if (s) { Store.updateSession(kid, s.id, s.at, { rescoreAt: new Date().toISOString() }, 'spelling'); toast('Asked Claude to score it again'); render(); } return true; }
+    default: return false;
+  }
+}
+/* Small Steps: My progress, each child's own page of how they are doing.
+
+   JB, Dec 9, 2026: "include "see my performance" button or something else if you have a better idea that includes math
+   reading and clock and maybe put it in the medals and trophies section at the top perhaps what do you think". Put to
+   him the same morning, and built so: My progress, a button at the top of each child's column on the trophy shelf. It
+   opens a page with a card for each subject: the level the child is on and its grade, the belt, a line of the level
+   day by day (the same days and levels as Level over time in Parents, ui-report.js levelHistory, so a record repair's
+   chart level is drawn the same way) with the grades as bands and the buddy standing on today's point, the moves up of
+   the last two weeks, and the day's medal in the subject for each of the last 14 days. For a child who does spelling,
+   the spelling lines of her Spelling screen too (ui-spelling.js spellTrendsHTML). A tap on a card's speaker reads the
+   card out loud, in Celestina's voice for a child she teaches. It shows only what the records say, and moves nothing. */
+
+const PROG_DAYS = 14, PROG_SPAN = 90;
+const progDay = (iso) => Awards.localDay(iso);
+/* the last n days, oldest first, as 'YYYY-MM-DD' (local) */
+function progDays(n) {
+  const out = [], d = new Date();
+  d.setHours(12, 0, 0, 0);
+  for (let k = n - 1; k >= 0; k--) { const x = new Date(d.getTime() - k * DAY_MS); out.push(progDay(x.toISOString())); }
+  return out;
+}
+/* a level's name as a child hears it (the clock's numbers, 3.6, are for grown-ups) */
+const progPlain = (lv) => (lv && (lv.plain || lv.name)) || '';
+const progWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/* Celestina's face for the speaker buttons of a child she teaches: her welcome picture, set once for the whole page */
+try { if (window.CELESTINA_ASSETS && CELESTINA_ASSETS.welcome) document.documentElement.style.setProperty('--cel-face', 'url("' + CELESTINA_ASSETS.welcome + '")'); } catch (e) { /* no page */ }
+
+function progOpen(kid) {
+  if (!Store.learner(kid)) return;
+  S.progKid = kid; S.view = 'progress'; S.anim = true;
+  Sfx.unlock(); Sfx.pick(); render(); window.scrollTo(0, 0);
+}
+
+/* the level line: grade bands, the line by day, and the buddy on today's point */
+function progChartHTML(l, subj) {
+  const E = ENG[subj], t = trackOf(l, subj), N = E.LEVELS.length;
+  const all = levelHistory(E, Store.sessionsFor(l.id, subj), t);
+  if (!all.length) return '<p class="prog-none">The line starts with the first sheet.</p>';
+  const today = progDay(new Date().toISOString()), cut = progDay(new Date(Date.now() - (PROG_SPAN - 1) * DAY_MS).toISOString());
+  const H0 = all.filter((p) => p.k >= cut), Hst = H0.length ? H0 : all.slice(-1);
+  const W = 340, H = 176, L = 46, R = 30, T = 30, B = 24, pw = W - L - R, ph = H - T - B;
+  const vals = Hst.map((p) => p.i);
+  let y0 = Math.max(0, Math.min.apply(null, vals) - 1), y1 = Math.min(N - 1, Math.max.apply(null, vals) + 2);
+  while (y1 - y0 < 6 && (y1 < N - 1 || y0 > 0)) { if (y1 < N - 1) y1++; else y0--; }
+  const first = parseDay(Hst[0].k), last = parseDay(today), span = Math.max(1, (last - first) / DAY_MS);
+  const X = (k) => L + (Hst.length === 1 && k === today ? pw : ((parseDay(k) - first) / DAY_MS / span) * pw);
+  const Y = (i) => T + ph - ((i - (y0 - 0.5)) / (y1 - y0 + 1)) * ph;
+  let s = '<svg class="prog-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(SUBJ[subj].name + ' level each day: now ' + progPlain(E.BY[t.levelId])) + '">';
+  /* the grades as bands, each labelled on the left */
+  const groups = [];
+  E.LEVELS.forEach((lv, i) => { const g = Math.max(-2, levelGrade(subj, lv.id)), gl = groups[groups.length - 1]; if (!gl || gl.g !== g) groups.push({ g, a: i, b: i }); else gl.b = i; });
+  let lastLab = Infinity;
+  groups.forEach((gr, gi) => {
+    const a = Math.max(gr.a, y0), b = Math.min(gr.b, y1);
+    if (a > b) return;
+    const top = Y(b + 0.5), bot = Y(a - 0.5), mid = (top + bot) / 2;
+    s += '<rect class="pg-band' + (gi % 2 ? ' odd' : '') + '" x="' + L + '" y="' + top.toFixed(1) + '" width="' + pw + '" height="' + (bot - top).toFixed(1) + '"/>';
+    if (lastLab - mid < 13) return;
+    lastLab = mid;
+    s += '<text class="pg-ylab" x="' + (L - 7) + '" y="' + (mid + 4).toFixed(1) + '">' + esc(gradeWord(gr.g, 'band')) + '</text>';
+  });
+  const P = Hst.map((p) => ({ x: X(p.k), y: Y(p.i), p }));
+  if (P.length > 1) s += '<polyline class="pg-line" style="stroke:' + SUBJ[subj].acc + '" points="' + P.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ') + '"/>';
+  P.forEach((q, k) => { if (k < P.length - 1) s += '<circle class="pg-dot" style="fill:' + SUBJ[subj].acc + '" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="3"/>'; });
+  const xl = span >= 4 ? [Hst[0].k, progDay(new Date((first.getTime() + last.getTime()) / 2).toISOString()), today] : [Hst[0].k, today];
+  xl.forEach((k, j) => { s += '<text class="pg-xlab" x="' + X(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (j === 0 ? 'start' : j === xl.length - 1 ? 'end' : 'middle') + '">' + esc(fmtShort(parseDay(k))) + '</text>'; });
+  s += '</svg>';
+  /* today's point: the buddy stands on it (a dot for a child with no buddy) */
+  const end = P[P.length - 1], left = ((end.x / W) * 100).toFixed(2), top = ((end.y / H) * 100).toFixed(2);
+  /* the buddy alone, as it is dressed, without its place behind it or its friends beside it */
+  const bud = hasBuddy(l) ? Buddy.of(l) : null, alone = bud ? Object.assign({}, bud, { wear: Object.assign({}, bud.wear || {}, { bg: '', side: '', side2: '' }) }) : null;
+  const who = bud ? '<span class="pg-buddy" style="left:' + left + '%;top:' + top + '%" aria-hidden="true">' + Buddy.svg(alone, { mood: 'happy' }) + '</span>'
+    : '<span class="pg-end" style="left:' + left + '%;top:' + top + '%;background:' + SUBJ[subj].acc + '" aria-hidden="true"></span>';
+  return '<div class="prog-chart">' + s + who + '</div>';
+}
+
+/* what a card says: { level, grade, belt, ups, medals: [{ day, medal, done }], tally } */
+function progFacts(l, subj) {
+  const E = ENG[subj], t = trackOf(l, subj), lv = E.BY[t.levelId] || E.LEVELS[0];
+  const days = progDays(PROG_DAYS), logs = kidLogs(l);
+  const medals = days.map((d) => { const r = Awards.medalsOn(logs, d)[subj]; return { day: d, medal: r.medal || null, done: r.done }; });
+  const tally = { gold: 0, silver: 0, bronze: 0 };
+  medals.forEach((m) => { if (tally[m.medal] != null) tally[m.medal]++; });
+  const ups = Store.sessionsFor(l.id, subj).filter((s) => s.change === 'up' && !s.undoneAt && progDay(s.at) >= days[0]).length;
+  return { lv, grade: gradeWord(levelGrade(subj, lv.id), 'long'), belt: kidBelt(l, subj), ups, medals, tally };
+}
+const progTallyWords = (T) => {
+  const parts = ['gold', 'silver', 'bronze'].filter((k) => T[k]).map((k) => T[k] + ' ' + k);
+  return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
+};
+function progSayText(l, subj) {
+  const F = progFacts(l, subj), name = SUBJ[subj].name, tw = progTallyWords(F.tally);
+  return name + '. You are on ' + progPlain(F.lv) + '. That is ' + F.grade.toLowerCase().replace(/^gr(ade)? /, 'grade ') + ' work. You have the ' + F.belt.name.toLowerCase() + '. ' +
+    (F.ups ? 'You moved up ' + F.ups + (F.ups === 1 ? ' level' : ' levels') + ' in the last two weeks! ' : '') +
+    (tw ? 'In the last two weeks you won ' + tw + (Object.values(F.tally).reduce((a, b) => a + b, 0) === 1 ? ' medal' : ' medals') + '!' : 'Pass a sheet to win a medal!');
+}
+function progCardHTML(l, subj) {
+  const F = progFacts(l, subj), S0 = SUBJ[subj], ladder = Awards.beltLadder(subj, ENG[subj]), b = ladder.find((x) => x.n === F.belt.n) || ladder[0];
+  const cel = typeof Tutor !== 'undefined' && Tutor.on(l.id);
+  const say = '<button class="say-btn prog-say' + (cel ? ' cel' : '') + '" data-act="progSay" data-kid="' + esc(l.id) + '" data-subj="' + subj + '" aria-label="Hear ' + esc(S0.name) + '">' +
+    (cel ? '<i class="prog-cel" aria-hidden="true"></i>' : ICON.speaker) + '</button>';
+  const row = F.medals.map((m) => {
+    const wd = progWeek[parseDay(m.day).getDay()];
+    return '<span class="pg-m' + (m.medal ? '' : m.done ? ' tried' : ' none') + '" aria-label="' + esc(fmtShort(parseDay(m.day)) + ': ' + (m.medal ? MEDAL_WORD[m.medal] : m.done ? 'no medal' : 'no sheets')) + '">' +
+      (m.medal ? medalSVG(m.medal, subj, 'tiny') : '<i></i>') + '<small>' + wd + '</small></span>';
+  }).join('');
+  const tw = progTallyWords(F.tally);
+  return '<section class="card prog-card" style="--acc:' + S0.acc + '" data-subj="' + subj + '"><div class="prog-head">' + say + '<h2>' + esc(S0.name) + '</h2>' +
+    '<span class="prog-belt">' + beltSVG(b) + '<small>' + esc(F.belt.name) + '</small></span></div>' +
+    '<p class="prog-now"><b>' + esc(F.lv.name) + '</b><span class="prog-grade">' + esc(F.grade) + '</span></p>' +
+    progChartHTML(l, subj) +
+    (F.ups ? '<p class="prog-ups">' + ICON.star + ' Up ' + F.ups + (F.ups === 1 ? ' level' : ' levels') + ' in 2 weeks!</p>' : '') +
+    '<div class="prog-medals" aria-label="Medals, the last 14 days">' + row + '</div>' +
+    '<p class="prog-mline">' + (tw ? esc(tw) + ' in 2 weeks' : 'No medals in the last 2 weeks yet') + '</p></section>';
+}
+function viewProgress() {
+  const l = Store.learner(S.progKid);
+  if (!l) { S.view = 'home'; return viewHome(); }
+  const spell = typeof spellOn === 'function' && spellOn(l) ? spellTrendsHTML(l.id, true) : '';
+  const head = '<div class="hud"><button class="icon-btn" data-act="home" aria-label="Back home">' + ICON.close + '</button><div class="hud-title" style="' + kidStyle(l.color) + '">' + miniBuddy(l) +
+    '<div><b>' + esc(l.name) + '’s progress</b><small>Math, reading and clock' + (spell ? ', and spelling' : '') + '</small></div></div></div>';
+  return '<div class="screen fill prog-screen">' + head + '<h1 class="prog-title">My progress</h1><p class="prog-sub">Tap ' + (Tutor.on(l.id) ? 'Celestina' : 'a speaker') + ' to hear it.</p>' +
+    '<div class="prog-cards">' + SUBJECTS.map((s) => progCardHTML(l, s.key)).join('') + '</div>' + spell +
+    '<div class="actions center"><button class="btn btn-gold btn-big" data-act="home">Back home</button></div></div>';
+}
+function progAct(act, t) {
+  switch (act) {
+    case 'progOpen': progOpen(t.getAttribute('data-kid')); return true;
+    case 'progSay': {
+      const l = Store.learner(t.getAttribute('data-kid')), subj = t.getAttribute('data-subj');
+      if (!l || !SUBJ[subj]) return true;
+      const msg = progSayText(l, subj), card = t.closest('.prog-card');
+      Sfx.tap();
+      if (card) { card.classList.remove('saying'); void card.offsetWidth; card.classList.add('saying'); setTimeout(() => card.classList.remove('saying'), 1600); }
+      /* in Celestina's voice for a child she teaches */
+      Speech.say(msg, typeof Tutor !== 'undefined' && Tutor.on(l.id) ? Tutor.VOICE : undefined);
+      return true;
+    }
     default: return false;
   }
 }
@@ -20993,7 +21530,7 @@ function render() {
   lastView = S.view;
   const views = { sheet: viewSheet, results: viewResults, fix: viewFix, fixed: viewFixed, levelup: viewLevelUp, change: viewChange, between: viewBetween,
     place: viewPlace, placeDone: viewPlaceDone, checkIntro: viewCheckIntro, checkDone: viewCheckDone, trialDone: viewTrialDone, parent: viewParent, pick: viewPick, shop: viewShop, home: viewHome,
-    example: viewExample, read: viewRead, spell: viewSpell };
+    example: viewExample, read: viewRead, spell: viewSpell, progress: viewProgress };
   const vfn = Store.mode === 'setup' ? viewSetup : (views[S.view] || viewHome);
   /* lists that scroll on their own (the closet's items on phones) keep their place across redraws */
   const kept = {};
@@ -21011,7 +21548,7 @@ function render() {
 function onStore() {
   /* a spelling score that came in, or a grown-up's decision, may earn stars (ui-spelling.js) */
   if (typeof spellStarsSoon === 'function') spellStarsSoon();
-  if (['home', 'parent', 'placeDone', 'between', 'shop', 'spell'].indexOf(S.view) < 0) return;
+  if (['home', 'parent', 'placeDone', 'between', 'shop', 'spell', 'progress'].indexOf(S.view) < 0) return;
   const a = document.activeElement;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT')) { S.deferRender = true; return; }
   render();
@@ -21127,6 +21664,8 @@ document.addEventListener('click', (e) => {
     case 'trophy': trophyInfo(t.getAttribute('data-kid'), t.getAttribute('data-s')); break;
     case 'beltInfo': beltInfo(t.getAttribute('data-kid'), t.getAttribute('data-subj')); break;
     case 'medalInfo': medalInfo(t.getAttribute('data-kid'), t.getAttribute('data-subj')); break;
+    case 'toyStars': starsTap(t); break;
+    case 'toyMedal': medalTap(t); break;
     case 'medalTally': medalTallyInfo(t.getAttribute('data-kid')); break;
     case 'pathStep': pathStepInfo(parseInt(t.getAttribute('data-at'), 10)); break;
     case 'ptab': S.parentKid = t.getAttribute('data-kid'); render(); break;
@@ -21163,7 +21702,7 @@ document.addEventListener('click', (e) => {
       if (l) confirmBox('Remove ' + l.name + '?', 'This deletes their levels, buddy, stars and history in every subject.', 'Remove', () => { Store.deleteLearner(l.id); S.parentKid = null; render(); toast(l.name + ' removed'); }, true);
       break;
     }
-    default: if (act.indexOf('spl') === 0) spellAct(act, t); break;
+    default: if (act.indexOf('spl') === 0) spellAct(act, t); else if (act.indexOf('prog') === 0) progAct(act, t); break;
   }
 });
 document.addEventListener('change', (e) => {
