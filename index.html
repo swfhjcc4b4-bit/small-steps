@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209142451";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209164518";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1534,8 +1534,15 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .prog-svg { width: 100%; height: auto; display: block; }
 .prog-svg .pg-band { fill: #F1F5FC; }
 .prog-svg .pg-band.odd { fill: #E4ECF8; }
+/* the grade the child is working in, in the subject's own color, light; the grades below and above plain; a grade the
+   app has no lessons for yet, paler still */
+.prog-svg .pg-band.now { fill-opacity: 0.16; }
+.prog-svg .pg-band.empty { fill: #F8FAFE; }
+.prog-svg .pg-sep { stroke: #C9D5E8; stroke-width: 1; }
 .prog-svg .pg-ylab, .prog-svg .pg-xlab { font: 700 11px var(--font-ui); fill: #5A6A8A; }
 .prog-svg .pg-ylab { text-anchor: end; }
+.prog-svg .pg-ylab.now { font-weight: 900; fill: #1F3157; }
+.prog-svg .pg-emptylab { font: 600 10px var(--font-ui); fill: #8A98B4; }
 .prog-svg .pg-line { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 .prog-svg .pg-dot { stroke: #FFFDF8; stroke-width: 1.6; }
 .pg-buddy { position: absolute; width: 13%; min-width: 34px; max-width: 58px; transform: translate(-58%, -92%); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(10, 30, 70, 0.25)); }
@@ -17876,6 +17883,9 @@ function levelChartHTML(subj, E, t, sessions, l) {
   const gNow = Math.max(-2, levelGrade(subj, t.levelId)), gEnds = GRADE_END[subj];
   const nextHas = gEnds[gNow + 1] != null && gEnds[gNow + 1] > gEnds[gNow];
   y1 = Math.max(y1, nextHas ? gEnds[gNow + 1] : N - 1);
+  /* and the whole of the grade before it (JB, Dec 9, 2026: "Show the one level above and show one level below ... just
+     for anchoring and contextualization purposes"): from the level after the end of the grade before that one */
+  if (gNow - 1 >= -2) y0 = Math.min(y0, gNow - 1 <= -2 ? 0 : Math.max(0, (gEnds[gNow - 2] != null ? gEnds[gNow - 2] : -1) + 1));
   const empty = !nextHas && gNow < 5 ? { g: gNow + 1, n: Math.max(2, Math.min(4, N - 1 - gEnds[gNow - 1])) } : null;
   const narrow = chartNarrow(), W = narrow ? 380 : 640, Ht = narrow ? 250 : 300, L = narrow ? 46 : 58, R = narrow ? 78 : 92, T = 14, B = 30, pw = W - L - R, ph = Ht - T - B;
   /* the empty band at least 16 pixels tall, so its label and words have room */
@@ -20833,33 +20843,42 @@ function progOpen(kid) {
   Sfx.unlock(); Sfx.pick(); render(); window.scrollTo(0, 0);
 }
 
-/* the level line: grade bands, the line by day, and the buddy on today's point */
+/* the level line: the grade the child is working in, with the grade below and the grade above it on show for comparison
+   (JB, Dec 9, 2026: "Show the one level above and show one level below. In, I think, math, you need to show grade 2 and
+   you need to show kinder, just for anchoring and contextualization purposes."), and any grade the line passed through
+   in the days shown; each grade the same height, like a year of school, so a grade with few levels (kindergarten math
+   has 6) is not squeezed beside one with many (first-grade math has 35); a grade above with no lessons in the app yet is
+   an empty band; the line by day, and the buddy on today's point */
+function progBands(subj, levelId, hist) {
+  const E = ENG[subj], gOf = (i) => Math.max(-2, levelGrade(subj, E.LEVELS[i].id));
+  const groups = [];
+  E.LEVELS.forEach((lv, i) => { const g = gOf(i), gl = groups[groups.length - 1]; if (!gl || gl.g !== g) groups.push({ g, a: i, b: i }); else gl.b = i; });
+  const gNow = gOf(Math.max(0, E.levelIndex(levelId))), lineG = (hist || []).map((p) => gOf(p.i));
+  const gLo = Math.min.apply(null, [gNow - 1].concat(lineG)), gHi = Math.max.apply(null, [gNow + 1].concat(lineG));
+  const bands = groups.filter((gr) => gr.g >= gLo && gr.g <= gHi).map((gr) => Object.assign({ now: gr.g === gNow }, gr));
+  if (gHi <= 5 && !bands.some((x) => x.g === gHi)) bands.push({ g: gHi, empty: true });
+  return { bands, gNow };
+}
 function progChartHTML(l, subj) {
-  const E = ENG[subj], t = trackOf(l, subj), N = E.LEVELS.length;
+  const E = ENG[subj], t = trackOf(l, subj);
   const all = levelHistory(E, Store.sessionsFor(l.id, subj), t);
   if (!all.length) return '<p class="prog-none">The line starts with the first sheet.</p>';
   const today = progDay(new Date().toISOString()), cut = progDay(new Date(Date.now() - (PROG_SPAN - 1) * DAY_MS).toISOString());
   const H0 = all.filter((p) => p.k >= cut), Hst = H0.length ? H0 : all.slice(-1);
-  const W = 340, H = 176, L = 46, R = 30, T = 30, B = 24, pw = W - L - R, ph = H - T - B;
-  const vals = Hst.map((p) => p.i);
-  let y0 = Math.max(0, Math.min.apply(null, vals) - 1), y1 = Math.min(N - 1, Math.max.apply(null, vals) + 2);
-  while (y1 - y0 < 6 && (y1 < N - 1 || y0 > 0)) { if (y1 < N - 1) y1++; else y0--; }
+  const { bands } = progBands(subj, t.levelId, Hst), nb = bands.length;
+  const W = 340, H = 190, L = 46, R = 30, T = 30, B = 24, pw = W - L - R, ph = H - T - B, bh = ph / nb;
   const first = parseDay(Hst[0].k), last = parseDay(today), span = Math.max(1, (last - first) / DAY_MS);
   const X = (k) => L + (Hst.length === 1 && k === today ? pw : ((parseDay(k) - first) / DAY_MS / span) * pw);
-  const Y = (i) => T + ph - ((i - (y0 - 0.5)) / (y1 - y0 + 1)) * ph;
-  let s = '<svg class="prog-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(SUBJ[subj].name + ' level each day: now ' + progPlain(E.BY[t.levelId])) + '">';
-  /* the grades as bands, each labelled on the left */
-  const groups = [];
-  E.LEVELS.forEach((lv, i) => { const g = Math.max(-2, levelGrade(subj, lv.id)), gl = groups[groups.length - 1]; if (!gl || gl.g !== g) groups.push({ g, a: i, b: i }); else gl.b = i; });
-  let lastLab = Infinity;
-  groups.forEach((gr, gi) => {
-    const a = Math.max(gr.a, y0), b = Math.min(gr.b, y1);
-    if (a > b) return;
-    const top = Y(b + 0.5), bot = Y(a - 0.5), mid = (top + bot) / 2;
-    s += '<rect class="pg-band' + (gi % 2 ? ' odd' : '') + '" x="' + L + '" y="' + top.toFixed(1) + '" width="' + pw + '" height="' + (bot - top).toFixed(1) + '"/>';
-    if (lastLab - mid < 13) return;
-    lastLab = mid;
-    s += '<text class="pg-ylab" x="' + (L - 7) + '" y="' + (mid + 4).toFixed(1) + '">' + esc(gradeWord(gr.g, 'band')) + '</text>';
+  /* bottom to top, lowest grade first; a level sits in its grade's band, the grade's levels spread evenly over it */
+  const bot = (k) => T + ph - k * bh;
+  const Y = (i) => { const k = bands.findIndex((x) => !x.empty && i >= x.a && i <= x.b); if (k < 0) return T + ph; const x = bands[k]; return bot(k) - ((i - x.a + 0.5) / (x.b - x.a + 1)) * bh; };
+  let s = '<svg class="prog-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(SUBJ[subj].name + ' level each day: now ' + progPlain(E.BY[t.levelId]) + ', ' + gradeWord(bands.find((x) => x.now) ? bands.find((x) => x.now).g : 0, 'long').toLowerCase() + ' work, with ' + bands.filter((x) => !x.now).map((x) => gradeWord(x.g, 'long').toLowerCase()).join(' and ') + ' beside it') + '">';
+  bands.forEach((x, k) => {
+    const top = bot(k + 1), mid = top + bh / 2;
+    s += '<rect class="pg-band' + (x.now ? ' now' : x.empty ? ' empty' : k % 2 ? ' odd' : '') + '" x="' + L + '" y="' + top.toFixed(1) + '" width="' + pw + '" height="' + bh.toFixed(1) + '"' + (x.now ? ' style="fill:' + SUBJ[subj].acc + '"' : '') + '/>';
+    if (k) s += '<line class="pg-sep" x1="' + L + '" x2="' + (L + pw) + '" y1="' + bot(k).toFixed(1) + '" y2="' + bot(k).toFixed(1) + '"/>';
+    s += '<text class="pg-ylab' + (x.now ? ' now' : '') + '" x="' + (L - 7) + '" y="' + (mid + 4).toFixed(1) + '">' + esc(gradeWord(x.g, 'band')) + '</text>';
+    if (x.empty) s += '<text class="pg-emptylab" x="' + (L + 8) + '" y="' + (mid + 4).toFixed(1) + '">No ' + esc(gradeWord(x.g, 'long').toLowerCase()) + ' lessons yet</text>';
   });
   const P = Hst.map((p) => ({ x: X(p.k), y: Y(p.i), p }));
   if (P.length > 1) s += '<polyline class="pg-line" style="stroke:' + SUBJ[subj].acc + '" points="' + P.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ') + '"/>';
