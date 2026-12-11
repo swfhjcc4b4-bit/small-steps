@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261211000626";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261211214819";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -7934,6 +7934,10 @@ const Buddy3D = (() => {
   let CE = null, cereEnv = null;    /* the running ceremony, and its stage's reflections */
   const views = new Map();
   let lastKeys = [];
+  /* a 3D drawing taken away by the browser (Dec 11, 2026; see lost()): the old one is let go of at the next try, when it
+     was made, failed tries in a row, the next try, and the screen the buddies were last put on */
+  let stale = false, born = 0, strikes = 0, retryT = 0, retryAt = 0, lastRoot = null;
+  let waitTill = 0;  /* no new try before then, however often the screen is drawn: a few taps while an iPad is still recovering must not use up the tries */
   const ASPECT = 200 / 220;
   const HEAD = 1.12;               /* the picture is 12% taller than the spot, extending upward, for tall hats */
   const PIC = 200 / (220 * HEAD);
@@ -12821,6 +12825,8 @@ const Buddy3D = (() => {
   function init() {
     if (ready) return true;
     if (failed) return false;
+    if (performance.now() < waitTill) { later(0); return false; }
+    if (stale) { if (CE) return false; drop(); }  /* a drawing that was taken away: a new one (not during a ceremony, which ends on the old) */
     try {
       glCanvas = document.createElement('canvas');
       renderer = new T.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
@@ -12838,11 +12844,15 @@ const Buddy3D = (() => {
       const rimP = new T.DirectionalLight(lin('#FFC27A'), 0.75); rimP.position.set(-4.5, 2.5, -4); scene.add(rimP);
       camera = new T.PerspectiveCamera(TUNE.fov, PIC, 0.1, 60);
       camera.position.set(0, 2.05, 8.1); camera.lookAt(0, 1.51, 0);
-      glCanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fallBack(); }, false);
-      ready = true;
+      glCanvas.addEventListener('webglcontextlost', lost, false);
+      glCanvas.addEventListener('webglcontextrestored', restored, false);
+      ready = true; born = performance.now();
       return true;
     } catch (e) {
-      failed = true; return false;
+      /* no 3D drawing could be made: the flat buddies stay and it is tried again a little later; three tries in a row
+         that fail (a device with no 3D at all), and they stay until the app is opened again */
+      drop(); strike(); waitTill = performance.now() + 4000; later(0);
+      return false;
     }
   }
   function setBuffer(w, h) {
@@ -12850,10 +12860,69 @@ const Buddy3D = (() => {
     bufW = Math.max(w, bufW); bufH = Math.max(h, bufH);
     renderer.setSize(bufW, bufH, false);
   }
-  function fallBack() {
-    failed = true; ready = false;
-    views.forEach((v) => { if (v.slot) { v.slot.classList.remove('on'); } if (v.canvas.parentNode) v.canvas.parentNode.removeChild(v.canvas); if (v.bg && v.bg.parentNode) v.bg.parentNode.removeChild(v.bg); });
-    views.clear();
+  /* The browser took the 3D drawing away. An iPad does this when the app sits in the background or the screen locks,
+     when the camera opens for a spelling picture, or when memory runs short. Until Dec 11, 2026 every buddy then stayed
+     flat until the app was closed and opened again (JB, that afternoon, of Andi's dragon: "Why is it now 2D"). Now the
+     flat buddies stand in only until a new drawing is made: when the browser gives the drawing back, when the page is
+     seen again, at the next screen, or a moment later, whichever comes first. A drawing taken away within 20 seconds of
+     being made counts as a try that failed, and so does one that cannot be made; three in a row, and the flat buddies
+     stay until the app is opened again, so a device that cannot keep a drawing never flickers between the two.
+     A ceremony that is running ends on the old drawing (three.js draws nothing on a lost one), then the buddies come back. */
+  function lost(e) {
+    if (e) e.preventDefault();
+    if (!e || e.target !== glCanvas || stale) return;
+    if (performance.now() - born < 20000) strike(); else strikes = 0;
+    ready = false; stale = true;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    flatAll();
+    waitTill = performance.now() + 1500; later(0);
+  }
+  function restored(e) { if (e.target === glCanvas) { waitTill = 0; later(60); } }
+  /* the drawing is gone, whether or not the browser has said so yet: it can go in the middle of drawing, and three.js
+     then stumbles on what a lost drawing gives back (getShaderInfoLog(...).trim() on null) */
+  function gone() { try { return !renderer || renderer.getContext().isContextLost(); } catch (e) { return true; } }
+  function lostNow() { lost({ target: glCanvas, preventDefault() {} }); }
+  /* fn(), and when it fails because the drawing went in the middle, the flat buddies stand in as after any loss */
+  function guarded(fn, fallback) {
+    try { return fn(); } catch (e) { if (gone()) { lostNow(); return fallback; } throw e; }
+  }
+  /* every buddy on the page back to its flat drawing, and the 3D views let go */
+  function flatAll() {
+    views.forEach((v) => {
+      unobserve(v);
+      if (v.slot) v.slot.classList.remove('on');
+      if (v.canvas.parentNode) v.canvas.parentNode.removeChild(v.canvas);
+      if (v.bg && v.bg.parentNode) v.bg.parentNode.removeChild(v.bg);
+      try { dispose(v.root); if (v.place) dispose(v.place); } catch (er) { /* the drawing is gone already */ }
+      v.canvas.width = v.canvas.height = 0;  /* an iPad frees a canvas's memory only when it is made empty */
+      if (v.placeCv) v.placeCv.width = v.placeCv.height = 0;
+    });
+    views.clear(); lastKeys = [];
+  }
+  function strike() { strikes++; if (strikes >= 3) { failed = true; if (retryT) { clearTimeout(retryT); retryT = 0; } } }
+  /* try again in ms, and not before waitTill (or sooner than that, if a try is already due sooner) */
+  function later(ms) {
+    if (failed) return;
+    const now = performance.now();
+    ms = Math.max(ms, waitTill - now + 20);
+    const at = now + ms;
+    if (retryT && retryAt <= at) return;
+    if (retryT) clearTimeout(retryT);
+    retryAt = at; retryT = setTimeout(again, ms);
+  }
+  function again() {
+    retryT = 0;
+    if (ready || failed || CE) return;  /* a ceremony tries again when it ends */
+    if (typeof document !== 'undefined' && document.hidden) return;  /* tried again when the page is seen */
+    if (lastRoot && lastRoot.isConnected) mount(lastRoot); else init();
+  }
+  /* let go of a drawing that was taken away or could not be made, and of the reflections made with it */
+  function drop() {
+    if (glCanvas) { glCanvas.removeEventListener('webglcontextlost', lost, false); glCanvas.removeEventListener('webglcontextrestored', restored, false); }
+    if (renderer) { try { renderer.dispose(); } catch (e) { /* the drawing is gone already */ } }
+    renderer = null; scene = null; camera = null; glCanvas = null; bufW = 0; bufH = 0;
+    goldTex = null; studioTex = null; cereEnv = null;
+    stale = false; ready = false;
   }
 
   /* ---------- views ---------- */
@@ -13346,15 +13415,16 @@ const Buddy3D = (() => {
     let again = false, live = 0;
     views.forEach((v) => { if (v.live && v.visible && v.slot && v.slot.isConnected) live++; });
     const skip = live > 2 && (tick++ % 2 === 1);
-    views.forEach((v) => {
+    if (gone()) { lostNow(); return; }
+    guarded(() => views.forEach((v) => {
       if (!v.slot || !v.slot.isConnected) return;
       if (v.live && v.visible) { if (!skip) { pose(v, now); draw(v, now); } again = true; }
       else if (v.dirty) { pose(v, v.t0 + 800); v.placeT = 0; if (draw(v, now)) v.dirty = false; else again = true; }
-    });
-    if (again) rafId = requestAnimationFrame(frame);
+    }));
+    if (again && ready) rafId = requestAnimationFrame(frame);
   }
   function kick() { if (!rafId && ready && !CE) rafId = requestAnimationFrame(frame); }
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { views.forEach((v) => { v.dirty = true; }); kick(); } });
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { views.forEach((v) => { v.dirty = true; }); kick(); if (stale && !failed) later(300); } });
 
   function observe(v) {
     if (typeof IntersectionObserver === 'function') {
@@ -13375,7 +13445,7 @@ const Buddy3D = (() => {
     const at = key.indexOf('@'), id = at >= 0 ? key.slice(0, at) : key, color = at >= 0 ? key.slice(at + 1) : '#3D7BEA';
     const it = (typeof Buddy !== 'undefined') && Buddy.ITEM[id];
     if (!it || it.slot === 'trick' || !init()) return null;
-    if (it.slot === 'bg') return (stills[key] = placeStill(id));
+    if (it.slot === 'bg') { const u = placeStill(id); if (u !== undefined) stills[key] = u; return u || null; }
     let obj, turn = -0.35, tilt = 0.18;
     if (it.slot === 'paint' && id === 'whitegold') {
       obj = G(null, null, null, M(sph(0.5, 48, 32), mat.vinyl(SOLID_PAINT.whitegold, { roughness: 0.3, clearcoat: 0.8 })), M(sph(1, 40, 30), goldMat(), [0, -0.08, 0.36], null, [0.27, 0.3, 0.18]));
@@ -13408,11 +13478,15 @@ const Buddy3D = (() => {
     const fit = Math.max(size.y, size.x / (w / h)) * 0.5 * 1.0, dist = fit / Math.tan((14 * Math.PI) / 180);
     cam.position.set(0, 0, dist + size.z * 0.35); cam.lookAt(0, 0, 0);
     setBuffer(w, h);
-    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
-    scene.add(holder); renderer.render(scene, cam); scene.remove(holder);
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    cv.getContext('2d').drawImage(glCanvas, 0, bufH - h, w, h, 0, 0, w, h);
+    const drew = guarded(() => {
+      renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
+      scene.add(holder); renderer.render(scene, cam); scene.remove(holder);
+      cv.getContext('2d').drawImage(glCanvas, 0, bufH - h, w, h, 0, 0, w, h);
+      return true;
+    }, false);
     dispose(holder);
+    if (!drew || gone()) { if (!stale && gone()) lostNow(); return null; }  /* never keep a blank picture made on a lost drawing */
     try { stills[key] = cv.toDataURL('image/png'); } catch (e) { stills[key] = null; }
     return stills[key];
   }
@@ -13425,11 +13499,15 @@ const Buddy3D = (() => {
     const cam = new T.PerspectiveCamera(30, w / h, 0.1, 60);
     cam.position.set(0, 2.05, 6.4); cam.lookAt(0, 1.45, -4);
     setBuffer(w, h);
-    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
-    scene.fog = g.userData.fog || null; scene.add(g); renderer.render(scene, cam); scene.remove(g); scene.fog = null;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    cv.getContext('2d').drawImage(glCanvas, 0, bufH - h, w, h, 0, 0, w, h);
-    dispose(g);
+    const drew = guarded(() => {
+      renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
+      scene.fog = g.userData.fog || null; scene.add(g); renderer.render(scene, cam); scene.remove(g); scene.fog = null;
+      cv.getContext('2d').drawImage(glCanvas, 0, bufH - h, w, h, 0, 0, w, h);
+      return true;
+    }, false);
+    scene.fog = null; dispose(g);
+    if (!drew || gone()) { if (!stale && gone()) lostNow(); return undefined; }  /* undefined: not kept, so it is made again on a new drawing */
     try { return cv.toDataURL('image/png'); } catch (e) { return null; }
   }
 
@@ -13450,13 +13528,14 @@ const Buddy3D = (() => {
 
   /* Upgrade every buddy spot under root to 3D. Called after each page render. */
   function mount(rootEl) {
+    if (rootEl) lastRoot = rootEl;
     if (failed || !rootEl) return;
     const slots = rootEl.querySelectorAll('.b3d-slot[data-b3d]');
     const seen = new Set();
     if (slots.length && !init()) return;
     const counts = {}, prevKeys = lastKeys;
     lastKeys = [];
-    slots.forEach((slot, si) => {
+    guarded(() => slots.forEach((slot, si) => {
       const cfg = slot.getAttribute('data-b3d');
       counts[cfg] = (counts[cfg] || 0) + 1;
       const key = cfg + '#' + counts[cfg];
@@ -13482,7 +13561,7 @@ const Buddy3D = (() => {
       }
       v.live = slot.clientWidth >= LIVE_MIN; v.canvas.classList.toggle('live', v.live);
       v.visible = true; v.dirty = true;
-    });
+    }));
     views.forEach((v, k) => { if (!seen.has(k)) { unobserve(v); dispose(v.root); if (v.place) dispose(v.place); views.delete(k); } });
     const arts = rootEl.querySelectorAll('[data-item3d]');
     if (arts.length && init()) arts.forEach((el) => {
@@ -13893,10 +13972,14 @@ const Buddy3D = (() => {
     setBuffer(w, h);
     if (ce.canvas.width !== w || ce.canvas.height !== h) { ce.canvas.width = w; ce.canvas.height = h; }
     ce.cam.aspect = w / h; ce.cam.updateProjectionMatrix();
-    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
-    renderer.render(ce.st.scene, ce.cam);
-    ce.ctx.clearRect(0, 0, w, h);
-    ce.ctx.drawImage(glCanvas, 0, bufH - h, w, h, 0, 0, w, h);
+    /* a drawing taken away during a ceremony: its beats go on (the page waits for its end), with nothing new drawn */
+    if (stale || gone()) { if (!stale) lostNow(); return; }
+    guarded(() => {
+      renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
+      renderer.render(ce.st.scene, ce.cam);
+      ce.ctx.clearRect(0, 0, w, h);
+      ce.ctx.drawImage(glCanvas, 0, bufH - h, w, h, 0, 0, w, h);
+    });
   }
   function stopCeremony() {
     const ce = CE;
@@ -13907,6 +13990,7 @@ const Buddy3D = (() => {
     if (ce.canvas.parentNode) ce.canvas.parentNode.removeChild(ce.canvas);
     views.forEach((v) => { v.dirty = true; });
     kick();
+    if (stale && !failed) later(200);  /* the drawing was taken away during the ceremony: the buddies come back now */
   }
 
   /* Do the slow one-time work (renderer, lighting, shader compile) before a buddy is needed. */
@@ -13917,7 +14001,9 @@ const Buddy3D = (() => {
       scene.add(b.root); renderer.compile(scene, camera); scene.remove(b.root); dispose(b.root);
     } catch (e) { /* first real draw will compile instead */ }
   }
-  return { mount, warm, feed, ceremony, stopCeremony, get active() { return ready && !failed; }, get inCeremony() { return !!CE; }, _build: build, _views: views, _gl: () => glCanvas, _buf: () => [bufW, bufH], _pose: pose, _draw: draw, TRICK_MS };
+  return { mount, warm, feed, ceremony, stopCeremony, get active() { return ready && !failed; }, get inCeremony() { return !!CE; }, _build: build, _views: views, _gl: () => glCanvas, _buf: () => [bufW, bufH], _pose: pose, _draw: draw, TRICK_MS,
+    /* for the checks (dev/lost46.py): how the drawing stands, and making the current one older */
+    _lost: () => ({ ready, failed, stale, strikes, due: !!retryT }), _age: (ms) => { born -= ms; } };
 })();
 /* Small Steps: belts, trophies and the day's medals. No DOM; the app and the tests share it.
    Belts: the same nine in every subject, in karate order, white to black. Each subject's levels are
