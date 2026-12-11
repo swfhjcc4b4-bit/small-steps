@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261209164518";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261211000626";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -5931,6 +5931,15 @@ const Spelling = (() => {
     const ns = neatSet(s);
     return !!(ns && ns.found === true);
   }
+  /* A list on the printed paper whose pictures the scorer has not looked at yet (Dec 10, 2026). Every list from Dec 1 on
+     records the step of the paper she writes on (step); the scorer finds her pages and cuts out her boxes a minute or two
+     after her score, and until it has, onPaper cannot tell, so for that minute or two her score screen said nothing about
+     her boxes (JB, at 5:52pm that day, a minute after her Grade 1 score came: "Where are the goddamn pictures"). Decided
+     Dec 8, 2026: until the pictures of her boxes are in, one line above the words says why. */
+  function paperDue(s) {
+    return !!s && s.kind !== 'speed' && !s.voided && Number(s.step) > 0 && Array.isArray(s.photos) && s.photos.length > 0 &&
+      Date.parse(s.at || 0) >= Date.parse(WRITE.from) && !boxSet(s) && !neatSet(s);
+  }
   /* whether a list's neatness check took two pictures for the same page */
   function neatPagesClash(s) {
     const ns = neatSet(s), pg = ns && Array.isArray(ns.pages) ? ns.pages : [], seen = new Set();
@@ -6134,7 +6143,7 @@ const Spelling = (() => {
 
   return { LISTS, BY, ready, sayText, norm, compare, revText, tally, status, starsFor, starsGiven, starsMove, STARS_FROM, MIRROR, INVERSIONS, inverted,
     FIX, fixesOf, newFix, decisions, paperOf,
-    PAPER, LONG, paperPages, boxOf, onPaper, wordBox, boxPic, wordPic, boxSet, BOXSETS, neatPagesClash, NEATSETS, neatSet, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
+    PAPER, LONG, paperPages, boxOf, onPaper, paperDue, wordBox, boxPic, wordPic, boxSet, BOXSETS, neatPagesClash, NEATSETS, neatSet, WRITE, dayKey, neatOf, writeMarks, writing, writeUpMarks, SENTENCE, SPEED_SECS, GRADE_LPM, speedLetters, speedScore, speedGrade, speedOf, sentenceOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Spelling;
 /* Small Steps: the book shelf. Picture books and early readers for each Kumon reading level,
@@ -20109,6 +20118,10 @@ const splSaid = (x) => '“' + esc(x) + '”';
    fixing). What Claude read is shown to grown-ups only; on her screen she sees her own writing, in the picture. */
 function splGroupsHTML(t, fixing, grown, s) {
   const paper = Spelling.onPaper(s), mine = !grown && !fixing;
+  /* a list on the printed paper whose boxes the scorer has not looked at yet: the line that says the pictures come a few
+     minutes after the score shows from the moment the score is in (Dec 10, 2026; before, nothing showed for a minute or
+     two, until the neatness check had found her pages) */
+  const due = !paper && Spelling.paperDue(s);
   /* every word's box, spelled right, missed or to check, once the list's one picture of her boxes is in (JB, Dec 8, 2026,
      of her score screen: "EACH WORD WILL HAVE A CORRESPONDING BOX OF HER ACTUAL WRITTEN WORD WHETHER IT BE RIGHT WRONG
      OR FOR A GROWN UP TO ADJUDICATE"); until it is in, one line above the words says why */
@@ -20125,7 +20138,7 @@ function splGroupsHTML(t, fixing, grown, s) {
   const right = t.per.filter((p) => p.v === 'right'), miss = t.per.filter((p) => p.v === 'wrong'), chk = t.per.filter((p) => p.v === 'check');
   const group = (cls, sign, title, note, ps) => '<section class="spl-g ' + cls + '"><h2><span class="spl-sign" aria-hidden="true">' + sign + '</span>' + title + '<b>' + ps.length + '</b></h2>' +
     (note && ps.length ? '<p class="spl-gnote">' + note + '</p>' : '') + (ps.length ? '<ul>' + ps.map((p) => word(p, cls)).join('') + '</ul>' : '<p class="spl-gnone">None</p>') + '</section>';
-  return (paper ? splPicsNote(s, t.per, set, mine ? 'your' : 'her') : '') +
+  return (paper ? splPicsNote(s, t.per, set, mine ? 'your' : 'her') : due ? splPicsNote(s, t.per, null, mine ? 'your' : 'her') : '') +
     '<div class="spl-groups">' + group('ok', '✓', 'Spelled right', '', right) +
     group('miss', '✗', 'Missed', grown ? 'Each shown spelled right, with what Claude read' + (paper ? ' and her box.' : '.') : 'Each shown spelled right' + (paper ? ', with ' + (mine ? 'your' : 'her') + ' writing under it.' : '.'), miss) +
     (chk.length ? group('chk', '?', 'For a grown-up to check', grown ? 'Claude couldn’t tell. ' + (fixing ? 'Tap each one to decide it.' : 'Tap Fix the score to decide them.') : '', chk) : '') + '</div>' +
@@ -20668,6 +20681,7 @@ function splNeatLine(s) {
    are cut out a few minutes after the score, and a box on a page Claude could not find in her picture has none. Not for a
    voided list, nor for one on plain paper. */
 function splMissPicsHTML(s, t) {
+  if (s && !s.voided && t.scored && t.misses.length && !Spelling.onPaper(s) && Spelling.paperDue(s)) return '<p class="muted spl-mnote">The pictures of her boxes come a few minutes after the score.</p>';
   if (!s || s.voided || !t.scored || !t.misses.length || !Spelling.onPaper(s)) return '';
   const figs = [], none = [];
   t.misses.forEach((m) => {
