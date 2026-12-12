@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261211214819";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261212224709";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -14952,9 +14952,29 @@ const Store = (() => {
 
   /* One log document per child, subject and month. Math keeps its original ids. */
   const logId = (learnerId, subject, at) => learnerId + '__' + (subject && subject !== 'math' ? subject + '__' : '') + at.slice(0, 7);
+  /* Master copy only: Claude keeps a document to 256 KB, and a month of spelling with its neatness verdicts outgrew it
+     on Dec 11, 2026, so the sync could no longer copy it to the master copy. There a month is kept in parts: the month's
+     own id, then <id>__p2, <id>__p3 ..., each under PART_MAX bytes, each with the same learnerId, month and subject
+     (sessionsFor reads them all). The sync (tools/sync.js) joins the parts before it merges and splits them again when
+     it writes; the progress folder and the kids' website keep one document a month. */
+  const PART_MAX = 200000;
+  const sizeOf = (o) => { try { return new Blob([JSON.stringify(o)]).size; } catch (e) { return JSON.stringify(o).length * 2; } };
+  const partsOf = (docId) => { const out = state.logs[docId] ? [docId] : []; for (let n = 2; state.logs[docId + '__p' + n]; n++) out.push(docId + '__p' + n); return out; };
+  function appendTarget(docId, session) {
+    if (backend !== 'claude') return docId;
+    const parts = partsOf(docId);
+    if (!parts.length) return docId;
+    const last = parts[parts.length - 1];
+    if (sizeOf(state.logs[last]) + sizeOf(session) <= PART_MAX) return last;
+    return docId + '__p' + (parts.length + 1);
+  }
+  function holder(docId, sessionId) {
+    const parts = partsOf(docId);
+    return parts.find((k) => (state.logs[k].sessions || []).some((s) => s && s.id === sessionId)) || docId;
+  }
   function appendSession(learnerId, session) {
     const subject = session.subject || 'math';
-    const docId = logId(learnerId, subject, session.at);
+    const docId = appendTarget(logId(learnerId, subject, session.at), session);
     const cur = state.logs[docId] || Object.assign({ learnerId, month: session.at.slice(0, 7), sessions: [] }, subject === 'math' ? {} : { subject });
     const next = Object.assign({}, cur, { sessions: cur.sessions.concat([clean(session)]) });
     state = Object.assign({}, state, { logs: Object.assign({}, state.logs, { [docId]: next }) });
@@ -14963,7 +14983,7 @@ const Store = (() => {
   }
 
   function updateSession(learnerId, sessionId, at, patch, subject) {
-    const docId = logId(learnerId, subject || 'math', at);
+    const docId = holder(logId(learnerId, subject || 'math', at), sessionId);
     const cur = state.logs[docId];
     if (!cur) return Promise.resolve();
     const next = Object.assign({}, cur, { sessions: cur.sessions.map((s) => (s.id === sessionId ? Object.assign({}, s, patch) : s)) });
