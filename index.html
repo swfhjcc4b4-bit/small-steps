@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261212224709";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261214211234";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -329,10 +329,28 @@ button { cursor: pointer; touch-action: manipulation; border: 0; background: non
 .three-clocks .arr b { font-family: var(--font-read); font-weight: 700; font-size: clamp(14px, 1.9vw, 20px); color: #1D4FA8; white-space: nowrap; }
 .three-clocks .arr span { font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 40px); line-height: 1; }
 .card.m-keypad .three-clocks .clock-wrap, .card.m-choice .three-clocks .clock-wrap, .three-clocks .clock-wrap { width: 100%; }
+/* 3.7: the middle clock she moves herself, with a round knob at each hand's tip */
+.mid-set .mid small { color: #1D4FA8; }
+.mid-set .mid-wrap { touch-action: none; cursor: grab; border-radius: 50%; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 7px #3D7BEA; }
+.mid-set .mid-wrap.held { cursor: grabbing; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 7px #F5A623; }
+.mid-set .arr.gap { width: 10px; }
+/* Start, the middle clock and End stay side by side in one row on every screen (JB: the middle clock between them) */
+.three-clocks.mid-set { flex-wrap: nowrap; }
+.three-clocks.mid-set .tc { width: min(240px, calc((100% - 92px) / 3), calc(100vh - 470px)); width: min(240px, calc((100% - 92px) / 3), calc(100dvh - 470px)); min-width: 80px; }
+.cf-dh, .cf-dm, .cf-knob { pointer-events: none; }
+.cf-knob { stroke: #FFFFFF; stroke-width: 4; }
+.cf-knob.h { fill: var(--hand-hour); }
+.cf-knob.m { fill: var(--hand-min); }
+.mid-hint { text-align: center; font-weight: 800; color: #1D4FA8; font-size: clamp(14px, 1.8vw, 19px); margin: 8px 6px 0; }
 /* where a line of three would make the clocks small, the end goes on the next line and every clock is bigger */
 @container three (max-width: 639px) {
   .three-clocks { flex-wrap: wrap; row-gap: 10px; }
   .three-clocks .tc { width: min(210px, calc((100% - 84px) / 2), calc((100vh - 490px) / 2)); width: min(210px, calc((100% - 84px) / 2), calc((100dvh - 490px) / 2)); min-width: 110px; }
+}
+/* 3.7 keeps its three clocks in one row on an iPad; on a phone the End goes on the next line, as on 3.8 */
+@container three (max-width: 479px) {
+  .three-clocks.mid-set { flex-wrap: wrap; }
+  .three-clocks.mid-set .tc { width: min(210px, calc((100% - 84px) / 2), calc((100vh - 490px) / 2)); width: min(210px, calc((100% - 84px) / 2), calc((100dvh - 490px) / 2)); min-width: 110px; }
 }
 .three-wrap + .seq { font-size: clamp(40px, 6vw, 66px); }
 .card.m-choice .two-clocks .clock-wrap { width: 100%; }
@@ -5036,10 +5054,13 @@ const TimeCurriculum = (() => {
       else if (r <= 6) { m = ri(0, 11) * 5; d = 60; }
       else { m = ri(0, 11) * 5; d = ri(13, 18) * 5; }
       const start = V(h, m), end = addMin(start, d), ans = d < 60 ? LESS : d === 60 ? EXACT : MORE;
-      return mk('hourCompare', 'choice', ans, { t: 'two', from: start, to: end, text: 'How long is it?' },
-        'From ' + SPOKEN_TIME(start) + ' to ' + SPOKEN_TIME(end) + '. Is it less than 1 hour, exactly 1 hour, or more than 1 hour?',
-        'hc:' + start + '-' + end, 'hourCompare' + (d < 60 ? 'l' : d === 60 ? 'e' : 'm'),
-        { choices: [LESS, EXACT, MORE], keepOrder: true, view: 'phrase', data: { answer: ans, start, end, d, later: addMin(start, 60) } });
+      /* JB, Dec 14, 2026: "take out the ... voice", and "I want there to be 3 clocks instead of 2 ... That middle clock
+         should be modifiable. She should be able to move the hands ... to be exactly 1 hour after the clock on the
+         left-hand side ... That way, there's a visual cue ... because otherwise she has to hold that in her head."
+         Start, a middle clock she sets herself (her helper, never marked), and End; no question read out loud. */
+      return mk('hourCompare', 'choice', ans, { t: 'midset', from: start, to: end, text: 'How long is it?' },
+        '', 'hc:' + start + '-' + end, 'hourCompare' + (d < 60 ? 'l' : d === 60 ? 'e' : 'm'),
+        { choices: [LESS, EXACT, MORE], keepOrder: true, view: 'phrase', quiet: true, data: { answer: ans, start, end, d, later: addMin(start, 60) } });
     },
     hourThen() {
       const h = ri(1, 10), m = ri(0, 11) * 5, start = V(h, m), mid = V(h + 1, m), n = ri(1, 9) * 5, end = addMin(mid, n);
@@ -5111,7 +5132,7 @@ const TimeCurriculum = (() => {
   L('toHour', 'minutes', 'G3', 'Minutes to the next hour', 'To the hour', 16, { step: true });
   L('acrossUnder', 'minutes', 'G3', 'Across the hour, under an hour', 'Across the hour', 18, { step: true });
   L('hourLater', 'minutes', 'G3', 'One hour later', 'One hour later', 10, { step: true });
-  L('hourCompare', 'minutes', 'G3', 'More or less than an hour?', 'More than an hour?', 10, { step: true });
+  L('hourCompare', 'minutes', 'G3', 'More or less than an hour?', 'More than an hour?', 20, { step: true });
   L('hourThen', 'minutes', 'G3', 'The hour, then count the minutes', 'Hour, then minutes', 16, { step: true });
   L('hoursMins', 'minutes', 'G3', 'How long? Hours and minutes', 'Hours and minutes', 20, { step: true });
   /* grade 4 (JB, Dec 6, 2026: "You can call this grade 4 or the part that applies to grade 4, grade 4"): an hour or
@@ -15711,6 +15732,9 @@ function clockSVG(v, o) {
     s += '<text class="cf-num' + (wrong.indexOf(n) >= 0 ? ' dim' : '') + '" x="' + x + '" y="' + y + '">' + n + '</text>';
   }
   if (o.noHands) return s + '<circle class="cf-cap" r="6"/></svg>';
+  /* a clock whose hands she moves with her finger: a round knob at the tip of each hand to take hold of */
+  if (o.drag) return s + '<g class="cf-dh" style="transform:rotate(' + ha + 'deg)"><line class="cf-hand-h" x1="0" y1="10" x2="0" y2="-45"/><circle class="cf-knob h" cy="-47" r="12"/></g>' +
+    '<g class="cf-dm" style="transform:rotate(' + ma + 'deg)"><line class="cf-hand-m" x1="0" y1="14" x2="0" y2="-88"/><circle class="cf-knob m" cy="-92" r="10"/></g><circle class="cf-cap" r="8"/></svg>';
   if (o.handOnly === 'hour') return s + '<line class="cf-hand-h" x1="0" y1="10" x2="0" y2="-45" style="transform:rotate(' + ha + 'deg)"/><circle class="cf-cap" r="8"/></svg>';
   if (!o.minuteOnly) s += '<line class="cf-hand-h' + (o.active === 'hour' ? ' active' : '') + '" x1="0" y1="10" x2="0" y2="-45" style="transform:rotate(' + ha + 'deg)"/>';
   s += '<line class="cf-hand-m' + (o.active === 'minute' ? ' active' : '') + '" x1="0" y1="14" x2="0" y2="-86" style="transform:rotate(' + ma + 'deg)"/>';
@@ -15730,6 +15754,19 @@ const threeClocks = (from, mid, to, cls, after) => '<div class="three-wrap"><div
   '<div class="tc mid"><small>1 hour later</small><div class="clock-wrap">' + clockSVG(mid, { label: 'One hour later' }) + '</div></div>' +
   '<div class="arr" aria-hidden="true"><b>' + esc(after || '? minutes') + '</b><span>→</span></div>' +
   '<div class="tc"><small>End</small><div class="clock-wrap">' + clockSVG(to, { label: 'End clock' }) + '</div></div></div></div>';
+/* 3.7 'More or less than an hour?': Start, a middle clock she sets herself to 1 hour after the start, and End
+   (JB, Dec 14, 2026: "I want there to be 3 clocks instead of 2 ... the middle clock should be freely movable. She
+   should freely move the hands ... so that she can see what time is 1 hour after"). The middle clock starts on the
+   start's time; turning the long hand once around moves the short hand on one number, as a real clock's do. */
+const midStart = (pr) => pr.from;
+const midValue = (ctx, p) => (ctx && ctx.mid && ctx.mid.p === p ? ctx.mid.v : midStart(p.prompt));
+const midClocks = (from, mid, to) => '<div class="three-wrap"><div class="three-clocks mid-set">' +
+  '<div class="tc"><small>Start</small><div class="clock-wrap">' + clockSVG(from, { label: 'Start clock' }) + '</div></div>' +
+  '<div class="arr" aria-hidden="true"><b>1 hour</b><span>→</span></div>' +
+  '<div class="tc mid"><small>1 hour later?</small><div class="clock-wrap mid-wrap" id="midClock">' + clockSVG(mid, { drag: true, label: 'The clock you move: 1 hour after the start' }) + '</div></div>' +
+  '<div class="arr gap" aria-hidden="true"></div>' +
+  '<div class="tc"><small>End</small><div class="clock-wrap">' + clockSVG(to, { label: 'End clock' }) + '</div></div></div>' +
+  '<p class="mid-hint">Move the hands of the middle clock to 1 hour after the start.</p></div>';
 const timeInputFmt = (s) => (s.length >= 3 ? s.slice(0, -2) + ':' + s.slice(-2) : s);
 /* hours, then minutes: the first digit typed is the hours, the rest the minutes */
 const hmBoxes = (ctx) => {
@@ -15762,6 +15799,8 @@ function clockPrompt(p, ctx) {
        back. That way it's easier for her.") */
     case 'two': return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text || 'How many minutes?') + '</span></div>' + twoClocks(pr.from, pr.to) + ans;
     case 'three': return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text) + '</span></div>' + threeClocks(pr.from, pr.mid, pr.to) + ans;
+    /* no speaker button: this level is never read out loud (JB, Dec 14, 2026: "take out the ... voice") */
+    case 'midset': return '<div class="prompt"><span>' + esc(pr.text) + '</span></div>' + midClocks(pr.from, midValue(ctx, p), pr.to) + ans;
     case 'hm': return '<div class="prompt">' + sayBtn + '<span>' + esc(pr.text) + '</span></div><div class="words-big hm-big">' + esc(pr.words) + '</div>' + ans;
     default: return '';
   }
@@ -17185,7 +17224,7 @@ function buildBack(pos) {
 function speakCurrent(force) {
   if (typeof Tutor !== 'undefined' && Tutor.active()) return Tutor.speakCurrent(force);
   const c = activeCtx(), p = activeProblem();
-  if (!c || !p || !p.say) return;
+  if (!c || !p || !p.say || p.quiet) return;
   if (force || c.speak) Speech.say(p.say);
 }
 function submitAnswer(v) {
@@ -17202,6 +17241,55 @@ function setClockHand(n) {
   const wrap = document.querySelector('.clock-wrap');
   if (wrap) wrap.innerHTML = clockSVG((c.setH || 12) * 100 + (c.setM || 0), { setting: true, active: p.prompt.hourOnly ? 'hour' : c.hand });
 }
+
+/* 3.7's middle clock: she turns its hands with her finger (JB, Dec 14, 2026: "That middle clock should be modifiable.
+   She should be able to move the hands"). The long hand clicks round in 5 minutes and, as on a real clock, carries the
+   short hand on a number each time it passes the 12; the short hand alone moves a whole number at a time. Nothing she
+   sets here is marked: it is her helper for the question. */
+function midAngle(svg, ev) {
+  const r = svg.getBoundingClientRect(), k = 240 / r.width;
+  const x = (ev.clientX - r.left) * k - 120, y = (ev.clientY - r.top) * k - 120;
+  return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, d: Math.hypot(x, y) };
+}
+function midSet(c, p, v, svg) {
+  c.mid = { p, v };
+  const h = Math.floor(v / 100), m = v % 100, gh = svg.querySelector('.cf-dh'), gm = svg.querySelector('.cf-dm');
+  if (gh) gh.style.transform = 'rotate(' + (((h % 12) + m / 60) * 30) + 'deg)';
+  if (gm) gm.style.transform = 'rotate(' + (m * 6) + 'deg)';
+}
+document.addEventListener('pointerdown', (e) => {
+  const wrap = e.target && e.target.closest ? e.target.closest('#midClock') : null;
+  if (!wrap) return;
+  const c = activeCtx(), p = activeProblem(), svg = wrap.querySelector('svg');
+  if (!c || !p || !p.prompt || p.prompt.t !== 'midset' || c.locked || !svg) return;
+  e.preventDefault();
+  const v0 = midValue(c, p), m0 = v0 % 100, h0 = Math.floor(v0 / 100), at = midAngle(svg, e);
+  const ah = ((h0 % 12) + m0 / 60) * 30, am = m0 * 6;
+  const off = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  const knob = (ang, rad) => Math.hypot(Math.sin(ang * Math.PI / 180) * rad - Math.sin(at.a * Math.PI / 180) * at.d, -Math.cos(ang * Math.PI / 180) * rad + Math.cos(at.a * Math.PI / 180) * at.d);
+  const kh = knob(ah, 47), km = knob(am, 92);
+  const hand = kh < 30 && kh < km ? 'hour' : km < 30 ? 'minute' : off(at.a, ah) + (at.d > 60 ? 25 : 0) < off(at.a, am) ? 'hour' : 'minute';
+  let h = h0, m = m0;
+  const go = (ev) => {
+    const a = midAngle(svg, ev).a;
+    if (hand === 'minute') {
+      const nm = Math.round(a / 30) % 12 * 5;
+      let dm = nm - m; if (dm > 30) dm -= 60; if (dm <= -30) dm += 60;
+      if (!dm) return;
+      const tot = m + dm; m = (tot + 60) % 60;
+      if (tot >= 60) h = h % 12 + 1; else if (tot < 0) h = (h + 10) % 12 + 1;
+    } else {
+      let nh = Math.round((a / 30 - m / 60 + 12) % 12) % 12; if (nh === 0) nh = 12;
+      if (nh === h) return;
+      h = nh;
+    }
+    Sfx.key(); midSet(c, p, h * 100 + m, svg);
+  };
+  const stop = () => { wrap.removeEventListener('pointermove', go); wrap.removeEventListener('pointerup', stop); wrap.removeEventListener('pointercancel', stop); wrap.classList.remove('held'); };
+  try { wrap.setPointerCapture(e.pointerId); } catch (err) { /* a pointer that has gone */ }
+  wrap.classList.add('held');
+  wrap.addEventListener('pointermove', go); wrap.addEventListener('pointerup', stop); wrap.addEventListener('pointercancel', stop);
+});
 
 /* ---------- the sheet ---------- */
 /* The sheet's clock and the corrections clock stop while the app is hidden or the iPad sleeps (Nov 8, 2026:
@@ -17571,7 +17659,7 @@ function fixAnswer(v) {
     F.flash = 'no'; F.input = ''; F.built = []; Sfx.wrong();
     if (it.p.mode === 'choice' || it.p.mode === 'numtap') F.wrongChoices = F.wrongChoices.concat([v]);
     S.anim = false; render();
-    if (F.speak) Speech.say(E.tipFor(it.code, it.p));
+    if (F.speak && !it.p.quiet) Speech.say(E.tipFor(it.code, it.p));
   }
 }
 function finishFix() {
