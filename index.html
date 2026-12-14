@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261214211234";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261214212607";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -5263,7 +5263,16 @@ const TimeCurriculum = (() => {
       default: return null;
     }
   }
-  function refresh(p) { return p; }
+  /* A practice-again question comes back in today's form. 3.7 questions missed before Dec 14, 2026 were saved with
+     two clocks and the question read out loud; they come back with the middle clock and no voice (JB, Dec 14, 2026,
+     on one of them on Andi's sheet: "this one that got mixed in, that just jumps straight into it, that just has two
+     clocks. What the fuck? Will you fucking fix this?"). */
+  function refresh(p) {
+    if (p && p.kind === 'hourCompare' && p.data && p.data.start != null && p.data.end != null && (!p.prompt || p.prompt.t !== 'midset' || p.say || !p.quiet)) {
+      return Object.assign({}, p, { prompt: { t: 'midset', from: p.data.start, to: p.data.end, text: 'How long is it?' }, say: '', quiet: true });
+    }
+    return p;
+  }
 
   /* ---------- Worked examples, shown before the first sheet of each new level ---------- */
   const SHOW_FIRST = 'Show it first on a real clock if you have one, then let your child try.';
