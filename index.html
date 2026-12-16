@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261215235712";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261216015823";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2105,6 +2105,19 @@ function makeEngine(C) {
   const DEFAULTS = Object.assign({ sheetLen: 20, allowed: 2, toAdvance: 3, pace: 'standard', speak: true, autoBack: true, showTimer: true, dailyMin: 15 }, C.defaults || {});
   const PACE = { relaxed: 1.5, standard: 1, brisk: 0.8 };
   const settingsOf = (l) => Object.assign({}, DEFAULTS, (l && l.settings) || {});
+  /* The passes in a row a child needs to move up from a level: the subject's setting (JB's 4), or the number JB set
+     for that child on that one level, kept on the child's track as toAdvanceAt ({ level id: n }, written by a record
+     repair on his word and logged). JB, Dec 15, 2026, of Andi's clock on 3.7 ‘More or less than an hour?’: "Also andi
+     needs to get 8 straight sheets passed in her current clock Level to level up. She doesn't fully grasp it yet even
+     though though she got gold medal today. Is that clear"; a few minutes later: "Oh, okay, don't make it 8, make it
+     6, which includes tonight's 2 ... which means she needs to pass 4 more in addition to tonight's 2, consecutively."
+     So 6 on that level. It holds on that level only: on every other level the setting decides, and the 2 days, the
+     bridge and the step back are as before. */
+  function toAdvanceOf(l, levelId) {
+    const at = l && l.toAdvanceAt, id = canon(String(levelId || (l && l.levelId) || ''));
+    const n = at && typeof at === 'object' && !Array.isArray(at) && Object.prototype.hasOwnProperty.call(at, id) ? at[id] : null;
+    return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 20 ? n : settingsOf(l).toAdvance;
+  }
   const speaks = (s) => (C.alwaysSpeak ? true : !!s);
   /* Target time for a sheet. Where a level carries Kumon's Standard Completion Time (`sct`, for a
      sheet of C.sheetUnit problems) the target is that time scaled to the sheet's length; otherwise
@@ -2408,7 +2421,8 @@ function makeEngine(C) {
 
   /* ---------- Mastery: pass, repeat, level up, step back, level tests ----------
      A sheet passes with no more than the allowed misses and, where the level is timed, within
-     the target time. Moving up takes `toAdvance` passes in a row spread over at least two days
+     the target time. Moving up takes `toAdvance` passes in a row (toAdvanceOf: or the number JB set for the
+     child on that level) spread over at least two days
      (Kumon reads trends over several days). Every pass counts once, however fast: no shortcuts
      (JB, Oct 28, 2026). The last level of each group is followed by a level test.
      Two sheets in a row under 70% step back one level for review, but the first day on a new level
@@ -2483,7 +2497,7 @@ function makeEngine(C) {
           L2.passes = (learner.passes || 0) + 1;
           L2.runDays = (learner.runDays || []).filter((x) => x !== tk).concat([tk]).slice(-3);
           L2.lastBoost = boost;
-          if (L2.passes >= s.toAdvance) {
+          if (L2.passes >= toAdvanceOf(learner)) {
             if (L2.runDays.length >= MIN_DAYS) {
               const next = LEVELS[i + 1];
               const g = LEVELS[i].group;
@@ -2581,7 +2595,7 @@ function makeEngine(C) {
   return {
     C, LEVELS, BY, STAGES, STAGE_NAME, TIPS: C.tips, CODE_LABEL: C.codeLabels, DEFAULTS, PACE, tipFor,
     PROBE_N, PROBE_ALLOWED, PROBE_STEP, GROUPS, TEST_N, TEST_ALLOWED, testNOf, testAllowedOf, MIN_DAYS,
-    levelIndex, settingsOf, targetSeconds, sheetTarget, bridgeOf, BRIDGE_NEW, makeSheet, similar, grade, diagnose, updateReview, applyResult,
+    levelIndex, settingsOf, toAdvanceOf, targetSeconds, sheetTarget, bridgeOf, BRIDGE_NEW, makeSheet, similar, grade, diagnose, updateReview, applyResult,
     todayKey, dayDiff, currentStreak, doneToday, placementInit, placementStep, probeOutcome,
     groupOf, kumonOf: groupOf, isTimed, groupTimed, groupLevels, groupLabel, sheetsPerDay, todayPlan, makeTest, testTarget,
     problemText: C.problemText, levelExample: C.levelExample || ((id) => C.problemText(BY[id].gen())), fmtTime, specOf, fromSpec, speaks,
@@ -17659,10 +17673,11 @@ function viewResults() {
     let dots = '';
     for (let i = 0; i < all; i++) dots += '<i class="' + (i < done ? 'on' : '') + '"></i>';
     progress = '<div class="kid-row"><span class="meter" aria-label="' + done + ' of ' + all + ' mixed sheets">' + dots + '</span><span class="res-line">' +
-      (nb ? done + ' of ' + all + ' mixed sheets passed. Next: ' + (ev.bridge && nb.step === ev.bridge.step ? 'the same mix again' : 'more new questions') : 'Mixed sheets done! Now ' + s.toAdvance + ' passes to move up') + '</span></div>';
+      (nb ? done + ' of ' + all + ' mixed sheets passed. Next: ' + (ev.bridge && nb.step === ev.bridge.step ? 'the same mix again' : 'more new questions') : 'Mixed sheets done! Now ' + E.toAdvanceOf(t) + ' passes to move up') + '</span></div>';
   }
   else if (!t.backFrom && !t.testFor) {
-    const need = s.toAdvance, have = Math.min(need, t.passes || 0);
+    /* the passes in a row needed on this level: 4, or the number JB set for the child on it (E.toAdvanceOf) */
+    const need = E.toAdvanceOf(t), have = Math.min(need, t.passes || 0);
     let dots = '';
     for (let i = 0; i < need; i++) dots += '<i class="' + (i < have ? 'on' : '') + '"></i>';
     progress = '<div class="kid-row"><span class="meter" aria-label="' + have + ' of ' + need + ' passes">' + dots + '</span><span class="res-line">' + (ev.waitDay ? 'Pass one tomorrow to move up' : have + ' of ' + need + ' passes to move up') + '</span></div>';
@@ -18844,6 +18859,8 @@ function readAloudHTML(l) {
     (s.secs ? ENG.math.fmtTime(s.secs) + (s.wpm ? ' · ' + s.wpm + ' wpm' : '') : '—') + '</td><td>' + (s.q == null ? '—' : s.q ? '<span class="chip chip-ok">Knew it</span>' : '<span class="chip">Not yet</span>') + (s.goalMet ? ' <span class="chip chip-ok">Goal</span>' : '') + end(s) + '</td></tr>')).join('');
   const level = '<p class="sub"><b>' + esc(raStandingText(l)) + '</b></p>';
   return '<section class="glass panel"><h3>Reading aloud</h3><p class="sub">After the day’s reading sheets, the reading tile says “Read to me.” At Short a words and Short vowels it is single words to sound out; sentences start at Sight words 1. Read to me has its own level, apart from the reading sheets: 4 reads in a row with at least 95% of the words right, over at least 2 days, move it up one set. On every timed set (the ones your child reads alone, single words included) each of those reads also has to be at the pace bar or faster: ' + raPaceWords() + '. The reading sheets move up on their own and never wait for a read. “Too hard for now” is the grown-up’s own choice: it saves the read as too hard, and the next one comes from an easier set, once; the level itself stays where it is. Kumon’s 2A goal is a passage of about 50 words read aloud within a minute. Done and Too hard ask a grown-up’s ÷ question first. A read saved by mistake can be voided: it comes off the record and the next read is picked as if it never happened.</p>' + level +
+    /* the words per minute and words right lines, as on My progress (JB, Dec 15, 2026: "Why Isnt it on the parents' progress report?!") */
+    (typeof progRaParentHTML === 'function' ? progRaParentHTML(l) : '') +
     (rows ? '<div class="table-wrap"><table class="hist"><thead><tr><th>When</th><th>Words right</th><th>Time</th><th>Question</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="sub">Nothing read aloud yet.</p>') +
     '<div class="actions"><button class="btn btn-glass btn-small" data-act="raNow" data-kid="' + esc(l.id) + '">Start a read-aloud now</button></div></section>';
 }
@@ -21348,9 +21365,11 @@ function progRaStanding(l) {
   return t.raTier ? st : Object.assign({}, st, { run: 0, days: 0 });
 }
 const progRaPicked = (kid, k, pts) => (progRaPick && progRaPick.kid === kid && progRaPick.k === k ? pts.findIndex((p) => p.d === progRaPick.d) : -1);
-/* one line: words per minute (rawpm) or words right (raright) */
-function progRaBlock(l, key, pts, span) {
-  const wpm = key === 'rawpm', name = wpm ? 'Words per minute' : 'Words right';
+/* one line: words per minute (rawpm) or words right (raright); mine is the child's own page (My progress), and
+   otherwise the grown-ups' (Parents → Reading → Progress), whose notes are said to a grown-up */
+function progRaBlock(l, key, pts, span, mine) {
+  mine = mine !== false;
+  const wpm = key === 'rawpm', name = wpm ? 'Words per minute' : 'Words right', bang = mine ? '!' : '.', best0 = mine ? 'Your best: ' : 'Best: ';
   if (!pts.length) return '<div class="spl-trend" data-k="' + key + '"><div class="spl-trh"><b>' + name + '</b></div><p class="spl-trn">' +
     (wpm ? 'No timed reads in the last ' + TREND_DAYS + ' days.' : 'No reads in the last ' + TREND_DAYS + ' days.') + '</p></div>';
   const vals = pts.map((p) => p.v), first = pts[0], last = pts[pts.length - 1], dl = (d) => trendDate(d);
@@ -21367,17 +21386,17 @@ function progRaBlock(l, key, pts, span) {
     pts = pts.map((p) => (p.v > max ? Object.assign({}, p, { v: max, real: p.v }) : p));
     o = { min, max, ticks, refs: [{ v: bar, label: progRaPaceLabel() }], over: (q) => (q.real != null ? String(q.real) : null) };
     const n = vals.filter((v) => v >= bar).length, best = Math.max.apply(null, vals);
-    note = n ? 'At the pace bar or faster on ' + n + (n === 1 ? ' day!' : ' days!') : last.v > first.v ? 'Up from ' + first.v + ' on ' + dl(first.d) + '!' : 'Your best: ' + best + ' WPM.';
+    note = n ? 'At the pace bar or faster on ' + n + (n === 1 ? ' day' : ' days') + bang : last.v > first.v ? 'Up from ' + first.v + ' WPM on ' + dl(first.d) + bang : best0 + best + ' WPM.';
   } else {
     const acc = Math.round(ReadAloud.UP_PCT * 100), lo = Math.max(0, Math.min.apply(null, vals.concat([acc])) - 3);
     const step = [10, 20, 25].find((x) => Math.ceil((100 - lo) / x) <= 4) || 25, min = Math.max(0, 100 - step * Math.ceil((100 - lo) / step)), ticks = [];
     for (let v = min; v <= 100; v += step) ticks.push(v);
     o = { min, max: 100, ticks, refs: [{ v: acc, label: 'Accuracy bar: ' + acc + '% right' }], left: 40, fmt: (v) => v + '%' };
     const n = pts.filter((p) => p.right / p.words >= ReadAloud.UP_PCT).length, best = Math.max.apply(null, pts.map(progRaPct));
-    note = n ? acc + '% or more of the words right on ' + n + (n === 1 ? ' day!' : ' days!') : progRaPct(last) > progRaPct(first) ? 'Up from ' + progRaPct(first) + '% on ' + dl(first.d) + '!' : 'Your best: ' + best + '%.';
+    note = n ? acc + '% or more of the words right on ' + n + (n === 1 ? ' day' : ' days') + bang : progRaPct(last) > progRaPct(first) ? 'Up from ' + progRaPct(first) + '% on ' + dl(first.d) + bang : best0 + best + '%.';
   }
   const k = progRaPicked(l.id, key, pts), pk = k >= 0 ? pts[k] : null;
-  Object.assign(o, { key, kid: l.id, pts, mine: true, from: span.from, to: span.to, act: 'progRaDay', pick: k, star: (q) => q.met > 0, ring: () => false, refsOut: true,
+  Object.assign(o, { key, kid: l.id, pts, mine, from: span.from, to: span.to, act: 'progRaDay', pick: k, star: (q) => q.met > 0, ring: () => false, refsOut: true,
     aria: wpm ? 'Words per minute each day, with the pace bar' : 'The share of the words read right each day, with the accuracy bar' });
   const head = wpm ? last.wpm + ' WPM' : last.right + ' of ' + last.words + ' (' + progRaPct(last) + '%)';
   const pickHTML = pk ? '<div class="spl-trpick" role="status"><span><b>' + esc(trendDay(pk.d)) + '</b> ' + esc(progRaDayWords(pk)) + '</span></div>' : '';
@@ -21405,6 +21424,18 @@ function progRaHTML(l) {
     '<p class="prog-ranext">' + esc(rule + one) + '</p></div>' + (lines || '<p class="prog-none">The lines start with the first read.</p>') + '</div>' +
     (foot ? '<p class="spl-trn prog-rafoot">' + esc(foot) + '</p>' : '') + '</section>';
 }
+/* the same two lines for the grown-ups, in Parents → Reading → Progress, in the Reading aloud panel above the list of
+   reads (JB, Dec 15, 2026, the evening My progress got them: "Why Isnt it on the parents' progress report?!"). The same
+   days, bars and stars as My progress; a tap on a day shows it, with no voice. */
+function progRaParentHTML(l) {
+  const D = progRaData(l.id);
+  if (!D.days.length) return '';
+  const days = D.days.map((x) => x.d), span = { from: days[0], to: days[days.length - 1] };
+  return '<section class="card spl-trends prog-ra ra-lines" data-kid="' + esc(l.id) + '"><h2>How ' + esc(l.name) + ' is doing</h2><div class="spl-trgrid">' +
+    progRaBlock(l, 'rawpm', D.wpm, span, false) + progRaBlock(l, 'raright', D.right, span, false) + '</div>' +
+    '<p class="spl-trn spl-trtip">Tap a day to see it. One dot a day, the last ' + TREND_DAYS + ' days; on a day with more than one read, the dot is the reads together. ' +
+    'A gold star is a day with a read that met the bars of its own set: both bars on a timed set, the accuracy bar alone on a say-after-me set, which has no time. Voided reads and reads saved as too hard are left out.</p></section>';
+}
 /* what the Read to me card says out loud */
 function progRaSayText(l) {
   const D = progRaData(l.id), st = progRaStanding(l), last = D.days[D.days.length - 1], n = Math.min(st.run, st.need);
@@ -21419,7 +21450,8 @@ function progRaTap(t) {
   const kid = t.getAttribute('data-kid'), k = t.getAttribute('data-k'), d = t.getAttribute('data-d');
   progRaPick = progRaPick && progRaPick.kid === kid && progRaPick.k === k && progRaPick.d === d ? null : { kid, k, d };
   Sfx.tap(); render();
-  if (!progRaPick) return;
+  /* the voice is for the child's own page; in Parents the day is only shown */
+  if (!progRaPick || S.view !== 'progress') return;
   const x = progRaData(kid).days.find((y) => y.d === d);
   if (!x) return;
   const said = trendDate(d, true) + '. ' + (x.reads > 1 ? x.reads + ' reads. ' : '') + x.right + ' of ' + x.words + ' words right.' + (x.wpm != null ? ' ' + x.wpm + ' words per minute.' : '') +
@@ -21790,7 +21822,7 @@ function settingsHTML(l, E, t, subj) {
       (subj === 'reading' ? '<p class="help">The story levels (Kumon AI and AII) stop at 6 problems a sheet, because each one comes with a story to read.</p>' : '') + '</div>' +
     '<div class="field"><label for="f-allowed">Misses allowed to pass</label><select id="f-allowed" data-set="allowed">' + [0, 1, 2, 3].map((v) => opt(v, (v === 0 ? 'None' : String(v)) + ' (' + Math.round(100 * (s.sheetLen - v) / s.sheetLen) + '% to pass)', s.allowed)).join('') + '</select></div>' +
     '<div class="field"><label for="f-adv">Passed sheets to move up</label><select id="f-adv" data-set="toAdvance">' + [1, 2, 3, 4, 5].map((v) => opt(v, String(v), s.toAdvance)).join('') + '</select>' +
-      '<p class="help">Passes must be in a row and come from at least two different days. Every pass counts once, however fast. After a move up, and after going back up from a step back for review, the first sheets mix in the level just left: half and half until a mixed sheet passes, then a quarter until another passes. The passes in a row count after that.</p></div>' +
+      '<p class="help">Passes must be in a row and come from at least two different days. Every pass counts once, however fast. After a move up, and after going back up from a step back for review, the first sheets mix in the level just left: half and half until a mixed sheet passes, then a quarter until another passes. The passes in a row count after that.</p>' + advanceAtHTML(E, t) + '</div>' +
     '<div class="field"><label for="f-pace">Target time</label><select id="f-pace" data-set="pace">' + opt('relaxed', 'Relaxed (1.5× standard)', s.pace) + opt('standard', 'Standard', s.pace) + opt('brisk', 'Brisk (0.8× standard)', s.pace) + '</select>' +
       '<p class="help">' + (subj === 'clock' ? 'Pre-K and grade 1 clock levels are untimed.' : subj === 'reading' ? 'Reading is untimed until Kumon 2A, the first level Kumon times.' : 'The earliest levels are untimed, as in Kumon.') + '</p></div>' +
     '<div class="field"><label for="f-timer">Show the timer</label><select id="f-timer" data-set="showTimer">' + opt('1', 'On', s.showTimer ? '1' : '0') + opt('0', 'Off', s.showTimer ? '1' : '0') + '</select>' +
@@ -21826,6 +21858,15 @@ function addFormHTML() {
     '<div class="field"><label>Card color</label><div class="colors">' + colors + '</div></div></div>' +
     '<div class="actions"><button class="btn btn-gold" data-act="addKid">Add child</button></div></section>';
 }
+/* a number of passes in a row JB set for the child on one level (toAdvanceAt on the track, written by a record repair on
+   his word; Dec 15, 2026: 6 on Andi's clock level 3.7 ‘More or less than an hour?’), said under the setting it stands in for */
+function advanceAtHTML(E, t) {
+  const at = t && t.toAdvanceAt;
+  if (!at || typeof at !== 'object') return '';
+  const ids = Object.keys(at).filter((id) => E.BY[id] && E.toAdvanceOf(Object.assign({}, t, { levelId: id })) === Number(at[id]));
+  if (!ids.length) return '';
+  return '<p class="help adv-at"><b>' + ids.map((id) => 'On ‘' + esc(E.BY[id].name) + '’: ' + Number(at[id]) + ' passes in a row').join('. ') + '.</b> The number above is for every other level.</p>';
+}
 function viewParent() {
   const kids = Store.learners();
   if (S.parentKid !== '__add' && (!S.parentKid || !Store.learner(S.parentKid))) S.parentKid = kids.length ? kids[0].id : '__add';
@@ -21841,11 +21882,11 @@ function viewParent() {
     if (t.testFor) flags.push('<span class="chip chip-warn">' + (t.testWait ? 'Level test missed: one practice sheet, then retake' : esc(groupGradeLabel(subj, t.testFor)) + ' level test is next') + '</span>');
     /* the bridge (JB, Nov 16, 2026: "Build the bridge"): mixed sheets first, then the 4 passes in a row */
     const br = E.bridgeOf(t, t.levelId);
-    if (br) flags.push('<span class="chip chip-wrap">Mixed sheets: ' + (br.step === 0 ? 'half' : 'a quarter') + ' of each sheet comes from ‘' + esc(E.BY[br.from].name) + '’ until a mixed sheet passes' + (br.step === 0 ? ', then a quarter until another passes' : '') + '. The ' + s.toAdvance + ' passes in a row count after that.</span>');
+    if (br) flags.push('<span class="chip chip-wrap">Mixed sheets: ' + (br.step === 0 ? 'half' : 'a quarter') + ' of each sheet comes from ‘' + esc(E.BY[br.from].name) + '’ until a mixed sheet passes' + (br.step === 0 ? ', then a quarter until another passes' : '') + '. The ' + E.toAdvanceOf(t) + ' passes in a row count after that.</span>');
     if (t.backFrom && E.BY[t.backFrom]) flags.push('<span class="chip chip-warn chip-wrap">Reviewing ' + esc(lv.short) + '. Back to ' + esc(E.BY[t.backFrom].short) + ' after passes on two different days (' + Math.min(2, (t.runDays || []).length) + ' of 2)</span>');
     else if ((t.lowRun || 0) >= 1) flags.push('<span class="chip chip-bad">Last sheet under 70%</span>');
     const overview = '<section class="glass panel" style="--acc:' + SUBJ[subj].acc + '"><div class="kid-row" style="justify-content:space-between"><h3>' + esc(lv.name) + '</h3><span class="sub-chip">' + SUBJ[subj].name + '</span></div>' +
-      '<p class="sub">Level ' + (E.levelIndex(lv.id) + 1) + ' of ' + E.LEVELS.length + ' · ' + esc(E.STAGE_NAME[lv.stage]) + ' · ' + esc(gradeLabel(subj, lv.id)) + (lv.timed ? '' : ' · untimed') + (t.backFrom ? '' : br ? ' · ' + br.step + ' of ' + E.BRIDGE_NEW.length + ' mixed sheets passed, then ' + s.toAdvance + ' passes to move up' : ' · ' + Math.min(t.passes || 0, s.toAdvance) + ' of ' + s.toAdvance + ' passes to move up') + '</p>' +
+      '<p class="sub">Level ' + (E.levelIndex(lv.id) + 1) + ' of ' + E.LEVELS.length + ' · ' + esc(E.STAGE_NAME[lv.stage]) + ' · ' + esc(gradeLabel(subj, lv.id)) + (lv.timed ? '' : ' · untimed') + (t.backFrom ? '' : br ? ' · ' + br.step + ' of ' + E.BRIDGE_NEW.length + ' mixed sheets passed, then ' + E.toAdvanceOf(t) + ' passes to move up' : ' · ' + Math.min(t.passes || 0, E.toAdvanceOf(t)) + ' of ' + E.toAdvanceOf(t) + ' passes to move up') + '</p>' +
       (flags.length ? '<div class="chips">' + flags.join('') + '</div>' : '') + statsHTML(E, t, sessions) + ladderHTML(E, t) + '</section>';
     const level = '<section class="glass panel"><h3>Level</h3><div class="form"><div class="field"><label for="f-level">Current level</label><select id="f-level" data-set="levelId">' + levelOptions(E, t.levelId) + '</select></div></div>' +
       '<p class="sub">Changing the level resets passes at that level. The placement check takes about 5–8 minutes and suggests a start just below what your child can already do, as Kumon does.</p>' +
