@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261214235635";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261215235712";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1592,6 +1592,35 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .pg-m.tried i { border-color: #8FA0BA; background: #E4ECF8; }
 .pg-m small { font-size: 11px; font-weight: 800; color: var(--card-soft); }
 .prog-mline { margin: 0; color: var(--card-soft); font-weight: 700; font-size: 14px; }
+/* Read to me on My progress (JB, Dec 15, 2026): the set, the reads in a row, and a line for words per minute and one for
+   words right; one column on a phone, the set above the two lines on an iPad held upright, all three side by side wider */
+.prog-ra { --raline: #D9531E; }
+.prog-rain { display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.prog-rainfo { display: grid; gap: 10px; align-content: start; border-top: 1px solid var(--card-line); padding-top: 12px; min-width: 0; color: var(--card-ink); }
+.prog-raset { margin: 0; display: grid; gap: 2px; }
+.prog-raset small { font-size: 13px; font-weight: 800; color: var(--card-soft); }
+.prog-raset b { font-family: var(--font-read); font-size: 19px; }
+.prog-rarun { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-weight: 700; font-size: 17px; }
+.prog-rarun b { font-weight: 900; }
+.prog-rastars { display: inline-flex; gap: 3px; }
+.prog-rastars i { display: block; width: 30px; height: 30px; }
+.prog-rastars i svg { display: block; width: 100%; height: 100%; }
+.prog-rastars i.off { opacity: 0.28; filter: grayscale(1); }
+.prog-ranext { margin: 0; color: var(--card-soft); font-weight: 700; font-size: 15px; }
+.prog-ra .spl-trh b { font-size: 21px; }
+.prog-ra .spl-trh span { font-size: 19px; }
+.prog-ra .tr-key { background: var(--raline); }
+.prog-ra .spl-trsvg .tr-line { stroke: var(--raline); }
+.prog-ra .spl-trsvg .tr-dot { fill: var(--raline); }
+.prog-ra .spl-trsvg .tr-halo { fill: rgba(217, 83, 30, 0.14); stroke: var(--raline); }
+.prog-ra .spl-trpick { background: #EEF3FA; }
+.prog-ra .tr-legend { margin: -2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #5A6A8A; }
+.prog-ra .tr-dash { display: inline-block; width: 22px; height: 0; border-top: 2px dashed #9AA6BC; flex: none; }
+.prog-ra .spl-trsvg .tr-over { fill: var(--raline); }
+.prog-ra .spl-trsvg .tr-overlab { font: 800 11px var(--font-ui); fill: var(--raline); paint-order: stroke; stroke: #FFFDF8; stroke-width: 3px; stroke-linejoin: round; }
+.prog-rafoot { margin: 0; }
+@media (min-width: 700px) { .prog-rain { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .prog-rainfo { grid-column: 1 / -1; } }
+@media (min-width: 1000px) { .prog-rain { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); } .prog-rainfo { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { .prog-card { transition: none; } }
 /* ---------- ceremonies: a new belt, the day's medals (ui-cere.js) ---------- */
 .cere { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: radial-gradient(120% 80% at 50% 30%, #1B3A8C, #040A24 70%); color: #fff; animation: cereIn 0.35s ease-out; outline: none; overflow: hidden; }
@@ -20339,6 +20368,10 @@ function splResult(id) {
   S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
 }
 function splStop() { clearInterval(splTick); splTick = 0; clearTimeout(splReady); splReady = 0; }
+/* a list or speed check opened from a day on her lines on My progress goes back there (Dec 15, 2026: on My progress a
+   tap on a day said nothing, and See my score and See my speed did nothing) */
+const splBackWords = (P) => (P && P.from === 'progress' ? 'Back to My progress' : 'Back to spelling');
+function splToProgress() { splStop(); S.sp = null; S.view = 'progress'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); }
 function splQuit() {
   const P = S.sp;
   if (P && P.mode === 'speed' && (P.phase === 'speedReady' || P.phase === 'speedRun' || (P.phase === 'photo' && P.photos.length)) && !P.sid) {
@@ -20349,6 +20382,7 @@ function splQuit() {
     confirmBox('Stop spelling?', 'The words said so far are not saved.', 'Stop', () => { S.sp = null; releaseScreen(); goHome(); }, true);
     return;
   }
+  if (P && P.from === 'progress') { releaseScreen(); return splToProgress(); }
   splStop(); S.sp = null; releaseScreen(); Sfx.tap(); goHome();
 }
 
@@ -20585,7 +20619,7 @@ function viewSpell() {
     if (!s) { if (P.from === 'parent') { S.sp = null; S.view = 'parent'; return viewParent(); } P.phase = 'day'; return viewSpell(); }
     const t = Spelling.tally(s), st = Spelling.status(s), fixing = splFixing(P) && !s.voided;
     const rev = t.reversed.map((p) => esc(p.rev.map((r) => r.letter).join(', ')) + ' in <b>' + esc(p.w) + '</b>').join('; ');
-    const back = P.from === 'parent' ? '<button class="btn btn-glass" data-act="splFixDone">Back to Parents</button>' : '<button class="btn btn-glass" data-act="splDayBack">Back to spelling</button>';
+    const back = P.from === 'parent' ? '<button class="btn btn-glass" data-act="splFixDone">Back to Parents</button>' : '<button class="btn btn-glass" data-act="splDayBack">' + splBackWords(P) + '</button>';
     body = '<section class="card spl-card spl-view">' + (fixing ? splFixBanner() : '') +
       '<h1 class="spl-title">' + esc((Spelling.BY[s.list] && Spelling.BY[s.list].name) || s.listName || s.list) + '</h1><p class="spl-how">' + esc(fmtWhen(s.at)) + '</p>' +
       (s.voided ? '<p class="spl-how">This list was voided: it is off the record.</p>' : '') +
@@ -20660,7 +20694,7 @@ function viewSpell() {
     body = '<section class="card spl-card"><h1 class="spl-title">' + (st === 'error' ? 'Not counted yet' : 'Counting your letters…') + '</h1>' +
       (st === 'error' ? '<p class="spl-how">A grown-up can ask Claude again in Parents → Reading. Your picture is saved.</p>'
         : '<div class="spl-spin" aria-hidden="true"></div><p class="spl-how">Claude is reading your speed check. It takes about a minute.' + (long ? ' It’s taking longer today. You can go home: it will be on the Spelling tile.' : '') + '</p>') +
-      '</section>' + acts('<button class="btn btn-glass" data-act="splDayBack">Back to spelling</button>');
+      '</section>' + acts('<button class="btn btn-glass" data-act="splDayBack">' + splBackWords(P) + '</button>');
   } else if (P.phase === 'result' && P.mode === 'speed') {
     const s = splSpeedShown(), x = s && Spelling.speedOf(s);
     if (!x) { P.phase = 'day'; return viewSpell(); }
@@ -20694,7 +20728,7 @@ function viewSpell() {
     body = '<section class="card spl-card"><h1 class="spl-title">' + (st === 'error' ? 'Not scored yet' : 'Checking your words…') + '</h1>' +
       (st === 'error' ? '<p class="spl-how">A grown-up will score this one. Your picture is saved.</p>'
         : '<div class="spl-spin" aria-hidden="true"></div><p class="spl-how">Claude is reading your paper. It takes about a minute.' + (long ? ' It’s taking longer today. You can go home: your score will be on the Spelling tile.' : '') + '</p>') +
-      '</section>' + acts('<button class="btn btn-glass" data-act="splDayBack">Back to spelling</button>');
+      '</section>' + acts('<button class="btn btn-glass" data-act="splDayBack">' + splBackWords(P) + '</button>');
   } else if (P.phase === 'result') {
     const s = splTest();
     if (!s) { P.phase = 'day'; return viewSpell(); }
@@ -20757,20 +20791,26 @@ function spellTrendData(kid) {
 /* the picked day of a line (a tap on it), by kid and line */
 let splTrendPick = null;
 const splTrendPicked = (kid, k, pts) => (splTrendPick && splTrendPick.kid === kid && splTrendPick.k === k ? pts.findIndex((p) => p.d === splTrendPick.d) : -1);
-/* one line: o = { key, kid, pts, min, max, ticks, refs: [{ v, label }], from, to, aria, mine, unit } */
+/* one line: o = { key, kid, pts, min, max, ticks, refs: [{ v, label }], from, to, aria, mine, unit }. Read to me's lines on
+   My progress (ui-progress.js, JB, Dec 15, 2026) draw with it too, and give: act (the tap's action), pick (the picked
+   day's index), star and ring (which days are a gold star or a ring), left (room for the numbers on the left), fmt
+   (how a number on the left is written, 95%), refsOut (the dashed lines' words are under the line, not on it: for lines
+   with many days, where any place on the line would hide some of them) and over (for a day too high for the line,
+   drawn at its top: the number it really is) */
 function splTrendSVG(o) {
-  const W = 340, H = 160, L = 32, R = 12, T = 14, B = 24, pw = W - L - R, ph = H - T - B;
+  const W = 340, H = 160, L = o.left || 32, R = 12, T = 14, B = 24, pw = W - L - R, ph = H - T - B;
   const x0 = trendDn(o.from), x1 = trendDn(o.to), span = x1 - x0;
   const X = (d) => L + (span > 0 ? ((trendDn(d) - x0) / span) * pw : pw / 2), Y = (v) => T + (1 - (v - o.min) / (o.max - o.min)) * ph;
-  const pick = splTrendPicked(o.kid, o.key, o.pts);
+  const pick = o.pick != null ? o.pick : splTrendPicked(o.kid, o.key, o.pts);
+  const starOf = o.star || ((q) => o.mine && q.n && q.v === q.n && !q.check), ringOf = o.ring || ((q) => !!q.check);
   let s = '<svg class="spl-trsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">';
-  o.ticks.forEach((v) => { s += '<line class="tr-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="tr-ylab" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '">' + v + '</text>'; });
+  o.ticks.forEach((v) => { s += '<line class="tr-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="tr-ylab" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '">' + (o.fmt ? o.fmt(v) : v) + '</text>'; });
   /* each dashed line's words where her dots leave the most room: left or right end, above or below the line */
   const placed = [];
   (o.refs || []).forEach((r) => {
     const y = Y(r.v), w = r.label.length * 6.1 + 6;
     let best = null;
-    [['l', -1], ['r', -1], ['l', 1], ['r', 1]].forEach(([side, up]) => {
+    if (!o.refsOut) [['l', -1], ['r', -1], ['l', 1], ['r', 1]].forEach(([side, up]) => {
       const bx0 = side === 'l' ? L + 4 : W - R - 4 - w, bx1 = bx0 + w, by0 = up < 0 ? y - 16 : y + 3, by1 = by0 + 13;
       if (by0 < T - 6 || by1 > H - B + 4) return;
       let hits = 0;
@@ -20789,19 +20829,35 @@ function splTrendSVG(o) {
   const P = o.pts.map((q) => ({ x: X(q.d), y: Y(q.v), q }));
   if (pick >= 0) s += '<line class="tr-cross" x1="' + P[pick].x.toFixed(1) + '" x2="' + P[pick].x.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
   if (P.length > 1) s += '<polyline class="tr-line" points="' + P.map((p) => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '"/>';
+  const overs = [];
   const star = (x, y, r) => { let d = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; d += (k ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return '<path class="tr-star" d="' + d + 'Z"/>'; };
   P.forEach((p, k) => {
     const last = k === P.length - 1, on = k === pick;
     if (on) s += '<circle class="tr-halo" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (o.mine ? 11 : 9) + '"/>';
-    if (o.mine && p.q.n && p.q.v === p.q.n && !p.q.check) s += star(p.x, p.y, last || on ? 9 : 7.5);
-    else s += '<circle class="tr-dot' + (p.q.check ? ' ring' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (last || on ? 5.5 : 4) + '"/>';
+    if (starOf(p.q)) s += star(p.x, p.y, last || on ? 9 : 7.5);
+    else s += '<circle class="tr-dot' + (ringOf(p.q) ? ' ring' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (last || on ? 5.5 : 4) + '"/>';
+    /* a day too high for the line: an arrow over it and its number beside it, the numbers of days side by side one
+       under the other */
+    const ov = o.over && o.over(p.q);
+    if (ov) {
+      const tw = String(ov).length * 6.6 + 2;
+      let at = null;
+      [[1, 0], [1, 12], [-1, 0], [-1, 12], [1, 24], [-1, 24]].some(([dir, dy]) => {
+        const bx0 = dir > 0 ? p.x + 9 : p.x - 9 - tw, by0 = p.y - 5 + dy, box = [bx0, by0, bx0 + tw, by0 + 12];
+        if (bx0 < L - 4 || box[2] > W || overs.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return false;
+        at = { dir, dy, box }; return true;
+      });
+      at = at || { dir: 1, dy: 0, box: [0, 0, 0, 0] };
+      overs.push(at.box);
+      s += '<path class="tr-over" d="M' + (p.x - 4).toFixed(1) + ' 8L' + p.x.toFixed(1) + ' 2L' + (p.x + 4).toFixed(1) + ' 8Z"/><text class="tr-overlab" x="' + (p.x + at.dir * 9).toFixed(1) + '" y="' + (p.y + 4 + at.dy).toFixed(1) + '" text-anchor="' + (at.dir > 0 ? 'start' : 'end') + '">' + esc(ov) + '</text>';
+    }
   });
   const xl = span >= 4 ? [o.from, new Date(((x0 + x1) / 2) * 864e5).toISOString().slice(0, 10), o.to] : span > 0 ? [o.from, o.to] : [o.from];
   xl.forEach((d, k) => { s += '<text class="tr-xlab" x="' + X(d).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (xl.length === 1 ? 'middle' : k === 0 ? 'start' : k === xl.length - 1 ? 'end' : 'middle') + '">' + esc(trendDate(d)) + '</text>'; });
   /* a tap anywhere over a day picks it: each day owns the strip from halfway to the day before to halfway to the next */
   P.forEach((p, k) => {
     const a = k ? (P[k - 1].x + p.x) / 2 : L - 6, b = k < P.length - 1 ? (p.x + P[k + 1].x) / 2 : W - R + 6;
-    s += '<rect class="tr-hit" data-act="splTrend" data-kid="' + esc(o.kid) + '" data-k="' + o.key + '" data-d="' + p.q.d + '" x="' + a.toFixed(1) + '" y="0" width="' + Math.max(1, b - a).toFixed(1) + '" height="' + H + '"><title>' + esc(trendDay(p.q.d)) + '</title></rect>';
+    s += '<rect class="tr-hit" data-act="' + (o.act || 'splTrend') + '" data-kid="' + esc(o.kid) + '" data-k="' + o.key + '" data-d="' + p.q.d + '" x="' + a.toFixed(1) + '" y="0" width="' + Math.max(1, b - a).toFixed(1) + '" height="' + H + '"><title>' + esc(trendDay(p.q.d)) + '</title></rect>';
   });
   return s + '</svg>';
 }
@@ -20886,11 +20942,12 @@ function splTrendTap(t) {
   const kid = t.getAttribute('data-kid'), k = t.getAttribute('data-k'), d = t.getAttribute('data-d');
   splTrendPick = splTrendPick && splTrendPick.kid === kid && splTrendPick.k === k && splTrendPick.d === d ? null : { kid, k, d };
   Sfx.tap(); render();
-  /* on her own screen the voice says the day */
-  const mine = S.view === 'spell' && S.sp && !S.sp.look;
+  /* on her own screen the voice says the day, and on her My progress page (Dec 15, 2026), in the voice of the page's
+     speakers there */
+  const prog = S.view === 'progress', mine = (S.view === 'spell' && S.sp && !S.sp.look) || prog;
   if (mine && splTrendPick) {
     const p = (spellTrendData(kid)[k] || []).find((x) => x.d === d);
-    if (p) Speech.say(trendDate(d, true) + '. ' + (k === 'speed' ? Math.round(p.v) + ' letters a minute.' : p.v + ' of ' + p.n + ' words right.'));
+    if (p) Speech.say(trendDate(d, true) + '. ' + (k === 'speed' ? Math.round(p.v) + ' letters a minute.' : p.v + ' of ' + p.n + ' words right.'), prog && typeof Tutor !== 'undefined' && Tutor.on(kid) ? Tutor.VOICE : undefined);
   }
 }
 /* open the picked day: her score or speed on her screen, the list on the grown-ups' (from Parents, back to Parents) */
@@ -20902,6 +20959,12 @@ function splTrendOpen(t) {
     S.sp = { kid, phase: 'view', look: spellLook(), sid: id, from: 'parent' };
     S.view = 'spell'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0);
     return;
+  }
+  /* from My progress: her score or her speed check (on the master copy, the list as the grown-ups see it), with the
+     way back to My progress */
+  if (S.view === 'progress') {
+    if (!(k === 'speed' ? spellSpeeds(kid) : spellTests(kid)).some((x) => x.id === id)) return;
+    S.sp = { kid, phase: 'day', look: spellLook(), from: 'progress' }; S.kid = kid; S.view = 'spell';
   }
   if (!S.sp) return;
   if (k === 'speed') return splSpeedSee(id);
@@ -21078,7 +21141,7 @@ function spellAct(act, t) {
     case 'splSheetBack': splSheetBack(); return true;
     case 'splPaperOpen': { let pp = null; try { pp = JSON.parse(t.getAttribute('data-paper')); } catch (e) { pp = null; } splPicOpen(t.getAttribute('data-src'), pp); return true; }
     case 'splAll': S.spAll = !S.spAll; Sfx.tap(); render(); return true;
-    case 'splDayBack': if (S.sp) { splStop(); S.sp.fix = null; S.sp.mode = null; S.sp.phase = 'day'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
+    case 'splDayBack': if (S.sp && S.sp.from === 'progress') splToProgress(); else if (S.sp) { splStop(); S.sp.fix = null; S.sp.mode = null; S.sp.phase = 'day'; S.anim = true; Sfx.tap(); render(); window.scrollTo(0, 0); } return true;
     case 'splSpeed': splSpeedStart(); return true;
     case 'splSpeedGo': splSpeedGo(); return true;
     case 'splSentence': splSentence(); return true;
@@ -21115,8 +21178,9 @@ function spellAct(act, t) {
    day by day (the same days and levels as Level over time in Parents, ui-report.js levelHistory, so a record repair's
    chart level is drawn the same way) with the grades as bands and the buddy standing on today's point, the moves up of
    the last two weeks, and the day's medal in the subject for each of the last 14 days. For a child who does spelling,
-   the spelling lines of her Spelling screen too (ui-spelling.js spellTrendsHTML). A tap on a card's speaker reads the
-   card out loud, in Celestina's voice for a child she teaches. It shows only what the records say, and moves nothing. */
+   the spelling lines of her Spelling screen too (ui-spelling.js spellTrendsHTML), and since Dec 15, 2026 a Read to me
+   card with its own two lines (words per minute and words right; below). A tap on a card's speaker reads the card out
+   loud, in Celestina's voice for a child she teaches. It shows only what the records say, and moves nothing. */
 
 const PROG_DAYS = 14, PROG_SPAN = 90;
 const progDay = (iso) => Awards.localDay(iso);
@@ -21135,7 +21199,7 @@ try { if (window.CELESTINA_ASSETS && CELESTINA_ASSETS.welcome) document.document
 
 function progOpen(kid) {
   if (!Store.learner(kid)) return;
-  S.progKid = kid; S.view = 'progress'; S.anim = true;
+  S.progKid = kid; S.view = 'progress'; S.anim = true; progRaPick = null; splTrendPick = null;
   Sfx.unlock(); Sfx.pick(); render(); window.scrollTo(0, 0);
 }
 
@@ -21230,23 +21294,157 @@ function progCardHTML(l, subj) {
     '<div class="prog-medals" aria-label="Medals, the last 14 days">' + row + '</div>' +
     '<p class="prog-mline">' + (tw ? esc(tw) + ' in 2 weeks' : 'No medals in the last 2 weeks yet') + '</p></section>';
 }
+/* ---------- Read to me: words per minute and words right ----------
+   JB, Dec 15, 2026: "Can you add the words per minute progress graph and words like words correct for the "Read to Me"
+   section? That's the only one for Andi. That's the only one missing, isn't it? ... If so, can you add those, please?"
+   A card of its own under Math, Reading and Clock, for each child, with two lines over the last 60 days, one dot a day,
+   as her spelling lines have: words per minute (the words read right in a minute; on a day with more than one timed
+   read, their average, as the nightly summary counts a day), with the pace bar as a dashed line, the 50th percentile of
+   first graders in January (29 WPM); and words right, as the share of the words read (the day's reads added together,
+   since passages are of different lengths), with the accuracy bar as a dashed line, 95% of the words right. A day with
+   a read that met the bars of its own set (ReadAloud.countsUp, the reads that count toward the 4 in a row) is a gold
+   star. Voided reads and reads saved as too hard are left out; a read with no time (a say-after-me set) is on the words
+   right line only. The card also says which Read to me set the child is on and how many of the 4 reads in a row they
+   have (ReadAloud.standing, as Parents → Reading says it). A tap on a day shows it and says it; the speaker reads the
+   card. It shows only what the records say, and moves nothing. */
+const progRaDayOf = (at) => ENG.reading.todayKey(new Date(at));
+/* the day picked on a Read to me line: { kid, k, d } */
+let progRaPick = null;
+/* her reads by day: { days, wpm, right }, oldest first, each day { d, reads, words, right, pct, wpm, wpms, met, metTimed } */
+function progRaData(kid) {
+  const cut = progRaDayOf(Date.now() - (TREND_DAYS - 1) * DAY_MS), by = {};
+  Store.sessionsFor(kid, 'readaloud').forEach((h) => {
+    if (!h || h.voided || h.skipped || !(h.words > 0) || h.missed == null) return;
+    const d = progRaDayOf(h.at);
+    if (!(d >= cut)) return;
+    const x = by[d] || (by[d] = { d, reads: 0, words: 0, right: 0, wpms: [], met: 0, metTimed: 0 });
+    /* the bars of the read's own set; a set the app no longer has is judged by the read's own mode */
+    const tier = ReadAloud.tierById(h.tier) || { mode: h.mode };
+    x.reads++; x.words += h.words; x.right += Math.max(0, h.words - h.missed);
+    if (h.wpm > 0) x.wpms.push(h.wpm);
+    if (ReadAloud.countsUp(h, tier)) { x.met++; if (ReadAloud.paceBar(tier) != null) x.metTimed++; }
+  });
+  const days = Object.keys(by).sort().map((d) => {
+    const x = by[d];
+    x.pct = (100 * x.right) / x.words;
+    x.wpm = x.wpms.length ? Math.round(x.wpms.reduce((a, b) => a + b, 0) / x.wpms.length) : null;
+    return x;
+  });
+  return { days, wpm: days.filter((x) => x.wpm != null).map((x) => Object.assign({}, x, { v: x.wpm })), right: days.map((x) => Object.assign({}, x, { v: x.pct })) };
+}
+/* a share of the words, in whole percent rounded down, so that a day shown as 95% did meet the 95% bar */
+const progRaPct = (x) => Math.floor(x.pct + 1e-9);
+const progRaPaceLabel = () => (ReadAloud.UP_WPM === 29 ? 'Pace bar: 50th %ile (29 WPM)' : 'Pace bar: ' + ReadAloud.UP_WPM + ' WPM');
+/* a day in words: "2 reads: 198 of 222 words right (89%) · 37 WPM on average · Met both bars" */
+function progRaDayWords(x) {
+  return (x.reads > 1 ? x.reads + ' reads: ' : '') + x.right + ' of ' + x.words + ' words right (' + progRaPct(x) + '%)' +
+    (x.wpm != null ? ' · ' + x.wpm + ' WPM' + (x.wpms.length > 1 ? ' on average' : '') : '') + (x.met ? ' · Met ' + (x.metTimed ? 'both bars' : 'the accuracy bar') : '');
+}
+/* where the child stands on Read to me's own level (the same count as Parents → Reading) */
+function progRaStanding(l) {
+  const E = ENG.reading, t = trackOf(l, 'reading');
+  const st = ReadAloud.standing(t, E.levelIndex, E.canon(t.levelId), Store.sessionsFor(l.id, 'readaloud'), progRaDayOf);
+  /* before the child's first read under the level, nothing counts yet (raStandingText: it starts at the next read) */
+  return t.raTier ? st : Object.assign({}, st, { run: 0, days: 0 });
+}
+const progRaPicked = (kid, k, pts) => (progRaPick && progRaPick.kid === kid && progRaPick.k === k ? pts.findIndex((p) => p.d === progRaPick.d) : -1);
+/* one line: words per minute (rawpm) or words right (raright) */
+function progRaBlock(l, key, pts, span) {
+  const wpm = key === 'rawpm', name = wpm ? 'Words per minute' : 'Words right';
+  if (!pts.length) return '<div class="spl-trend" data-k="' + key + '"><div class="spl-trh"><b>' + name + '</b></div><p class="spl-trn">' +
+    (wpm ? 'No timed reads in the last ' + TREND_DAYS + ' days.' : 'No reads in the last ' + TREND_DAYS + ' days.') + '</p></div>';
+  const vals = pts.map((p) => p.v), first = pts[0], last = pts[pts.length - 1], dl = (d) => trendDate(d);
+  let o, note;
+  if (wpm) {
+    /* the scale is set by her usual days and the pace bar; a day far above them (more than 3 times her middle day and
+       twice the pace bar: AJ's 6 words saved as read in 1 second on Nov 21, 2026, 360 WPM) is drawn at the top of the
+       line with its own number, so that it does not flatten every other day */
+    const bar = ReadAloud.UP_WPM, srt = vals.slice().sort((a, b) => a - b), mid = srt[Math.floor((srt.length - 1) / 2)], far = Math.max(3 * mid, 2 * bar);
+    const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals.filter((v) => v <= far).concat([bar]));
+    const step = [5, 10, 20, 25, 50].find((x) => Math.ceil((hi + 4) / x) - Math.floor(Math.max(0, lo - 4) / x) <= 4) || 100;
+    const min = Math.floor(Math.max(0, lo - 4) / step) * step, max = Math.ceil((hi + 4) / step) * step, ticks = [];
+    for (let v = min; v <= max; v += step) ticks.push(v);
+    pts = pts.map((p) => (p.v > max ? Object.assign({}, p, { v: max, real: p.v }) : p));
+    o = { min, max, ticks, refs: [{ v: bar, label: progRaPaceLabel() }], over: (q) => (q.real != null ? String(q.real) : null) };
+    const n = vals.filter((v) => v >= bar).length, best = Math.max.apply(null, vals);
+    note = n ? 'At the pace bar or faster on ' + n + (n === 1 ? ' day!' : ' days!') : last.v > first.v ? 'Up from ' + first.v + ' on ' + dl(first.d) + '!' : 'Your best: ' + best + ' WPM.';
+  } else {
+    const acc = Math.round(ReadAloud.UP_PCT * 100), lo = Math.max(0, Math.min.apply(null, vals.concat([acc])) - 3);
+    const step = [10, 20, 25].find((x) => Math.ceil((100 - lo) / x) <= 4) || 25, min = Math.max(0, 100 - step * Math.ceil((100 - lo) / step)), ticks = [];
+    for (let v = min; v <= 100; v += step) ticks.push(v);
+    o = { min, max: 100, ticks, refs: [{ v: acc, label: 'Accuracy bar: ' + acc + '% right' }], left: 40, fmt: (v) => v + '%' };
+    const n = pts.filter((p) => p.right / p.words >= ReadAloud.UP_PCT).length, best = Math.max.apply(null, pts.map(progRaPct));
+    note = n ? acc + '% or more of the words right on ' + n + (n === 1 ? ' day!' : ' days!') : progRaPct(last) > progRaPct(first) ? 'Up from ' + progRaPct(first) + '% on ' + dl(first.d) + '!' : 'Your best: ' + best + '%.';
+  }
+  const k = progRaPicked(l.id, key, pts), pk = k >= 0 ? pts[k] : null;
+  Object.assign(o, { key, kid: l.id, pts, mine: true, from: span.from, to: span.to, act: 'progRaDay', pick: k, star: (q) => q.met > 0, ring: () => false, refsOut: true,
+    aria: wpm ? 'Words per minute each day, with the pace bar' : 'The share of the words read right each day, with the accuracy bar' });
+  const head = wpm ? last.wpm + ' WPM' : last.right + ' of ' + last.words + ' (' + progRaPct(last) + '%)';
+  const pickHTML = pk ? '<div class="spl-trpick" role="status"><span><b>' + esc(trendDay(pk.d)) + '</b> ' + esc(progRaDayWords(pk)) + '</span></div>' : '';
+  /* the dashed line's words under the line (refsOut), so that they hide none of her days */
+  const legend = o.refs.map((r) => '<p class="tr-legend"><i class="tr-dash" aria-hidden="true"></i>' + esc(r.label) + '</p>').join('');
+  return '<div class="spl-trend" data-k="' + key + '"><div class="spl-trh"><b>' + name + '</b><span><i class="tr-key" aria-hidden="true"></i>' + esc(head) + '</span></div>' +
+    splTrendSVG(o) + legend + pickHTML + '<p class="spl-trn">' + esc(note) + '</p></div>';
+}
+function progRaHTML(l) {
+  const D = progRaData(l.id), st = progRaStanding(l), cel = typeof Tutor !== 'undefined' && Tutor.on(l.id);
+  const n = Math.min(st.run, st.need), bars = st.upWpm ? 'both bars' : 'the accuracy bar', set = raSetName(st.tier.lvl);
+  const say = '<button class="say-btn prog-say' + (cel ? ' cel' : '') + '" data-act="progSay" data-kid="' + esc(l.id) + '" data-subj="readaloud" aria-label="Hear Read to me">' +
+    (cel ? '<i class="prog-cel" aria-hidden="true"></i>' : ICON.speaker) + '</button>';
+  const stars = [0, 1, 2, 3].map((i) => '<i class="' + (i < n ? 'on' : 'off') + '">' + ICON.star + '</i>').join('');
+  const rule = st.up ? st.need + ' reads in a row that meet ' + bars + ', over at least 2 days, move Read to me up to ‘' + raSetName(st.up.lvl) + '’.' : 'This is the last Read to me set.';
+  const one = st.up && st.run >= st.need && st.days < 2 ? ' All ' + st.run + ' were on one day, so one more on another day moves it up.' : '';
+  const days = D.days.map((x) => x.d), span = days.length ? { from: days[0], to: days[days.length - 1] } : {};
+  const lines = D.days.length ? progRaBlock(l, 'rawpm', D.wpm, span) + progRaBlock(l, 'raright', D.right, span) : '';
+  const foot = D.days.length ? 'Tap a day to see it and hear it. One dot a day, the last ' + TREND_DAYS + ' days; on a day with more than one read, the dot is the reads together. ' +
+    'The dashed lines are the two bars a read has to meet to count toward the ' + st.need + ' in a row: the pace bar, ' + raPaceWords() + ', and the accuracy bar, ' + Math.round(ReadAloud.UP_PCT * 100) + '% of the words right. ' +
+    'A say-after-me read has no time, so only the accuracy bar. A gold star is a day with a read that met them.' : '';
+  return '<section class="card prog-card prog-ra" style="--acc:var(--sub-read)" data-subj="readaloud"><div class="prog-head">' + say + '<h2>Read to me</h2></div>' +
+    '<div class="prog-rain"><div class="prog-rainfo"><p class="prog-raset"><small>Read to me set</small><b>' + esc(set) + '</b></p>' +
+    '<p class="prog-rarun" aria-label="' + n + ' of ' + st.need + ' reads in a row"><span class="prog-rastars" aria-hidden="true">' + stars + '</span><span><b>' + n + ' of ' + st.need + '</b> reads in a row</span></p>' +
+    '<p class="prog-ranext">' + esc(rule + one) + '</p></div>' + (lines || '<p class="prog-none">The lines start with the first read.</p>') + '</div>' +
+    (foot ? '<p class="spl-trn prog-rafoot">' + esc(foot) + '</p>' : '') + '</section>';
+}
+/* what the Read to me card says out loud */
+function progRaSayText(l) {
+  const D = progRaData(l.id), st = progRaStanding(l), last = D.days[D.days.length - 1], n = Math.min(st.run, st.need);
+  let s = 'Read to me. Your Read to me set is ' + (progPlain(ENG.reading.BY[st.tier.lvl]) || raSetName(st.tier.lvl)) + '. ';
+  if (!last) return s + 'Read to a grown-up to start your lines!';
+  s += 'On ' + trendDate(last.d, true) + ', you got ' + last.right + ' of ' + last.words + ' words right' + (last.wpm != null ? ', at ' + last.wpm + ' words per minute' : '') + '. ';
+  s += n + ' of ' + st.need + ' reads in a row met ' + (st.upWpm ? 'both bars' : 'the accuracy bar') + '. ';
+  if (st.up) s += 'To move up, read ' + st.need + ' times in a row with 95 of every 100 words right' + (st.upWpm ? ', at the pace bar or faster,' : '') + ' on 2 days or more.';
+  return s.trim();
+}
+function progRaTap(t) {
+  const kid = t.getAttribute('data-kid'), k = t.getAttribute('data-k'), d = t.getAttribute('data-d');
+  progRaPick = progRaPick && progRaPick.kid === kid && progRaPick.k === k && progRaPick.d === d ? null : { kid, k, d };
+  Sfx.tap(); render();
+  if (!progRaPick) return;
+  const x = progRaData(kid).days.find((y) => y.d === d);
+  if (!x) return;
+  const said = trendDate(d, true) + '. ' + (x.reads > 1 ? x.reads + ' reads. ' : '') + x.right + ' of ' + x.words + ' words right.' + (x.wpm != null ? ' ' + x.wpm + ' words per minute.' : '') +
+    (x.met ? (x.metTimed ? ' Both bars met!' : ' The accuracy bar met!') : '');
+  Speech.say(said, typeof Tutor !== 'undefined' && Tutor.on(kid) ? Tutor.VOICE : undefined);
+}
+
 function viewProgress() {
   const l = Store.learner(S.progKid);
   if (!l) { S.view = 'home'; return viewHome(); }
   const spell = typeof spellOn === 'function' && spellOn(l) ? spellTrendsHTML(l.id, true) : '';
   const head = '<div class="hud"><button class="icon-btn" data-act="home" aria-label="Back home">' + ICON.close + '</button><div class="hud-title" style="' + kidStyle(l.color) + '">' + miniBuddy(l) +
-    '<div><b>' + esc(l.name) + '’s progress</b><small>Math, reading and clock' + (spell ? ', and spelling' : '') + '</small></div></div></div>';
+    '<div><b>' + esc(l.name) + '’s progress</b><small>' + (spell ? 'Math, reading, clock, Read to me and spelling' : 'Math, reading, clock and Read to me') + '</small></div></div></div>';
   return '<div class="screen fill prog-screen">' + head + '<h1 class="prog-title">My progress</h1><p class="prog-sub">Tap ' + (Tutor.on(l.id) ? 'Celestina' : 'a speaker') + ' to hear it.</p>' +
-    '<div class="prog-cards">' + SUBJECTS.map((s) => progCardHTML(l, s.key)).join('') + '</div>' + spell +
+    '<div class="prog-cards">' + SUBJECTS.map((s) => progCardHTML(l, s.key)).join('') + '</div>' + progRaHTML(l) + spell +
     '<div class="actions center"><button class="btn btn-gold btn-big" data-act="home">Back home</button></div></div>';
 }
 function progAct(act, t) {
   switch (act) {
     case 'progOpen': progOpen(t.getAttribute('data-kid')); return true;
+    case 'progRaDay': progRaTap(t); return true;
     case 'progSay': {
       const l = Store.learner(t.getAttribute('data-kid')), subj = t.getAttribute('data-subj');
-      if (!l || !SUBJ[subj]) return true;
-      const msg = progSayText(l, subj), card = t.closest('.prog-card');
+      if (!l || !(SUBJ[subj] || subj === 'readaloud')) return true;
+      const msg = subj === 'readaloud' ? progRaSayText(l) : progSayText(l, subj), card = t.closest('.prog-card');
       Sfx.tap();
       if (card) { card.classList.remove('saying'); void card.offsetWidth; card.classList.add('saying'); setTimeout(() => card.classList.remove('saying'), 1600); }
       /* in Celestina's voice for a child she teaches */
