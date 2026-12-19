@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261219143123";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261219151353";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -6706,6 +6706,25 @@ const Buddy = (() => {
     { id: 'jellyjar', slot: 'treat', name: 'Jelly', price: 2, use: true, grow: 2 }
   ];
   const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  /* Picture friends (friend-pack.js): friends that are not part of this app's own code. A family's own pack of them
+     is kept in the family's private places and added here once it has loaded on the device (JB, Dec 19, 2026: "Here
+     are the animations. Incorporate them."). Their ids start with pf-. A picture friend is a friend like any other:
+     bought on the Friends shelf, two friends at a time. Until the pack has loaded, its friends are not in the shop
+     and not drawn, but what a child owns and has standing beside the buddy is kept (wornFriends). */
+  const isPackId = (id) => typeof id === 'string' && /^pf-[a-z0-9-]{1,24}$/.test(id);
+  let packArt = null;
+  function addFriends(list, art) {
+    if (typeof art === 'function') packArt = art;
+    (Array.isArray(list) ? list : []).forEach((it) => {
+      if (!it || !isPackId(it.id) || ITEM[it.id]) return;
+      const name = String(it.name || '').replace(/[<>&"']/g, '').slice(0, 24), price = Math.max(1, Math.min(200, Math.round(Number(it.price)) || 0));
+      if (!name) return;
+      const e = { id: it.id, slot: 'side', name, price, pack: true };
+      ITEMS.push(e); ITEM[e.id] = e;
+    });
+  }
+  /* a picture friend in the flat drawing and in the shop: its still picture, with its paws on the friends' ground line */
+  const packSide = (id) => { const src = packArt ? String(packArt(id) || '') : ''; return /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(src) ? '<image class="b-packpal" href="' + src + '" x="-29.1" y="-44.8" width="58.2" height="64"/>' : ''; };
 
   function fresh() { return { type: '', name: '', color: '', stars: 0, lifetime: 0, fed: 0, ate: {}, owned: [], wear: {}, achievements: [], levelUps: 0, sheets: 0, treats: 0, goal: '' }; }
   /* A buddy saved while the hero belt was on the Neck shelf (Nov 17, 2026, before the Belts shelf) wears it on the
@@ -6749,14 +6768,18 @@ const Buddy = (() => {
   }
   /* Up to two friends come along, one on each side. A third pushes out the one that came first. */
   const MAX_FRIENDS = 2;
-  const friendsOf = (w) => [w && w.side, w && w.side2].filter((x, i, a) => x && ITEM[x] && ITEM[x].slot === 'side' && a.indexOf(x) === i);
+  /* the friends standing beside the buddy on the record: the app's own, and picture friends (pf-) even where their
+     pack has not loaded on this device, so that putting another friend on or off never loses one */
+  const wornFriends = (w) => [w && w.side, w && w.side2].filter((x, i, a) => x && a.indexOf(x) === i && ((ITEM[x] && ITEM[x].slot === 'side') || isPackId(x)));
+  /* the ones this device can show */
+  const friendsOf = (w) => wornFriends(w).filter((x) => ITEM[x] && ITEM[x].slot === 'side');
   function withFriend(w, id) {
-    const f = friendsOf(w).filter((x) => x !== id);
+    const f = wornFriends(w).filter((x) => x !== id);
     f.push(id);
     while (f.length > MAX_FRIENDS) f.shift();
     return Object.assign({}, w, { side: f[0] || '', side2: f[1] || '' });
   }
-  function withoutFriend(w, id) { const f = friendsOf(w).filter((x) => x !== id); return Object.assign({}, w, { side: f[0] || '', side2: f[1] || '' }); }
+  function withoutFriend(w, id) { const f = wornFriends(w).filter((x) => x !== id); return Object.assign({}, w, { side: f[0] || '', side2: f[1] || '' }); }
   const putOn = (w, it) => (it.slot === 'side' ? withFriend(w || {}, it.id) : Object.assign({}, w, { [it.slot]: it.id }));
   const isWorn = (b, id) => { const it = ITEM[id], w = (b && b.wear) || {}; return !!it && (it.slot === 'side' ? friendsOf(w).includes(id) : w[it.slot] === id); };
   function buy(b, id) {
@@ -8081,9 +8104,11 @@ const Buddy = (() => {
     if (trick === 'bunnyhop') out += YUM_SKY;
     if (FLAT_SKY[trick]) out += FLAT_SKY[trick];
     friends.forEach((f, i) => {
-      if (!SIDE[f]) return;
-      out += i === 0 ? '<g class="b-side">' + at(A.side, SIDE[f]) + '</g>'
-        : '<g class="b-side b-side2"><g transform="translate(' + (200 - A.side[0]) + ' ' + A.side[1] + ') scale(-1 1)">' + SIDE[f] + '</g></g>';
+      /* a picture friend is shown as it was sent, on either side: it is not turned round to face the buddy */
+      const packed = !SIDE[f] && !!ITEM[f] && !!ITEM[f].pack, art = packed ? packSide(f) : SIDE[f];
+      if (!art) return;
+      out += i === 0 ? '<g class="b-side">' + at(A.side, art) + '</g>'
+        : '<g class="b-side b-side2"><g transform="translate(' + (200 - A.side[0]) + ' ' + A.side[1] + ')' + (packed ? '' : ' scale(-1 1)') + '">' + art + '</g></g>';
     });
     out += '</svg>';
     /* The spot a 3D buddy takes over when WebGL is available; the SVG stays as the fallback. */
@@ -8131,15 +8156,139 @@ const Buddy = (() => {
         '<g transform="translate(-10 -5)" filter="url(#' + fid + ')">' + SHOE_SIDE[id] + '</g><g transform="translate(4 3)">' + SHOE_SIDE[id] + '</g>';
       vb = '-26 -33 60 52';
     }
-    else if (it.slot === 'side') { inner = SIDE[id]; vb = '-32 -34 64 60'; }
+    else if (it.slot === 'side') { inner = it.pack ? packSide(id) : SIDE[id]; vb = it.pack ? '-32 -48 64 70' : '-32 -34 64 60'; }
     else { inner = BG[id]; vb = '0 0 200 220'; }
     vb = ITEM_VB[id] || vb;
     return '<svg class="item-svg" viewBox="' + vb + '" aria-hidden="true">' + inner + '</svg>';
   }
 
-  return { TYPES, TYPE, COLORS, STAGES, FORMS, POWERUPS, FORM_ICON, CROWN_AT, CROWN_STEP, formOf, powerOf, crownOf, stepsBetween, nextStep, prevStepAt, formName, SLOTS, ITEMS, ITEM, ACHIEVE, MAX_FRIENDS, fresh, of, award, credit, buy, feed, toggleWear, isWorn, friendsOf, setGoal, affordable, goalOf, stageOf, growthOf, favoriteOf, svg, bgSVG, itemSVG, colorOf };
+  return { TYPES, TYPE, COLORS, STAGES, FORMS, POWERUPS, FORM_ICON, CROWN_AT, CROWN_STEP, formOf, powerOf, crownOf, stepsBetween, nextStep, prevStepAt, formName, SLOTS, ITEMS, ITEM, ACHIEVE, MAX_FRIENDS, addFriends, isPackId, wornFriends, friendsOf, fresh, of, award, credit, buy, feed, toggleWear, isWorn, friendsOf, setGoal, affordable, goalOf, stageOf, growthOf, favoriteOf, svg, bgSVG, itemSVG, colorOf };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Buddy;
+/* Picture friends: a family's own pack of friends, kept outside this page.
+
+   JB, Dec 19, 2026: Andi asked for the characters of a TV show she loves as friends for her buddy. A known character
+   is not drawn, modeled or animated in this app's code, so he sent the finished animations himself ("Here are the
+   animations. Incorporate them."): one script, Andi-Friends.js, with its artwork inside, that draws each friend on a
+   canvas and moves it (a tail wag and a blink while it waits, a wave, a hop):
+       const pet = AndiFriends.mount(canvas, name, { width })
+       pet.play('idle' | 'wave' | 'hop' | 'still' | 'loop'), pet.pause(), pet.resume(), pet.dispose(), pet.state
+   Its handoff note: one canvas for each friend on show, 10 wide to 11 tall, the resting paws 95% of the way down; a wave
+   on selection or a tap, a hop for something good; none of the app's own bounce added to a friend that jumps by itself.
+
+   The script is used exactly as he sent it, and it is NOT part of this page. This page is public: the kids' website
+   and its code can be opened by anyone who has the address. So the pack lives only in the family's private places and
+   is fetched after the app opens:
+   - on the kids' website, from the progress folder with the website's key (data/friends/andi-friends.js), and kept on
+     the iPad after that, so the friends also show with no internet;
+   - in the master copy, from the master copy's own files (friends/andi-friends.js).
+   It runs only if it is byte for byte the file JB sent (its SHA-256 below), so nothing else can be put in its place
+   without a new build of the app. Nothing about the friends is written in this page: their names and pictures come
+   from the script itself (AndiFriends.names). Their ids are pf- and the name in small letters.
+
+   Until the pack has loaded on a device, its friends are not in the shop and are not drawn, and what a child owns and
+   has standing beside the buddy stays as it is (Buddy.wornFriends keeps a pf- id it does not know yet). */
+const FriendPack = (() => {
+  const PACK = { script: 'andi-friends.js', sha256: 'c820b6333f8d1bc96f364e07fb8b3f0e2596c9425d30388772aee48de972f5aa', price: 20, site: 'data/friends/', own: 'friends/', cache: 'ssm-friend-pack-1' };
+  const PREFIX = 'pf-', THUMB_W = 240;
+  let state = 'idle', why = '', api = null, items = [], lastTry = 0, tries = 0;
+  const names = {}, thumbs = {}, subs = new Set();
+  const emit = () => subs.forEach((fn) => { try { fn(); } catch (e) { /* a listener's own fault */ } });
+  const idOf = (name) => PREFIX + String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+  const hex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const canCheck = () => typeof crypto !== 'undefined' && !!crypto.subtle && typeof TextDecoder !== 'undefined';
+
+  /* the copy kept on this device (the kids' website): looked up by the file's own fingerprint */
+  const cacheKey = () => 'friend-pack/' + PACK.sha256 + '.js';
+  async function fromCache() {
+    try { if (typeof caches === 'undefined') return null; const c = await caches.open(PACK.cache), r = await c.match(cacheKey()); return r ? await r.arrayBuffer() : null; } catch (e) { return null; }
+  }
+  async function toCache(bytes) {
+    try { if (typeof caches === 'undefined') return; const c = await caches.open(PACK.cache); await c.put(cacheKey(), new Response(bytes, { headers: { 'Content-Type': 'text/javascript' } })); } catch (e) { /* no room, or not allowed here: it is fetched again next time */ }
+  }
+  /* where the pack is fetched from on this kind of device; null where there is nowhere to fetch it (a page opened by itself) */
+  async function fetchBytes() {
+    const backend = typeof Store !== 'undefined' ? Store.backend : '';
+    if (backend === 'claude') { const r = await fetch(PACK.own + PACK.script, { cache: 'no-cache' }); if (!r.ok) throw new Error('the master copy’s own file: ' + r.status); return r.arrayBuffer(); }
+    if (backend === 'site' && typeof SiteSync !== 'undefined' && SiteSync.ready && SiteSync.getFile) { const b = await SiteSync.getFile(PACK.site + PACK.script); return b.arrayBuffer(); }
+    return null;
+  }
+  /* a still picture of each friend, for the shop's cards and for the flat buddy (devices with no 3D) */
+  async function makeThumbs() {
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      try {
+        const img = await api.load(api.names.indexOf(names[it.id]));
+        const cv = document.createElement('canvas'); cv.width = THUMB_W; cv.height = Math.round(THUMB_W * 11 / 10);
+        const c = cv.getContext('2d');
+        /* as the script's own mount() paints it: the friend's ground line 836 of 880 down the canvas */
+        api.draw(c, img, api.names.indexOf(names[it.id]), THUMB_W / 2, 836 * THUMB_W / 800, THUMB_W / 800, 0, 'still', 0);
+        thumbs[it.id] = cv.toDataURL('image/png');
+      } catch (e) { thumbs[it.id] = ''; }
+    }
+  }
+  /* Check the file against the one on record, run it, and add its friends to the shop. */
+  async function install(bytes) {
+    if (api) return true;
+    if (!bytes || !canCheck()) throw new Error('the pack cannot be checked on this device');
+    const sum = hex(await crypto.subtle.digest('SHA-256', bytes));
+    if (sum !== PACK.sha256) throw new Error('the pack is not the file on record');
+    const s = document.createElement('script');
+    s.textContent = new TextDecoder('utf-8').decode(bytes);
+    document.head.appendChild(s); s.remove();
+    const A = globalThis.AndiFriends;
+    if (!A || !Array.isArray(A.names) || typeof A.mount !== 'function' || typeof A.draw !== 'function' || typeof A.load !== 'function') throw new Error('the pack did not start');
+    api = A;
+    items = [];
+    A.names.slice(0, 12).forEach((n) => {
+      const id = idOf(n), name = String(n).replace(/[<>&"']/g, '').slice(0, 24);
+      if (!/^pf-[a-z0-9-]{1,24}$/.test(id) || !name || names[id]) return;
+      names[id] = n; items.push({ id, slot: 'side', name, price: PACK.price, pack: true });
+    });
+    await makeThumbs();
+    if (typeof Buddy !== 'undefined' && Buddy.addFriends) Buddy.addFriends(items, (id) => thumbs[id] || '');
+    state = 'ready'; why = ''; emit();
+    return true;
+  }
+  /* Start loading, once the app knows where its records live. Safe to call again and again: a pack that could not be
+     fetched (no internet the first time, or the iPad not set up yet) is tried again a minute later, and when the
+     internet comes back. */
+  function start() {
+    if (state === 'loading' || state === 'ready') return;
+    if (typeof Store === 'undefined' || !Store.backend) return;
+    const now = Date.now();
+    /* 'later' means there was nowhere to fetch it from (an iPad not set up yet): once there is, it is fetched at once */
+    const canFetch = Store.backend === 'claude' || (Store.backend === 'site' && typeof SiteSync !== 'undefined' && !!SiteSync.ready);
+    if (state === 'failed' && now - lastTry < Math.min(600000, 60000 * Math.max(1, tries))) return;
+    if (state === 'later' && !canFetch && now - lastTry < 60000) return;
+    state = 'loading'; lastTry = now; tries++;
+    (async () => {
+      if (!canCheck()) { state = 'failed'; why = 'the pack cannot be checked on this device'; emit(); return; }
+      const kept = await fromCache();
+      if (kept) { try { await install(kept); return; } catch (e) { /* not the file on record any more: fetch it again */ } }
+      const bytes = await fetchBytes();
+      if (!bytes) { state = 'later'; why = ''; emit(); return; }
+      await install(bytes);
+      toCache(bytes);
+    })().catch((e) => { if (!api) { state = 'failed'; why = String((e && e.message) || e); emit(); } });
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => { lastTry = 0; start(); });
+
+  return {
+    start, install,
+    get state() { return state; }, get ready() { return state === 'ready'; }, get why() { return why; },
+    get items() { return items.slice(); },
+    has: (id) => state === 'ready' && !!names[id],
+    isId: (id) => typeof id === 'string' && /^pf-[a-z0-9-]{1,24}$/.test(id),
+    nameOf: (id) => names[id] || '',
+    thumb: (id) => thumbs[id] || '',
+    /* one canvas for a friend on show: the pack's own player, by the friend's id */
+    mount: (canvas, id, opts) => { if (!api || !names[id]) throw new Error('no such friend'); return api.mount(canvas, names[id], opts || {}); },
+    onChange: (fn) => { subs.add(fn); return () => subs.delete(fn); },
+    PACK
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = FriendPack;
 /* Small Steps: 3D buddies. Real-time 3D versions of the four buddies and every wearable item,
    built from simple shapes with three.js. One shared WebGL renderer draws each buddy and copies
    the picture into that buddy's spot on the page, so any number of buddies can be on screen
@@ -13182,6 +13331,71 @@ const Buddy3D = (() => {
   }
 
   /* ---------- a whole buddy ---------- */
+  /* A picture friend (friend-pack.js; JB, Dec 19, 2026: "Here are the animations. Incorporate them."). The family's
+     own pack draws it on a canvas of its own, 10 wide to 11 tall, and that canvas stands beside the buddy as a picture
+     that always faces you, its resting paws (95% of the way down the canvas) on the ground. The pack moves the friend
+     itself: its tail wags and it blinks while it waits, it waves when it is picked or tapped, and it hops. So none of
+     the app's own bobbing or jumping is added to it (petStep, below): where the app's friends jump, it is asked to hop. */
+  const PET_W = 360, PET_H = 1.62;
+  function packFriend(id) {
+    const cv = document.createElement('canvas');
+    let pet = null;
+    try { pet = FriendPack.mount(cv, id, { width: PET_W, action: 'still' }); } catch (e) { return null; }
+    const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding; tex.generateMipmaps = false; tex.minFilter = T.LinearFilter; tex.magFilter = T.LinearFilter;
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+    sp.center.set(0.5, 0.05); sp.scale.set(PET_H * 10 / 11, PET_H, 1); sp.renderOrder = 3;
+    const g = G(null, null, null, sp);
+    const p = { id, pet, tex, sprite: sp, canvas: cv, act: 'still', seen: '', fresh: 3, hopAt: 0, cheer: false, startled: false, waveAt: 0, off: false };
+    g.userData.pet = p;
+    /* when the 3D drawing lets the friend go (the buddy is dressed again, or its screen is left), the pack's player is told */
+    g.userData.petOff = () => { if (p.off) return; p.off = true; try { pet.dispose(); } catch (e) { /* gone already */ } };
+    Promise.resolve(pet.ready).then(() => { if (p.off) return; p.fresh = 3; tex.needsUpdate = true; views.forEach((v) => { v.dirty = true; }); kick(); }).catch(() => { /* its picture could not be read: nothing is shown */ });
+    return g;
+  }
+  /* the picture friends of a view (a view scrolled out of sight pauses them; one that comes back sends their pictures again) */
+  const petsOf = (v) => ((v && v.P && v.P.sides) || []).filter((f) => f.pet && !f.pet.off).map((f) => f.pet);
+  const petPlay = (p, act) => { if (p.off) return; try { p.pet.play(act); } catch (e) { /* the pack's own fault: leave the friend as it is */ } p.act = act; p.fresh = 2; };
+  /* each frame, for a picture friend on show: what it should be doing, and its new picture sent to the 3D drawing */
+  function petStep(v, f, mood, startle, now) {
+    const p = f.pet;
+    if (p.off) return;
+    const quiet = !v.live || mood === 'still';
+    if (quiet) { if (p.act !== 'still') petPlay(p, 'still'); }
+    else {
+      let st = null; try { st = p.pet.state; } catch (e) { st = null; }
+      const busy = !!st && (st.action === 'wave' || st.action === 'hop');
+      if (p.act === 'still') petPlay(p, 'idle');
+      const cheer = mood === 'cheer';
+      /* a wave when it is picked in the shop or tapped; a hop when the buddy starts to cheer (and every few seconds
+         while it cheers), and where the app's own friends jump: a stomp, a roar */
+      if (p.waveAt && now >= p.waveAt) { p.waveAt = 0; petPlay(p, 'wave'); }
+      else if (!busy && ((cheer && (!p.cheer || now - p.hopAt > 2600)) || (startle > 0.3 && !p.startled))) { petPlay(p, 'hop'); p.hopAt = now; }
+      p.cheer = cheer; p.startled = startle > 0.3 ? true : startle < 0.05 ? false : p.startled;
+    }
+    /* the canvas is sent to the 3D drawing only when the pack has drawn a new picture on it */
+    let key = ''; try { const st = p.pet.state; key = st.action + '|' + (st.paused ? 1 : 0) + '|' + st.time.toFixed(3) + '|' + st.age.toFixed(3); } catch (e) { key = ''; }
+    if (key !== p.seen || p.fresh > 0) { p.seen = key; p.tex.needsUpdate = true; if (p.fresh > 0) p.fresh--; }
+  }
+  /* the picture friend of a view under a tap, if there is one: its picture's rectangle on the screen, a little generous */
+  const petV = T ? new T.Vector3() : null;
+  function petAt(v, cx, cy) {
+    if (!v.P || !v.P.sides || !camera) return null;
+    const r = v.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const nx = ((cx - r.left) / r.width) * 2 - 1, ny = 1 - ((cy - r.top) / r.height) * 2;
+    let hit = null;
+    v.P.sides.forEach((f) => {
+      if (!f.pet || f.pet.off || hit) return;
+      const sp = f.pet.sprite, e = camera.matrixWorld.elements;
+      sp.getWorldPosition(petV); const ax = petV.x, ay = petV.y, az = petV.z;
+      sp.getWorldScale(petV); const sw = petV.x, sh = petV.y;
+      /* the corners: the camera's own right and up from the anchor, which is the middle of the paws' line */
+      const at = (dx, dy) => { petV.set(ax + e[0] * dx + e[4] * dy, ay + e[1] * dx + e[5] * dy, az + e[2] * dx + e[6] * dy).project(camera); return [petV.x, petV.y]; };
+      const a = at(-sw * 0.36, -sh * 0.02), b = at(sw * 0.36, sh * 0.86);
+      if (nx >= Math.min(a[0], b[0]) && nx <= Math.max(a[0], b[0]) && ny >= Math.min(a[1], b[1]) && ny <= Math.max(a[1], b[1])) hit = f.pet;
+    });
+    return hit;
+  }
   function build(look) {
     const type = ANCHOR[look.t] ? look.t : 'ladybug', A = ANCHOR[type], w = look.w || {}, base = SOLID_PAINT[w.paint] || PAINT_BASE[w.paint] || look.c || '#E8453C';
     const paint = w.paint && ['dots', 'stripes', 'sparkle', 'rainbow', 'galaxy', 'gold', 'pdots', 'tinydots', 'rpdots', 'ogdots', 'firepaint'].indexOf(w.paint) >= 0 ? w.paint : '';
@@ -13243,11 +13457,15 @@ const Buddy3D = (() => {
     /* Friends: the first stands at the buddy's own side spot, the second mirrored on the other side. */
     P.sides = [];
     [w.side, w.side2].forEach((id, i) => {
-      if (!id || !SIDE[id] || (i === 1 && id === w.side)) return;
+      /* a picture friend (friend-pack.js) comes from the family's own pack, once it has loaded on this device */
+      const packed = !!id && !SIDE[id] && typeof FriendPack !== 'undefined' && FriendPack.has(id);
+      if (!id || (!SIDE[id] && !packed) || (i === 1 && id === w.side)) return;
       const slugSide = type === 'slug', left = i === 0 ? slugSide : !slugSide, pos = i === 0 ? A.side : [-A.side[0], A.side[1], A.side[2]];
-      const s = SIDE[id](left), holder = G(pos, [0, left ? 0.5 : -0.5, 0], 0.9, s);
+      const s = packed ? packFriend(id) : SIDE[id](left);
+      if (!s) return;
+      const holder = G(pos, [0, packed ? 0 : left ? 0.5 : -0.5, 0], 0.9, s);
       root.add(holder);
-      P.sides.push({ holder, hover: !!s.userData.hover, hop: !!s.userData.hop, beeWings: s.userData.beeWings || [], fish: s.userData.fish || null, wag: s.userData.wag || null, nod: s.userData.nod || null, fan: s.userData.fan || null, wings: s.userData.wings || [], blink: s.userData.blink || null, ph: i * 1.7 });
+      P.sides.push({ holder, pet: s.userData.pet || null, hover: !!s.userData.hover, hop: !!s.userData.hop, beeWings: s.userData.beeWings || [], fish: s.userData.fish || null, wag: s.userData.wag || null, nod: s.userData.nod || null, fan: s.userData.fan || null, wings: s.userData.wings || [], blink: s.userData.blink || null, ph: i * 1.7 });
     });
     const shadow = M(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: softDot(), transparent: true, depthWrite: false, toneMapped: false }), [type === 'slug' ? -0.3 : 0, 0.004, 0], [-Math.PI / 2, 0, 0], [type === 'slug' ? 2.9 : 2.1, type === 'slug' ? 1.3 : 1.1, 1]);
     root.add(shadow); P.shadow = shadow;
@@ -13267,6 +13485,7 @@ const Buddy3D = (() => {
   }
   function dispose(obj) {
     obj.traverse((o) => {
+      if (o.userData && o.userData.petOff) o.userData.petOff();
       if (o.geometry) o.geometry.dispose();
       if (o.material) [].concat(o.material).forEach((m) => { if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose(); m.dispose(); });
     });
@@ -13434,15 +13653,18 @@ const Buddy3D = (() => {
         kick();
       }
     });
-    const up = () => {
+    let lastUp = null;
+    const up = (e) => {
       if (!down) return;
-      down = false;
+      down = false; lastUp = e && typeof e.clientX === 'number' ? [e.clientX, e.clientY] : null;
       if (moved) {
         const block = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
         window.addEventListener('click', block, { capture: true, once: true });
         setTimeout(() => window.removeEventListener('click', block, { capture: true }), 60);
       } else if (!v.canvas.closest('button,[data-act]')) {
-        if (v.P.trick) { v.trickT = performance.now(); trickSound(v.P.trick); } else v.boing = performance.now();
+        const pal = lastUp ? petAt(v, lastUp[0], lastUp[1]) : null;
+        if (pal) pal.waveAt = performance.now();
+        else if (v.P.trick) { v.trickT = performance.now(); trickSound(v.P.trick); } else v.boing = performance.now();
         try { if (typeof Sfx !== 'undefined') Sfx.pick(); } catch (er) { /* sound optional */ }
         kick();
       }
@@ -13835,6 +14057,8 @@ const Buddy3D = (() => {
     P.sides.forEach((f) => {
       const tt = t + f.ph, hov = f.hover ? 0.06 * Math.sin(tt * 2.6) : Math.abs(0.05 * Math.sin(tt * 3.4));
       f.holder.position.y = f.holder.userData.y0 != null ? f.holder.userData.y0 : (f.holder.userData.y0 = f.holder.position.y);
+      /* a picture friend moves itself (friend-pack.js): it stays on its spot, and is asked to hop where the others jump */
+      if (f.pet) { petStep(v, f, mood, startle, now); return; }
       f.holder.position.y = f.holder.userData.y0 + (mood === 'still' ? 0 : f.hop ? Math.max(0, 0.08 * Math.sin(tt * 4.2)) * (Math.sin(tt * 0.9) > 0.3 ? 1 : 0) : hov) + 0.32 * startle;
       f.beeWings.forEach((w, i) => { w.rotation.x = mood === 'still' ? 0 : 0.7 * Math.sin(tt * 44 + i * 2); });
       if (f.fish) { const a = mood === 'still' ? 0.6 : tt * 1.4; f.fish.position.set(Math.cos(a) * 0.13, 0.33 + 0.02 * Math.sin(tt * 3), Math.sin(a) * 0.13); f.fish.rotation.y = -a - Math.PI / 2; }
@@ -13909,11 +14133,11 @@ const Buddy3D = (() => {
     if (again && ready) rafId = requestAnimationFrame(frame);
   }
   function kick() { if (!rafId && ready && !CE) rafId = requestAnimationFrame(frame); }
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { views.forEach((v) => { v.dirty = true; }); kick(); if (stale && !failed) later(300); } });
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { views.forEach((v) => { v.dirty = true; petsOf(v).forEach((p) => { p.fresh = 3; }); }); kick(); if (stale && !failed) later(300); } });
 
   function observe(v) {
     if (typeof IntersectionObserver === 'function') {
-      if (!io) io = new IntersectionObserver((es) => es.forEach((e) => { const vv = e.target.__b3d; if (vv) { vv.visible = e.isIntersecting; if (vv.visible) kick(); } }));
+      if (!io) io = new IntersectionObserver((es) => es.forEach((e) => { const vv = e.target.__b3d; if (vv) { vv.visible = e.isIntersecting; petsOf(vv).forEach((p) => { try { if (vv.visible) p.pet.resume(); else p.pet.pause(); } catch (er) { /* the pack's own fault */ } p.fresh = 3; }); if (vv.visible) kick(); } }));
       io.observe(v.slot);
     }
     if (typeof ResizeObserver === 'function') {
@@ -13929,7 +14153,7 @@ const Buddy3D = (() => {
     if (key in stills) return stills[key];
     const at = key.indexOf('@'), id = at >= 0 ? key.slice(0, at) : key, color = at >= 0 ? key.slice(at + 1) : '#3D7BEA';
     const it = (typeof Buddy !== 'undefined') && Buddy.ITEM[id];
-    if (!it || it.slot === 'trick' || !init()) return null;
+    if (!it || it.slot === 'trick' || it.pack || !init()) return null;
     if (it.slot === 'bg') { const u = placeStill(id); if (u !== undefined) stills[key] = u; return u || null; }
     let obj, turn = -0.35, tilt = 0.18;
     if (it.slot === 'paint' && id === 'whitegold') {
@@ -14032,7 +14256,10 @@ const Buddy3D = (() => {
         const was = prevKeys[si];
         if (was && was !== key && slot.closest('.shop-stage') && was.indexOf('"t":"' + look.t + '"') >= 0) {
           const tr = look.w && look.w.trick;
-          if (tr && was.indexOf('"trick":"' + tr + '"') < 0) { v.trickT = performance.now() + 150; trickSound(tr, 150); } else v.boing = performance.now() + 120;
+          /* a picture friend that was just picked waves hello, and the buddy keeps still for it */
+          const pals = (v.P.sides || []).filter((f) => f.pet && was.indexOf('"' + f.pet.id + '"') < 0);
+          if (pals.length) pals.forEach((f) => { f.pet.waveAt = performance.now() + 350; });
+          else if (tr && was.indexOf('"trick":"' + tr + '"') < 0) { v.trickT = performance.now() + 150; trickSound(tr, 150); } else v.boing = performance.now() + 120;
         }
       }
       seen.add(key); lastKeys[si] = key;
@@ -14486,7 +14713,7 @@ const Buddy3D = (() => {
       scene.add(b.root); renderer.compile(scene, camera); scene.remove(b.root); dispose(b.root);
     } catch (e) { /* first real draw will compile instead */ }
   }
-  return { mount, warm, feed, ceremony, stopCeremony, get active() { return ready && !failed; }, get inCeremony() { return !!CE; }, _build: build, _views: views, _gl: () => glCanvas, _buf: () => [bufW, bufH], _pose: pose, _draw: draw, TRICK_MS,
+  return { mount, warm, feed, ceremony, stopCeremony, get active() { return ready && !failed; }, get inCeremony() { return !!CE; }, _build: build, _views: views, _petAt: petAt, _gl: () => glCanvas, _buf: () => [bufW, bufH], _pose: pose, _draw: draw, TRICK_MS,
     /* for the checks (dev/lost46.py): how the drawing stands, and making the current one older */
     _lost: () => ({ ready, failed, stale, strikes, due: !!retryT }), _age: (ms) => { born -= ms; } };
 })();
@@ -21931,13 +22158,23 @@ function subjectTile(l, subj) {
 function shopButton(l, from) {
   return '<button class="icon-btn shop-btn" data-act="shop" data-kid="' + esc(l.id) + '"' + (from ? ' data-from="' + from + '"' : '') + ' aria-label="Shop">' + ICON.bag + '<span>Shop</span></button>';
 }
+/* how a shop thing is named in a sentence: "the pony", but a picture friend (friend-pack.js) by its own name */
+const theItem = (it) => (it && it.pack ? it.name : 'the ' + String((it && it.name) || '').toLowerCase());
+/* a picture friend's card shows its own still picture; the 3D shop pictures are for the app's own things */
+const art3dOf = (it, extra) => (!it || it.slot === 'trick' || it.pack ? '' : ' data-item3d="' + it.id + (extra || '') + '"');
+/* the Friends shelf, while the family's own pack of picture friends is still on its way to this device */
+function packNote() {
+  if (typeof FriendPack === 'undefined') return '';
+  const st = FriendPack.state;
+  return st === 'loading' ? ' More friends are on their way…' : st === 'failed' ? ' More friends could not be fetched just now. Check the internet.' : '';
+}
 function goalHTML(b, kidId) {
   const g = Buddy.goalOf(b);
   if (!g) return '';
   const pct = Math.round((100 * g.have) / g.need);
   return '<button class="goal' + (g.ready ? ' ready' : '') + '" data-act="shop" data-kid="' + esc(kidId) + '" data-slot="' + g.item.slot + '">' +
-    '<span class="goal-art"' + (g.item.slot === 'trick' ? '' : ' data-item3d="' + g.item.id + (g.item.slot === 'paint' ? '@' + Buddy.colorOf(b) : '') + '"') + '>' + Buddy.itemSVG(g.item.id, Buddy.colorOf(b)) + '</span>' +
-    '<span class="goal-txt"><b>' + (g.ready ? 'You can buy the ' + esc(g.item.name.toLowerCase()) + '!' : 'Saving for the ' + esc(g.item.name.toLowerCase())) + '</b>' +
+    '<span class="goal-art"' + art3dOf(g.item, g.item.slot === 'paint' ? '@' + Buddy.colorOf(b) : '') + '>' + Buddy.itemSVG(g.item.id, Buddy.colorOf(b)) + '</span>' +
+    '<span class="goal-txt"><b>' + (g.ready ? 'You can buy ' + esc(theItem(g.item)) + '!' : 'Saving for ' + esc(theItem(g.item))) + '</b>' +
     '<span class="goal-bar"><i style="width:' + pct + '%"></i></span><span class="goal-num">' + ICON.star + g.have + ' of ' + g.need + '</span></span></button>';
 }
 function kidCard(l) {
@@ -22011,7 +22248,8 @@ function viewShop() {
   Buddy.affordable(b).forEach((it) => { newBy[it.slot] = (newBy[it.slot] || 0) + 1; });
   const tabs = Buddy.SLOTS.map((x) => '<button class="slot-tab' + (slot === x.id ? ' on' : '') + '" data-act="slot" data-slot="' + x.id + '"><span class="slot-ico" aria-hidden="true">' + x.icon + '</span><span class="slot-name">' + x.name + '</span>' + (newBy[x.id] ? '<i class="dot-new" aria-label="' + newBy[x.id] + ' new"></i>' : '') + '</button>').join('');
   const fav = Buddy.favoriteOf(b), ate = b.ate || {};
-  const list = Buddy.ITEMS.filter((it) => it.slot === slot).sort((p, q) => ((p.unlock ? 1 : 0) - (q.unlock ? 1 : 0)) || ((p.price || 0) - (q.price || 0)));
+  /* the friends of a family's own pack come first on their shelf, in the pack's order, so they are found without scrolling */
+  const list = Buddy.ITEMS.filter((it) => it.slot === slot).sort((p, q) => ((p.pack ? 0 : 1) - (q.pack ? 0 : 1)) || (p.pack && q.pack ? 0 : ((p.unlock ? 1 : 0) - (q.unlock ? 1 : 0)) || ((p.price || 0) - (q.price || 0))));
   const items = list.map((it) => {
     const owned = b.owned.includes(it.id), wearing = Buddy.isWorn(b, it.id), can = !owned && !it.unlock && b.stars >= it.price;
     let status;
@@ -22020,7 +22258,7 @@ function viewShop() {
     else if (owned) status = '<span class="chip">' + (it.slot === 'trick' ? 'Tap to pick' : 'Tap to wear') + '</span>';
     else if (it.unlock) status = '<span class="chip">' + ICON.lock.replace('<svg', '<svg style="width:14px;height:14px"') + ' ' + esc(Buddy.ACHIEVE[it.unlock]) + '</span>';
     else status = '<span class="price' + (can ? ' can' : ' short') + '">' + ICON.star + it.price + '</span>';
-    const art3d = it.slot === 'trick' ? '' : ' data-item3d="' + it.id + (it.slot === 'paint' ? '@' + color : '') + '"';
+    const art3d = art3dOf(it, it.slot === 'paint' ? '@' + color : '');
     return '<button class="item-card' + (wearing ? ' wearing' : '') + (can || (it.use && b.stars >= it.price) ? ' can-buy' : '') + (S.tryOn === it.id ? ' trying' : '') + (!owned && it.unlock ? ' locked' : '') + '" data-act="item" data-id="' + it.id + '">' +
       (b.goal === it.id ? '<span class="goal-flag">Saving</span>' : '') + (it.use && fav && fav.id === it.id ? '<span class="fav-flag" aria-label="Favorite">♥<span class="fav-word"> Favorite</span></span>' : '') + (it.use && ate[it.id] ? '<span class="ate-badge" aria-label="eaten ' + ate[it.id] + ' times">×' + ate[it.id] + '</span>' : '') + '<span class="art' + (it.slot === 'bg' ? ' place' : '') + '"' + art3d + '>' + Buddy.itemSVG(it.id, color) + '</span><b>' + esc(it.name) + '</b>' + status + '</button>';
   }).join('');
@@ -22034,7 +22272,7 @@ function viewShop() {
       '<button class="btn-link" data-act="tryOff">Take it off</button></div>';
   } else if (slot === 'trick' && wornTrick) note = '<p class="muted try-hint">Tap ' + esc(b.name) + ' to see the ' + esc(wornTrick.name.toLowerCase()) + '!</p>';
   else if (slot === 'treat') note = '<p class="muted try-hint">Food helps ' + esc(b.name) + ' grow. Fruit and vegetables help most!</p>';
-  else if (slot === 'side') note = '<p class="muted try-hint">Two friends can come along. Tap a friend to bring it or send it home.</p>';
+  else if (slot === 'side') note = '<p class="muted try-hint">Two friends can come along. Tap a friend to bring it or send it home.' + packNote() + '</p>';
   else if (Buddy.goalOf(b)) note = goalHTML(b, l.id);
   const back = S.shopFrom === 'between' ? 'Back' : 'Home';
   return '<div class="screen shop-screen"><header class="topbar"><button class="icon-btn" data-act="shopBack" aria-label="' + back + '">' + ICON.back + '</button><h1 style="font-size:clamp(28px,4.6vw,40px)">' + esc(b.name) + '’s closet</h1><span class="spacer"></span>' + starTotalChip(l, b.stars) + '</header>' +
@@ -22150,7 +22388,7 @@ function overlayHTML() {
   }
   if (o.type === 'buy') {
     const it = Buddy.ITEM[o.id];
-    return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="buyTitle"><div class="dialog glass" style="justify-items:center;text-align:center"><span class="art" style="width:140px;background:#fff;border-radius:20px;padding:10px;display:block"' + (Buddy.ITEM[o.id].slot === 'trick' ? '' : ' data-item3d="' + o.id + '"') + '>' + Buddy.itemSVG(o.id) + '</span>' +
+    return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="buyTitle"><div class="dialog glass" style="justify-items:center;text-align:center"><span class="art" style="width:140px;background:#fff;border-radius:20px;padding:10px;display:block"' + art3dOf(it) + '>' + Buddy.itemSVG(o.id) + '</span>' +
       '<h2 id="buyTitle">' + esc(it.name) + '</h2><p>Buy it for <b style="color:var(--gold-hi)">' + it.price + ' stars</b>?</p>' +
       '<div class="actions center"><button class="btn btn-gold" data-act="buyYes">Buy it!</button><button class="btn btn-glass" data-act="closeOverlay">Not now</button></div></div></div>';
   }
@@ -22519,6 +22757,8 @@ function render() {
   if (typeof splAfterRender === 'function') splAfterRender(app);
 }
 function onStore() {
+  /* the family's own pack of picture friends (friend-pack.js) is fetched once the app knows where its records live */
+  if (typeof FriendPack !== 'undefined') FriendPack.start();
   /* a spelling score that came in, or a grown-up's decision, may earn stars (ui-spelling.js) */
   if (typeof spellStarsSoon === 'function') spellStarsSoon();
   if (['home', 'parent', 'placeDone', 'between', 'shop', 'spell', 'progress'].indexOf(S.view) < 0) return;
@@ -22632,7 +22872,7 @@ document.addEventListener('click', (e) => {
     case 'shop': S.shopKid = t.getAttribute('data-kid'); S.shopFrom = t.getAttribute('data-from') || ''; if (t.getAttribute('data-slot')) S.shopSlot = t.getAttribute('data-slot'); S.tryOn = null; S.view = 'shop'; Sfx.unlock(); Sfx.pick(); render(); window.scrollTo(0, 0); break;
     case 'shopBack': S.tryOn = null; Sfx.tap(); if (S.shopFrom === 'between' && S.result) { S.view = 'between'; render(); window.scrollTo(0, 0); } else goHome(); break;
     case 'buyNow': buyNow(t.getAttribute('data-id')); break;
-    case 'saveFor': { const l = Store.learner(S.shopKid); if (l) { Store.saveLearner(Object.assign({}, l, { buddy: Buddy.setGoal(Buddy.of(l), t.getAttribute('data-id')) })); Sfx.coin(); render(); toast('Saving for the ' + Buddy.ITEM[t.getAttribute('data-id')].name.toLowerCase()); } break; }
+    case 'saveFor': { const l = Store.learner(S.shopKid); if (l) { Store.saveLearner(Object.assign({}, l, { buddy: Buddy.setGoal(Buddy.of(l), t.getAttribute('data-id')) })); Sfx.coin(); render(); toast('Saving for ' + theItem(Buddy.ITEM[t.getAttribute('data-id')])); } break; }
     case 'tryOff': S.tryOn = null; Sfx.tap(); render(); break;
     case 'slot': S.shopSlot = t.getAttribute('data-slot'); S.tryOn = null; Sfx.key(); render(); break;
     case 'item': tapItem(t.getAttribute('data-id')); break;
@@ -22713,6 +22953,14 @@ document.body.insertAdjacentHTML('afterbegin', SVG_DEFS);
 Speech.init();
 render();
 Store.subscribe(onStore);
+/* when the picture friends have come in (or could not be fetched), the screens that show friends are drawn again; a
+   sheet, a read or a spelling list on the screen is left alone and shows them the next time it is drawn */
+if (typeof FriendPack !== 'undefined') FriendPack.onChange(() => {
+  if (['home', 'shop', 'between', 'progress'].indexOf(S.view) < 0) return;
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT')) { S.deferRender = true; return; }
+  render();
+});
 Store.init();
 setTimeout(() => { if (typeof Buddy3D !== 'undefined') Buddy3D.warm(); }, 1500);
 /* Small Steps on the kids' website: works offline once opened, and picks up a new version the
