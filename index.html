@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261219140217";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261219143123";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2125,9 +2125,19 @@ function makeEngine(C) {
   const MIN_TEST_LEVELS = C.minTestLevels || 1;
 
   /* ---------- Settings, targets ---------- */
-  const DEFAULTS = Object.assign({ sheetLen: 20, allowed: 2, toAdvance: 3, pace: 'standard', speak: true, autoBack: true, showTimer: true, dailyMin: 15 }, C.defaults || {});
+  const DEFAULTS = Object.assign({ sheetLen: 20, allowed: 2, toAdvance: 3, pace: 'standard', speak: true, autoBack: true, showTimer: true, timer: true, dailyMin: 15 }, C.defaults || {});
   const PACE = { relaxed: 1.5, standard: 1, brisk: 0.8 };
   const settingsOf = (l) => Object.assign({}, DEFAULTS, (l && l.settings) || {});
+  /* The timer setting, one for each subject of each child (JB, Dec 19, 2026: "take off the timer for AJ's math. He
+     doesn't need a timer for now. Actually, add a setting in the parents' sections to turn off the timers, and for
+     right now, turn AJ's settings to off for all his subjects ... He's just too slow for the timer."). With a
+     subject's timer off, nothing in that subject has a time limit: a sheet, a level test and a round of the level
+     check pass on their answers alone, as on a level that is not timed. The time is still measured and written
+     down. Everything else is as before: every answer right, the passes in a row over at least 2 days, the mixed
+     sheets and the step back. */
+  const timerOn = (l) => settingsOf(l).timer !== false;
+  const sheetTimed = (l, levelId) => isTimed(levelId) && timerOn(l);
+  const testTimed = (l, group) => groupTimed(group) && timerOn(l);
   /* The passes in a row a child needs to move up from a level: the subject's setting (JB's 4), or the number JB set
      for that child on that one level, kept on the child's track as toAdvanceAt ({ level id: n }, written by a record
      repair on his word and logged). JB, Dec 15, 2026, of Andi's clock on 3.7 ‘More or less than an hour?’: "Also andi
@@ -2566,10 +2576,10 @@ function makeEngine(C) {
   const PROBE_ALLOWED = 1;
   const PROBE_STEP = C.probeStep || 3;
   const PROBE_MAX = 14;
-  function probeOutcome(levelId, wrong, secs, speak) {
+  function probeOutcome(levelId, wrong, secs, speak, noTimer) {
     const lv = BY[levelId];
     const limit = perProblem(lv) * PROBE_N * 1.6 + (!lv.sct && speaks(speak) && SAYS[canon(levelId)] ? PROBE_N : 0);
-    const timeOK = !lv.timed || secs <= limit;
+    const timeOK = !lv.timed || !!noTimer || secs <= limit;   /* noTimer: the subject's timer setting is off */
     const pass = wrong <= PROBE_ALLOWED && timeOK;
     const near = !pass && (wrong === PROBE_ALLOWED + 1 || (wrong <= PROBE_ALLOWED && !timeOK));
     return { pass, near };
@@ -2620,7 +2630,7 @@ function makeEngine(C) {
     PROBE_N, PROBE_ALLOWED, PROBE_STEP, GROUPS, TEST_N, TEST_ALLOWED, testNOf, testAllowedOf, MIN_DAYS,
     levelIndex, settingsOf, toAdvanceOf, targetSeconds, sheetTarget, bridgeOf, BRIDGE_NEW, makeSheet, similar, grade, diagnose, updateReview, applyResult,
     todayKey, dayDiff, currentStreak, doneToday, placementInit, placementStep, probeOutcome,
-    groupOf, kumonOf: groupOf, isTimed, groupTimed, groupLevels, groupLabel, sheetsPerDay, todayPlan, makeTest, testTarget,
+    groupOf, kumonOf: groupOf, isTimed, groupTimed, timerOn, sheetTimed, testTimed, groupLevels, groupLabel, sheetsPerDay, todayPlan, makeTest, testTarget,
     problemText: C.problemText, levelExample: C.levelExample || ((id) => C.problemText(BY[id].gen())), fmtTime, specOf, fromSpec, speaks,
     example: (id) => (C.example ? C.example(canon(id)) : null), canon, perProblem, lenFor
   };
@@ -17868,14 +17878,16 @@ function startSheet(kidId, subj, opts) {
   let problems, target, timed;
   /* the bridge: the first sheets after a move up mix in the level just left (JB, Nov 16, 2026: "Build the bridge") */
   const bridge = test ? null : E.bridgeOf(t, t.levelId);
-  if (test) { problems = E.makeTest(t.testFor, E.testNOf(t.testFor)); target = E.testTarget(problems, s.pace, s.speak); timed = E.groupTimed(t.testFor); }
-  else { const n = E.lenFor(t.levelId, s.sheetLen); problems = E.makeSheet(t.levelId, n, t, askedToday(kidId, subj, E)); target = E.sheetTarget(problems, t.levelId, n, s.pace, s.speak); timed = E.isTimed(t.levelId); }
+  if (test) { problems = E.makeTest(t.testFor, E.testNOf(t.testFor)); target = E.testTarget(problems, s.pace, s.speak); timed = E.testTimed(t, t.testFor); }
+  else { const n = E.lenFor(t.levelId, s.sheetLen); problems = E.makeSheet(t.levelId, n, t, askedToday(kidId, subj, E)); target = E.sheetTarget(problems, t.levelId, n, s.pace, s.speak); timed = E.sheetTimed(t, t.levelId); }
+  /* the timer setting (JB, Dec 19, 2026): off, a sheet or test that would have a time limit has none */
+  const timerOff = !timed && (test ? E.groupTimed(t.testFor) : E.isTimed(t.levelId));
   const plan = E.todayPlan(t);
   S.kid = kidId; S.subj = subj; S.result = null; S.fix = null;
   S.sheet = {
     kid: kidId, subj, kind: test ? 'test' : 'sheet', group: test ? t.testFor : E.groupOf(t.levelId), levelId: t.levelId,
     bridge: bridge && problems.some((p) => p.bridge) ? bridge : null, problems, answers: new Array(problems.length).fill(null), idx: 0, input: '', marks: {}, built: [], setH: 12, setM: 0, hand: 'hour',
-    start: Date.now(), paused: 0, locked: false, target, timed, speak: E.speaks(s.speak), showTimer: s.showTimer !== false && timed,
+    start: Date.now(), paused: 0, locked: false, target, timed, timerOff, speak: E.speaks(s.speak), showTimer: s.showTimer !== false && timed,
     dayNo: plan.done + 1, dayTotal: Math.max(plan.total, plan.done + 1),
     /* seconds spent on each problem, for the parents' fatigue view (long pauses, slowing down) */
     qAt: Date.now(), qPaused: 0, qSecs: []
@@ -17993,6 +18005,8 @@ function finishSheet() {
   /* a mixed sheet of the bridge: the level it mixed in, its step, and which questions came from that level */
   if (ev.bridge) session.bridge = { from: ev.bridge.from, step: ev.bridge.step, at: sh.problems.map((p, i) => (p.bridge ? i : -1)).filter((i) => i >= 0) };
   if (rushed) session.rushed = true;
+  /* the subject's timer setting was off, so this sheet had no time limit where its level has one (JB, Dec 19, 2026) */
+  if (sh.timerOff) session.timerOff = 1;
   Store.saveLearner(l2);
   Store.appendSession(sh.kid, session);
   S.result = { sh, g, secs, ev, session, award, credit, dayGoal, starsBefore: Buddy.of(l).stars, learnerBefore: l, trackBefore: t, celebrated: false, awardsBefore };
@@ -18058,7 +18072,7 @@ function viewResults() {
   else if (R.g.wrong > allowed) head = 'Good effort!';
   else head = overTime ? 'Nice! Now a bit faster.' : 'Almost there!';
   const lv = E.BY[sh.levelId];
-  const timeLine = sh.timed ? 'Time <b>' + E.fmtTime(R.secs) + '</b> · target ' + E.fmtTime(sh.target) : 'Time <b>' + E.fmtTime(R.secs) + '</b> · no time limit at this level';
+  const timeLine = sh.timed ? 'Time <b>' + E.fmtTime(R.secs) + '</b> · target ' + E.fmtTime(sh.target) : 'Time <b>' + E.fmtTime(R.secs) + '</b> · ' + (sh.timerOff ? 'no time limit: the timer is off' : 'no time limit at this level');
   let progress = '';
   if (ev.top) progress = '<p class="res-line"><b>Top of the ladder!</b> Every level is done.</p>';
   else if (ev.levelUp) progress = '<p class="res-line"><b>New level:</b> ' + esc(E.BY[ev.to].name) + '</p>';
@@ -18397,7 +18411,7 @@ function startPlacement(kidId, subj, auto, trial) {
   if (!l) return;
   const E = ENG[subj], t = trackOf(l, subj);
   S.subj = subj;
-  S.place = { kid: kidId, subj, auto: !!auto, trial: !!trial, st: E.placementInit(E.levelIndex(t.levelId)), speak: E.speaks(E.settingsOf(t).speak), input: '', marks: {}, setH: 12, setM: 0, hand: 'hour', fromLevel: t.levelId };
+  S.place = { kid: kidId, subj, auto: !!auto, trial: !!trial, st: E.placementInit(E.levelIndex(t.levelId)), speak: E.speaks(E.settingsOf(t).speak), noTimer: !E.timerOn(t), input: '', marks: {}, setH: 12, setM: 0, hand: 'hour', fromLevel: t.levelId };
   newProbe();
   S.overlay = null; S.view = 'place'; S.anim = true;
   render(); speakCurrent(); holdScreen();
@@ -18420,7 +18434,7 @@ function placeAnswer(v) {
     if (P.idx < P.problems.length) { S.anim = true; render(); speakCurrent(); return; }
     const secs = (Date.now() - P.start - P.paused) / 1000;
     const g = E.grade(P.problems, P.answers);
-    P.st = E.placementStep(P.st, E.probeOutcome(P.levelId, g.wrong, secs, P.speak));
+    P.st = E.placementStep(P.st, E.probeOutcome(P.levelId, g.wrong, secs, P.speak, P.noTimer));
     if (P.st.done) { if (P.auto) return finishCheck(); releaseScreen(); S.view = 'placeDone'; render(); Sfx.complete(); return; }
     newProbe(); S.anim = true; render(); speakCurrent();
   });
@@ -18787,7 +18801,7 @@ function sheetInfoHTML(kidId, id) {
     : (s.missed && s.missed.length ? '<p class="sub">Missed: ' + esc(s.missed.join(' · ')) + '</p><p class="sub">Answer-by-answer detail is kept for sheets finished from now on.</p>' : '<p class="sub">No misses.</p>');
   return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="siTitle"><div class="dialog glass sheet-dialog"><div class="kid-row" style="justify-content:space-between"><h2 id="siTitle" style="font-size:26px">' + esc(s.kind === 'test' ? 'Level test' : lv ? lv.name : s.levelId) + '</h2><button class="icon-btn" data-act="closeOverlay" aria-label="Close">' + ICON.close + '</button></div>' +
     '<p class="sub">' + esc(when) + ' · ' + SUBJ[subj].name + '</p>' +
-    '<div class="stats"><div class="stat"><b>' + pct + '%</b><span>' + (s.n - s.wrong) + ' of ' + s.n + ' right first time</span></div><div class="stat"><b>' + E.fmtTime(s.secs) + '</b><span>' + (s.timed === false ? 'no time limit' : 'target ' + E.fmtTime(s.target)) + '</span></div><div class="stat"><b>' + (s.pass ? 'Passed ✓' : 'Repeat') + '</b><span>' + (s.wrong ? (s.fixed ? 'corrected in ' + E.fmtTime(s.fixSecs || 0) : 'not corrected') : 'nothing to fix') + '</span></div></div>' + items +
+    '<div class="stats"><div class="stat"><b>' + pct + '%</b><span>' + (s.n - s.wrong) + ' of ' + s.n + ' right first time</span></div><div class="stat"><b>' + E.fmtTime(s.secs) + '</b><span>' + (s.timed === false ? (s.timerOff ? 'no time limit (timer off)' : 'no time limit') : 'target ' + E.fmtTime(s.target)) + '</span></div><div class="stat"><b>' + (s.pass ? 'Passed ✓' : 'Repeat') + '</b><span>' + (s.wrong ? (s.fixed ? 'corrected in ' + E.fmtTime(s.fixSecs || 0) : 'not corrected') : 'nothing to fix') + '</span></div></div>' + items +
     '<div class="actions"><button class="btn btn-glass btn-small" data-act="voidAsk" data-kid="' + esc(kidId) + '" data-subj="' + subj + '" data-id="' + esc(s.id) + '">Void this sheet</button></div>' +
     '<p class="sub">Void a sheet finished by mistake: it comes off the record and is done again. It asks your ÷ question first.</p></div></div>';
 }
@@ -18881,10 +18895,10 @@ function startTrial(kidId, subj, opt) {
   let problems, target, timed, group, levelId = opt.levelId;
   if (opt.test) {
     group = opt.group; const lvls = E.groupLevels(group); levelId = lvls[lvls.length - 1];
-    problems = E.makeTest(group, S.trialLen === 'short' ? 5 : E.testNOf(group)); target = E.testTarget(problems, s.pace, s.speak); timed = E.groupTimed(group);
+    problems = E.makeTest(group, S.trialLen === 'short' ? 5 : E.testNOf(group)); target = E.testTarget(problems, s.pace, s.speak); timed = E.testTimed(t, group);
   } else {
     if (!E.BY[levelId]) return;
-    const n = E.lenFor(levelId, n0); problems = E.makeSheet(levelId, n, null); target = E.targetSeconds(levelId, n, s.pace, s.speak); timed = E.isTimed(levelId); group = E.groupOf(levelId);
+    const n = E.lenFor(levelId, n0); problems = E.makeSheet(levelId, n, null); target = E.targetSeconds(levelId, n, s.pace, s.speak); timed = E.sheetTimed(t, levelId); group = E.groupOf(levelId);
   }
   Sfx.unlock(); Sfx.pick();
   S.kid = kidId; S.subj = subj; S.result = null; S.fix = null; S.trial = null;
@@ -19271,7 +19285,7 @@ function guideHTML() {
     '<p class="sub">Kumon’s instructor marks every sheet, times it, decides when to repeat or move on, and gives a test at the end of each level. The app does all of that:</p><ul>' +
     li('<b>Every day, 7 days a week.</b> Each subject has a set number of sheets a day. Kumon families report 5–10 a subject; you can change it in Settings.') +
     li('<b>A sheet is one Kumon worksheet.</b> In math that is about 20 problems. Answers are checked at the end, and every mistake gets fixed before the sheet counts.') +
-    li('<b>Target times are Kumon’s.</b> From Kumon 3A in math the timer uses Kumon’s target time for each sheet. The earliest levels are untimed, as in Kumon.') +
+    li('<b>Target times are Kumon’s.</b> From Kumon 3A in math the timer uses Kumon’s target time for each sheet. The earliest levels are untimed, as in Kumon. A grown-up can turn the timer off for one subject (its Settings, Timer): then nothing in that subject has a time limit, and a sheet passes with every answer right, however long it takes.') +
     li('<b>Moving up takes passes on at least two different days.</b> Each Kumon level ends with a level test, like Kumon’s Achievement Test.') +
     li('<b>A move up comes in two smaller steps.</b> The first sheets on a new level mix in the level just left: half of each sheet until a mixed sheet passes, then a quarter until another passes. The passes in a row toward the next move count after that. Going back up after a step back for review works the same way.') +
     li('<b>New levels start with a worked example.</b> Kumon sheets introduce each new step with an example. The “?” on a sheet shows it again.') +
@@ -22201,7 +22215,7 @@ function historyHTML(E, sessions, kidId) {
     const fix = s.wrong ? (s.fixed ? (s.fixSecs == null ? 'Fixed' : 'Fixed in ' + E.fmtTime(s.fixSecs)) : 'Not fixed') : '—';
     const missed = s.missed && s.missed.length ? '<div class="muted">' + esc(s.missed.slice(0, 4).join(' · ')) + (s.missed.length > 4 ? ' …' : '') + '</div>' : '';
     const levelCell = isTest ? 'Level test · ' + esc(groupGradeLabel(subj, s.group || '', true)) : esc(lv ? lv.short : s.levelId);
-    const timeCell = E.fmtTime(s.secs) + (s.timed === false ? ' (untimed)' : ' / ' + E.fmtTime(s.target));
+    const timeCell = E.fmtTime(s.secs) + (s.timed === false ? (s.timerOff ? ' (timer off)' : ' (untimed)') : ' / ' + E.fmtTime(s.target));
     const act = s.voided ? '' : '<button class="btn-link" data-act="voidAsk" data-kid="' + esc(kidId) + '" data-subj="' + subj + '" data-id="' + esc(s.id) + '">Void</button>';
     return '<tr' + (s.voided ? ' class="voided"' : '') + '><td>' + esc(fmtWhen(s.at)) + '</td><td>' + levelCell + '</td><td>' + (s.n - s.wrong) + '/' + s.n + missed + '</td><td>' + timeCell + '</td><td>' + res + change + '<div class="muted">' + fix + (s.stars && !s.voided ? ' · +' + s.stars + ' stars' : '') + '</div>' + act + '</td></tr>';
   }).join('');
@@ -22224,10 +22238,12 @@ function settingsHTML(l, E, t, subj) {
     '<div class="field"><label for="f-allowed">Misses allowed to pass</label><select id="f-allowed" data-set="allowed">' + [0, 1, 2, 3].map((v) => opt(v, (v === 0 ? 'None' : String(v)) + ' (' + Math.round(100 * (s.sheetLen - v) / s.sheetLen) + '% to pass)', s.allowed)).join('') + '</select></div>' +
     '<div class="field"><label for="f-adv">Passed sheets to move up</label><select id="f-adv" data-set="toAdvance">' + [1, 2, 3, 4, 5].map((v) => opt(v, String(v), s.toAdvance)).join('') + '</select>' +
       '<p class="help">Passes must be in a row and come from at least two different days. Every pass counts once, however fast. After a move up, and after going back up from a step back for review, the first sheets mix in the level just left: half and half until a mixed sheet passes, then a quarter until another passes. The passes in a row count after that.</p>' + advanceAtHTML(E, t) + '</div>' +
+    '<div class="field"><label for="f-timeron">Timer</label><select id="f-timeron" data-set="timer">' + opt('1', 'On', s.timer !== false ? '1' : '0') + opt('0', 'Off (no time limit)', s.timer !== false ? '1' : '0') + '</select>' +
+      '<p class="help">Off takes the timer away from ' + esc(l.name) + '’s ' + SUBJ[subj].name.toLowerCase() + ': no timer bar and no time limit, on sheets and on level tests. A sheet then passes with every answer right, however long it takes. The time is still written down, so the reports show it. Everything else stays the same.</p></div>' +
     '<div class="field"><label for="f-pace">Target time</label><select id="f-pace" data-set="pace">' + opt('relaxed', 'Relaxed (1.5× standard)', s.pace) + opt('standard', 'Standard', s.pace) + opt('brisk', 'Brisk (0.8× standard)', s.pace) + '</select>' +
       '<p class="help">' + (subj === 'clock' ? 'Pre-K and grade 1 clock levels are untimed.' : subj === 'reading' ? 'Reading is untimed until Kumon 2A, the first level Kumon times.' : 'The earliest levels are untimed, as in Kumon.') + '</p></div>' +
-    '<div class="field"><label for="f-timer">Show the timer</label><select id="f-timer" data-set="showTimer">' + opt('1', 'On', s.showTimer ? '1' : '0') + opt('0', 'Off', s.showTimer ? '1' : '0') + '</select>' +
-      '<p class="help">Off hides the timer bar from the child. Time is still measured and still counts toward passing.</p></div>' + speakRow +
+    '<div class="field"><label for="f-timer">Show the timer bar</label><select id="f-timer" data-set="showTimer">' + opt('1', 'On', s.showTimer ? '1' : '0') + opt('0', 'Off', s.showTimer ? '1' : '0') + '</select>' +
+      '<p class="help">Off hides the timer bar from the child. Time is still measured and still counts toward passing. (To take the time limit away, turn Timer off above.)</p></div>' + speakRow +
     '<div class="field"><label for="f-back">Step back after two weak sheets</label><select id="f-back" data-set="autoBack">' + opt('1', 'On', s.autoBack ? '1' : '0') + opt('0', 'Off', s.autoBack ? '1' : '0') + '</select>' +
       '<p class="help">Below 70% on two sheets in a row moves to the level before for review. Passes there on two different days move back up. The first day on a new level is for learning it: a sheet under 70% that day doesn’t count, and the worked example comes back before the next sheet.</p></div>' +
     '</div></section>';
@@ -22287,7 +22303,7 @@ function viewParent() {
     if (t.backFrom && E.BY[t.backFrom]) flags.push('<span class="chip chip-warn chip-wrap">Reviewing ' + esc(lv.short) + '. Back to ' + esc(E.BY[t.backFrom].short) + ' after passes on two different days (' + Math.min(2, (t.runDays || []).length) + ' of 2)</span>');
     else if ((t.lowRun || 0) >= 1) flags.push('<span class="chip chip-bad">Last sheet under 70%</span>');
     const overview = '<section class="glass panel" style="--acc:' + SUBJ[subj].acc + '"><div class="kid-row" style="justify-content:space-between"><h3>' + esc(lv.name) + '</h3><span class="sub-chip">' + SUBJ[subj].name + '</span></div>' +
-      '<p class="sub">Level ' + (E.levelIndex(lv.id) + 1) + ' of ' + E.LEVELS.length + ' · ' + esc(E.STAGE_NAME[lv.stage]) + ' · ' + esc(gradeLabel(subj, lv.id)) + (lv.timed ? '' : ' · untimed') + (t.backFrom ? '' : br ? ' · ' + br.step + ' of ' + E.BRIDGE_NEW.length + ' mixed sheets passed, then ' + E.toAdvanceOf(t) + ' passes to move up' : ' · ' + Math.min(t.passes || 0, E.toAdvanceOf(t)) + ' of ' + E.toAdvanceOf(t) + ' passes to move up') + '</p>' +
+      '<p class="sub">Level ' + (E.levelIndex(lv.id) + 1) + ' of ' + E.LEVELS.length + ' · ' + esc(E.STAGE_NAME[lv.stage]) + ' · ' + esc(gradeLabel(subj, lv.id)) + (lv.timed ? (E.timerOn(t) ? '' : ' · timer off') : ' · untimed') + (t.backFrom ? '' : br ? ' · ' + br.step + ' of ' + E.BRIDGE_NEW.length + ' mixed sheets passed, then ' + E.toAdvanceOf(t) + ' passes to move up' : ' · ' + Math.min(t.passes || 0, E.toAdvanceOf(t)) + ' of ' + E.toAdvanceOf(t) + ' passes to move up') + '</p>' +
       (flags.length ? '<div class="chips">' + flags.join('') + '</div>' : '') + statsHTML(E, t, sessions) + ladderHTML(E, t) + '</section>';
     const level = '<section class="glass panel"><h3>Level</h3><div class="form"><div class="field"><label for="f-level">Current level</label><select id="f-level" data-set="levelId">' + levelOptions(E, t.levelId) + '</select></div></div>' +
       '<p class="sub">Changing the level resets passes at that level. The placement check takes about 5–8 minutes and suggests a start just below what your child can already do, as Kumon does.</p>' +
@@ -22336,6 +22352,8 @@ function setLearnerField(key, raw) {
     else if (key === 'readAloud') nt.settings.readAloud = raw === '1';
     else if (key === 'pace') { nt.settings.pace = raw; nt.planDay = ''; }
     else if (key === 'speak' || key === 'autoBack' || key === 'showTimer') { nt.settings[key] = raw === '1'; if (key === 'speak') nt.planDay = ''; }
+    /* the timer setting (JB, Dec 19, 2026): off, nothing in this subject has a time limit */
+    else if (key === 'timer') { nt.settings.timer = raw === '1'; msg = raw === '1' ? 'Saved. The timer is on for ' + SUBJ[subj].name.toLowerCase() : 'Saved. No timer and no time limit for ' + SUBJ[subj].name.toLowerCase(); }
     next = putTrack(l, subj, nt);
   }
   Store.saveLearner(next);
