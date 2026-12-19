@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261216015823";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261219140217";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1090,7 +1090,7 @@ details.more[open] > summary h3::after { content: " −"; }
 /* JB's November 17 tricks, flat: the parts each trick grows (buddy.js FLAT_BACK, FLAT_FRONT) are hidden until it plays */
 .b-beam, .b-saucer, .b-cape, .b-trex, .b-roar, .b-car, .b-truck, .b-ladder, .b-sub, .b-train { opacity: 0; }
 .b-wheel { transform-box: fill-box; transform-origin: center; }
-.buddy-svg.do-racecar .b-wheel, .buddy-svg.do-firetruck .b-wheel, .buddy-svg.do-train .b-wheel { animation: wheelSpin 0.32s linear infinite; }
+.buddy-svg.do-racecar .b-wheel, .buddy-svg.do-firetruck .b-wheel, .buddy-svg.do-train .b-wheel, .buddy-svg.do-monstertruck .b-wheel { animation: wheelSpin 0.32s linear infinite; }
 @keyframes wheelSpin { to { transform: rotate(360deg); } }
 @keyframes trParts { 0%, 7% { opacity: 0; } 11%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
 /* Flying saucer: a hop, the saucer appears under it with its beam, it wobbles up, zips right and left, flies out of
@@ -1242,6 +1242,29 @@ details.more[open] > summary h3::after { content: " −"; }
 .buddy-svg.do-grasshopper .b-boing { animation: trBoing 8s ease-out; transform-origin: 140px 48px; }
 @keyframes trBoing { 0%, 57% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.12); } 62%, 68% { opacity: 1; transform: scale(1); } 71%, 100% { opacity: 0; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .buddy-svg .b-lf { animation: none !important; } }
+/* Monster truck (Andi's December 19 trick): a hop, the truck appears round it on huge wheels, it revs and rocks, roars
+   off to the right, comes back in from the left over three little cars and squashes each one (CRUNCH!), rears up in a
+   wheelie, jumps with a flip and lands */
+.b-mtruck, .b-crush, .b-crunch { opacity: 0; }
+.buddy-svg.do-monstertruck .buddy-anim { animation: trMonster 7s ease-in-out; transform-origin: 100px 206px; }
+@keyframes trMonster { 0% { transform: translate(0, 0) rotate(0) scale(1, 1); opacity: 1; } 4% { transform: translate(0, -16px) rotate(-8deg) scale(1, 1); opacity: 1; } 8%, 12% { transform: translate(0, 0) rotate(0) scale(1, 1); opacity: 1; }
+  14%, 18%, 22% { transform: translate(-2px, 0) rotate(-1.5deg) scale(1, 1); opacity: 1; } 16%, 20%, 24% { transform: translate(2px, -3px) rotate(1.5deg) scale(1, 1); opacity: 1; }
+  34% { transform: translate(320px, 0) rotate(0) scale(1, 1); opacity: 1; } 35%, 40% { transform: translate(-320px, 0) rotate(0) scale(1, 1); opacity: 0; } 41% { transform: translate(-320px, 0) rotate(0) scale(1, 1); opacity: 1; }
+  46% { transform: translate(-96px, 0) rotate(0) scale(1, 1); opacity: 1; } 48% { transform: translate(-74px, -11px) rotate(-5deg) scale(1, 1); opacity: 1; } 50% { transform: translate(-52px, -4px) rotate(3deg) scale(1, 1); opacity: 1; }
+  52% { transform: translate(-30px, -11px) rotate(-5deg) scale(1, 1); opacity: 1; } 54% { transform: translate(-8px, -4px) rotate(3deg) scale(1, 1); opacity: 1; } 56% { transform: translate(14px, -11px) rotate(-5deg) scale(1, 1); opacity: 1; }
+  60% { transform: translate(40px, 0) rotate(0) scale(1, 1); opacity: 1; } 64% { transform: translate(34px, -8px) rotate(-24deg) scale(1, 1); opacity: 1; } 68% { transform: translate(40px, 0) rotate(0) scale(1, 1); opacity: 1; }
+  75% { transform: translate(20px, -84px) rotate(-180deg) scale(1, 1); opacity: 1; } 82% { transform: translate(0, 0) rotate(-360deg) scale(1, 1); opacity: 1; } 85% { transform: translate(0, 5px) rotate(-360deg) scale(1.06, 0.9); opacity: 1; }
+  88%, 94% { transform: translate(0, 0) rotate(-360deg) scale(1, 1); opacity: 1; } 97% { transform: translate(0, -10px) rotate(-360deg) scale(1, 1); opacity: 1; } 100% { transform: translate(0, 0) rotate(-360deg) scale(1, 1); opacity: 1; } }
+.buddy-svg.do-monstertruck .b-mtruck { animation: trParts 7s ease-in-out; }
+.buddy-svg.do-monstertruck .b-crush { animation: trCrushShow 7s linear; }
+@keyframes trCrushShow { 0%, 35% { opacity: 0; } 38%, 84% { opacity: 1; } 87%, 100% { opacity: 0; } }
+.b-cc { transform-box: fill-box; transform-origin: center bottom; }
+.buddy-svg.do-monstertruck .b-cc1 { animation: trCrush1 7s linear; } .buddy-svg.do-monstertruck .b-cc2 { animation: trCrush2 7s linear; } .buddy-svg.do-monstertruck .b-cc3 { animation: trCrush3 7s linear; }
+@keyframes trCrush1 { 0%, 46% { transform: scale(1, 1); } 48%, 100% { transform: scale(1.18, 0.32); } }
+@keyframes trCrush2 { 0%, 49% { transform: scale(1, 1); } 51%, 100% { transform: scale(1.18, 0.32); } }
+@keyframes trCrush3 { 0%, 53% { transform: scale(1, 1); } 55%, 100% { transform: scale(1.18, 0.32); } }
+.buddy-svg.do-monstertruck .b-crunch { animation: trCrunch 7s ease-out; transform-origin: 140px 48px; }
+@keyframes trCrunch { 0%, 46% { opacity: 0; transform: scale(0.3); } 49% { opacity: 1; transform: scale(1.12); } 51%, 59% { opacity: 1; transform: scale(1); } 63%, 100% { opacity: 0; transform: scale(1); } }
 /* light-up glasses, flat: the frames change color */
 .i-neon { animation: neonCycle 2.6s linear infinite; }
 .i-neon-glow { animation: neonCycle 2.6s linear infinite; }
@@ -6530,6 +6553,8 @@ const Buddy = (() => {
     { id: 'pumpkinshoes', slot: 'feet', name: 'Pumpkin shoes', price: 6 },
     /* Andi's November 20 wizard shoes, for the wizard tower */
     { id: 'wizardshoes', slot: 'feet', name: 'Wizard shoes', price: 6 },
+    /* Andi's December 19 conductor boots, for the train station */
+    { id: 'conductorboots', slot: 'feet', name: 'Conductor boots', price: 8 },
     /* JB's November 17 Rides shelf ("Rides"): things the buddy stands or sits on, one at a time */
     { id: 'skateboard', slot: 'ride', name: 'Skateboard', price: 8 },
     { id: 'scooter', slot: 'ride', name: 'Scooter', price: 10 },
@@ -6580,6 +6605,8 @@ const Buddy = (() => {
     { id: 'haunted', slot: 'bg', name: 'Haunted house', price: 20 },
     /* Andi's November 20 place, to go with the wizard hat */
     { id: 'wizardtower', slot: 'bg', name: 'Wizard tower', price: 20 },
+    /* Andi's December 19 place (JB, Dec 19, 2026: "Andi wants to add - train station to places") */
+    { id: 'station', slot: 'bg', name: 'Train station', price: 20 },
     { id: 'philippines', slot: 'bg', name: 'The Philippines', price: 25 },
     { id: 'castle', slot: 'bg', name: 'Castle', price: 30 },
     { id: 'space', slot: 'bg', name: 'Outer space', unlock: 'sheets50' },
@@ -6638,6 +6665,9 @@ const Buddy = (() => {
        it cool") */
     { id: 'leaf', slot: 'trick', name: 'Falling leaf', price: 12 },
     { id: 'grasshopper', slot: 'trick', name: 'Grasshopper jump', price: 12 },
+    /* Andi's December 19 trick (JB, Dec 19, 2026: "Monster truck to vehicles or whatever"): the buddy turns into a monster
+       truck, as it turns into the race car and the fire truck, and rolls over a row of little cars */
+    { id: 'monstertruck', slot: 'trick', name: 'Monster truck', price: 15 },
     /* Treats are eaten, so they can be bought again and again. Each one helps the buddy grow
        (grow points count toward Big and Hero like stars); fruit helps twice as much. */
     { id: 'apple', slot: 'treat', name: 'Apple', price: 1, use: true, grow: 2, fruit: true },
@@ -6658,7 +6688,12 @@ const Buddy = (() => {
     /* Andi's November 15 snacks, each drawn as a plain snack with no maker's name or markings on it */
     { id: 'goldfish', slot: 'treat', name: 'Goldfish crackers', price: 2, use: true, grow: 2 },
     { id: 'oreos', slot: 'treat', name: 'Oreos', price: 2, use: true, grow: 2 },
-    { id: 'popcorn', slot: 'treat', name: 'Popcorn', price: 2, use: true, grow: 2 }
+    { id: 'popcorn', slot: 'treat', name: 'Popcorn', price: 2, use: true, grow: 2 },
+    /* Andi's December 19 food (JB, Dec 19, 2026: "For food, she wants to add asparagus and jelly"): a bunch of asparagus,
+       which helps the buddy grow as fruit does (fruit: true marks the food that helps twice as much, a vegetable too),
+       and a jar of jelly (the Jelly wobble trick has the id jelly) */
+    { id: 'asparagus', slot: 'treat', name: 'Asparagus', price: 1, use: true, grow: 2, fruit: true },
+    { id: 'jellyjar', slot: 'treat', name: 'Jelly', price: 2, use: true, grow: 2 }
   ];
   const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 
@@ -6921,7 +6956,12 @@ const Buddy = (() => {
      little leaves falling all around; the grasshopper's question, its "SURE!" and its BOING! */
   const FLAT_SKY = {
     leaf: skyBubble('b-whee', 'WHEE!', '#FF8A1F', 17) + '<g class="b-leaves">' + [[22, '#FFC531'], [58, '#E8453C'], [150, '#FF8A1F'], [182, '#F2B21B'], [118, '#E8453C']].map((q, i) => '<g class="b-lf b-lf' + (i + 1) + '">' + flatLeaf(q[0], 14, 16, q[1]) + '</g>').join('') + '</g>',
-    grasshopper: skyBubble('b-ask', '?', '#3D7BEA', 28) + skyBubble('b-sure', 'SURE!', '#2FB574', 17) + skyBubble('b-boing', 'BOING!', '#FF8A1F', 15)
+    grasshopper: skyBubble('b-ask', '?', '#3D7BEA', 28) + skyBubble('b-sure', 'SURE!', '#2FB574', 17) + skyBubble('b-boing', 'BOING!', '#FF8A1F', 15),
+    /* Andi's December 19 monster truck: the three little cars it rolls over (each squashes as the truck passes) and its
+       CRUNCH!, outside the buddy so they stay put */
+    monstertruck: '<g class="b-crush">' + [[58, '#FFC531', '#E09A0B'], [100, '#E8453C', '#B42E27'], [142, '#34B86A', '#238A4C']].map((q, i) => '<g class="b-cc b-cc' + (i + 1) + '"><path d="M' + (q[0] - 15) + ' 212 Q' + (q[0] - 15) + ' 204 ' + (q[0] - 9) + ' 203 L' + (q[0] - 5) + ' 197 Q' + (q[0] - 4) + ' 195.5 ' + (q[0] - 1) + ' 195.5 H' + (q[0] + 6) + ' Q' + (q[0] + 9) + ' 195.5 ' + (q[0] + 10) + ' 198 L' + (q[0] + 12) + ' 203 Q' + (q[0] + 16) + ' 204 ' + (q[0] + 16) + ' 212 Z" fill="' + q[1] + '" stroke="' + q[2] + '" stroke-width="1"/>' +
+      '<path d="M' + (q[0] - 4) + ' 203 L' + (q[0] - 1.5) + ' 198 H' + (q[0] + 6.5) + ' L' + (q[0] + 8.5) + ' 203 Z" fill="#BFE9FF"/><circle cx="' + (q[0] - 8) + '" cy="212.5" r="3.6" fill="#2A2540"/><circle cx="' + (q[0] + 9) + '" cy="212.5" r="3.6" fill="#2A2540"/></g>').join('') + '</g>' +
+      skyBubble('b-crunch', 'CRUNCH!', '#FF8A1F', 14)
   };
   const FLAT_BACK = {
     /* Andi's November 24 tricks: a big orange maple leaf behind the buddy as it becomes the leaf, and the grasshopper's
@@ -6978,7 +7018,15 @@ const Buddy = (() => {
       '<path d="M160 150 A8 8 0 0 1 176 150 Z" fill="#FFC531"/><circle cx="196" cy="160" r="4" fill="#FFE45C"/><path d="M196 178 L204 198 H190 Z" fill="#3A3550"/>' +
       '<path d="M32 196 V150 H152 V196 Z" fill="var(--bc)"' + FLAT_LINE + '/><rect x="28" y="146" width="128" height="8" rx="3" fill="#221D3E" opacity=".35"/>' +
       '<rect x="32" y="176" width="120" height="5" fill="#FFC531"/>' +
-      wheel(62, 198, 14, '#FFC531') + wheel(110, 198, 14, '#FFC531') + wheel(172, 200, 11, '#FFC531') + '<path class="b-rod" d="M62 198 H110" stroke="#C9D1DE" stroke-width="4" stroke-linecap="round"/></g>'
+      wheel(62, 198, 14, '#FFC531') + wheel(110, 198, 14, '#FFC531') + wheel(172, 200, 11, '#FFC531') + '<path class="b-rod" d="M62 198 H110" stroke="#C9D1DE" stroke-width="4" stroke-linecap="round"/></g>',
+    /* Andi's December 19 monster truck round its lower half: a body in the buddy's color lifted high, a flame along its
+       side, a headlight, a row of lights on its roof bar, and two huge knobby wheels that spin */
+    monstertruck: '<g class="b-mtruck"><path d="M16 190 L20 168 M184 190 L180 168 M40 178 H160" stroke="#8A93A8" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M8 172 V150 Q8 142 18 141 L60 137 Q100 129 140 137 L182 141 Q192 142 192 150 V172 Q192 178 184 178 H16 Q8 178 8 172 Z" fill="var(--bc)"' + FLAT_LINE + '/>' +
+      '<path d="M10 160 C40 148 58 168 88 158 C106 152 120 162 146 156 L140 166 C120 172 106 162 88 168 C58 178 40 158 10 170 Z" fill="#FF8A1F"/>' +
+      '<rect x="182" y="150" width="9" height="9" rx="2.5" fill="#FFE45C"/><rect x="9" y="150" width="7" height="8" rx="2" fill="#E8453C"/>' +
+      [-1, 1].map((d) => { const x = 100 + d * 58; return '<g class="b-wheel">' + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => '<rect x="' + (x - 4) + '" y="167" width="8" height="9" rx="1.5" fill="#2A2540" transform="rotate(' + a + ' ' + x + ' 192)"/>').join('') +
+        '<circle cx="' + x + '" cy="192" r="21" fill="#2A2540"/><circle cx="' + x + '" cy="192" r="9.5" fill="#C9D1DE"/><path d="M' + x + ' 183.5 V200.5 M' + (x - 8.5) + ' 192 H' + (x + 8.5) + '" stroke="#5E6478" stroke-width="2.4"/></g>'; }).join('') + '</g>'
   };
   const TREX_SKY = '<g class="b-roar"><path d="M126 4 H196 V38 H152 L140 50 L143 38 H126 Z" fill="#FFFFFF" stroke="#221D3E" stroke-width="2.5" stroke-linejoin="round"/>' +
     '<text x="161" y="28.5" text-anchor="middle" font-size="18" font-weight="900" fill="#FF6A1F" font-family="system-ui, sans-serif">ROAR!</text></g>';
@@ -7286,7 +7334,13 @@ const Buddy = (() => {
       '<path d="M-12.6 4.6 Q0 1.6 12.6 4.6" stroke="#1F3F8F" stroke-width="1.4" fill="none"/>' +
       '<path d="M-1 6 C-9 0 -8 -13 0 -14.5 C6 -15 7.5 -9 3.5 -7.5" stroke="#F2B21B" stroke-width="4.2" fill="none" stroke-linecap="round"/>' +
       '<circle cx="3.2" cy="-7.6" r="2.6" fill="#1F3F8F"/><path d="' + starD(0, 4, 3.4) + '" fill="#1F3F8F"/>' +
-      '<rect x="-13.5" y="7.5" width="27" height="4.5" rx="2" fill="#7A4A20"/>'
+      '<rect x="-13.5" y="7.5" width="27" height="4.5" rx="2" fill="#7A4A20"/>',
+    /* Andi's December 19 conductor boots, for the train station: navy boots with a gold band round the top, two gold
+       buttons and a red stripe, on a dark sole */
+    conductorboots: '<rect x="-9.5" y="-15" width="19" height="17" rx="4" fill="#24407A"/><rect x="-10.5" y="-16" width="21" height="4" rx="2" fill="#FFC531"/>' +
+      '<path d="M-12.5 9 Q-13 -1.5 -6 -1.5 H6 Q13 -1.5 12.5 9 Z" fill="#24407A"/><circle cx="0" cy="-8.6" r="1.5" fill="#FFC531"/><circle cx="0" cy="-4.2" r="1.5" fill="#FFC531"/>' +
+      '<path d="M-11.8 4.2 Q0 1 11.8 4.2" stroke="#E8453C" stroke-width="1.7" fill="none"/><rect x="-13.5" y="7.5" width="27" height="4.5" rx="2" fill="#1B2440"/>' +
+      '<ellipse cx="-5.5" cy="-8" rx="1.4" ry="4.2" fill="#FFFFFF" opacity=".3"/>'
   };
   const shoes = (id) => (type) => (FOOT[type] || FOOT.ladybug).map((f) => at(f, SHOE[id])).join('');
   const FEET = {
@@ -7296,7 +7350,8 @@ const Buddy = (() => {
     rainboots: shoes('rainboots'), jetboots: shoes('jetboots'), skates: shoes('skates'), sneakers: shoes('sneakers'), candyshoes: shoes('candyshoes'),
     bakya: shoes('bakya'), knightboots: shoes('knightboots'),
     moonboots: shoes('moonboots'), heroboots: shoes('heroboots'), dinofeet: shoes('dinofeet'), pumpkinshoes: shoes('pumpkinshoes'),
-    wizardshoes: shoes('wizardshoes')
+    wizardshoes: shoes('wizardshoes'),
+    conductorboots: shoes('conductorboots')
   };
   /* JB's November 17 rides (the Rides shelf), under each flat buddy: the buddy stands lift higher, on the ride. back is
      drawn behind the buddy (the board under its feet), front in front of it (the scooter's handlebar at its side); vb
@@ -7414,7 +7469,11 @@ const Buddy = (() => {
     wizardshoes: '<path d="M-11 8 V-4 Q-11 -11 -4 -11 H3 Q9 -10 13 -4 Q19 2 25 1 L26 8 Z" fill="#F2B21B"/>' +
       '<path d="M24 2 C30 0 32 -8 28 -12 C25 -15 21 -12 23 -9" stroke="#F2B21B" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="23" cy="-9" r="2.6" fill="#1F3F8F"/>' +
       '<path d="M-11 -4 Q-4 -1 3 -4" stroke="#1F3F8F" stroke-width="1.6" fill="none"/><path d="' + starD(3, -1, 3.4) + '" fill="#1F3F8F"/>' +
-      '<rect x="-12" y="7" width="38" height="4.5" rx="2" fill="#7A4A20"/>'
+      '<rect x="-12" y="7" width="38" height="4.5" rx="2" fill="#7A4A20"/>',
+    /* Andi's December 19 conductor boots, from the side */
+    conductorboots: '<path d="M-10 -22 H6 V-4 Q16 -4 21 1 Q23 4 22.5 8 H-10 Z" fill="#24407A"/>' +
+      '<rect x="-11" y="-23.5" width="18" height="4" rx="2" fill="#FFC531"/><circle cx="-2" cy="-14.5" r="1.5" fill="#FFC531"/><circle cx="-2" cy="-9" r="1.5" fill="#FFC531"/>' +
+      '<path d="M-10 3.2 H22.4" stroke="#E8453C" stroke-width="1.8"/><rect x="-11.5" y="7" width="35" height="5" rx="2.2" fill="#1B2440"/><ellipse cx="-6.5" cy="-10" rx="1.5" ry="6" fill="#FFFFFF" opacity=".3"/>'
   };
 
   const SIDE = {
@@ -7614,6 +7673,40 @@ const Buddy = (() => {
       o += [[178, 198, 1], [190, 203, 0.75], [70, 197, 0.8]].map((q) => '<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + q[2] + ')"><rect x="-2" y="-7" width="4" height="8" rx="1.5" fill="#E8F0F7"/><path d="M-7 -6 Q0 -16 7 -6 Z" fill="#4FE3FF"/><circle cx="-2" cy="-10" r="1.1" fill="#FFFFFF"/><circle cx="2.5" cy="-8.5" r=".9" fill="#FFFFFF"/></g>').join('');
       o += [[66, 100, 1.6, '#FFE7A0'], [76, 84, 1.2, '#BFF3FF'], [84, 108, 1.1, '#FFE7A0'], [62, 128, 1.3, '#BFF3FF']].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="' + q[3] + '"/>').join('');
       return o;
+    })(),
+    /* Andi's December 19 Train station: a station house with a red roof and a clock in its gable, a platform with a
+       yellow line along its edge, a signal, and a little steam engine waiting on the track with its smoke going up */
+    station: (() => {
+      let o = '<rect width="200" height="220" fill="#A9D8F5"/>';
+      o += '<g fill="#FFFFFF" opacity=".92"><circle cx="118" cy="30" r="8"/><circle cx="129" cy="26" r="11"/><circle cx="141" cy="31" r="8"/><circle cx="20" cy="26" r="6"/><circle cx="29" cy="23" r="8"/><circle cx="38" cy="27" r="6"/></g>';
+      o += '<circle cx="178" cy="26" r="13" fill="#FFD43B"/>';
+      o += '<path d="M0 134 Q50 114 104 128 T200 120 L200 220 L0 220 Z" fill="#8FCF7A"/><path d="M0 146 Q60 134 120 142 T200 138 L200 220 L0 220 Z" fill="#7CC268"/>';
+      /* the track: its bed, its ties and its two rails */
+      o += '<rect y="148" width="200" height="12" fill="#A8977C"/>';
+      for (let x = 2; x < 200; x += 12) o += '<rect x="' + x + '" y="150" width="6" height="8" rx="1" fill="#7A5A3C"/>';
+      o += '<path d="M0 151.5 H200 M0 156.5 H200" stroke="#6B7285" stroke-width="1.8"/>';
+      /* the signal: a post with a red light and a green one */
+      o += '<rect x="107" y="98" width="3.5" height="54" fill="#5E6478"/><rect x="102" y="88" width="13.5" height="24" rx="3.5" fill="#3A3550"/><circle cx="108.7" cy="95" r="3.4" fill="#E8453C"/><circle cx="108.7" cy="105" r="3.4" fill="#34D27B"/>';
+      /* the engine: a blue boiler with a gold dome, a red cab, a dark chimney with smoke, gold wheels */
+      o += '<g transform="translate(160 134)"><g fill="#F4F6FB"><circle cx="25" cy="-33" r="5"/><circle cx="18" cy="-41" r="7"/><circle cx="7" cy="-48" r="5.5"/><circle cx="-5" cy="-52" r="4"/></g>' +
+        '<path d="M18 -26 H28 L26 -14 H20 Z" fill="#3A3550"/><rect x="-6" y="-14" width="40" height="23" rx="9.5" fill="#2B5CC2"/><path d="M5 -14 A6.5 6.5 0 0 1 18 -14 Z" fill="#FFC531"/>' +
+        '<rect x="-37" y="-25" width="33" height="34" rx="3" fill="#E8453C"/><rect x="-41" y="-30" width="41" height="6.5" rx="2" fill="#B42E27"/><rect x="-31" y="-19" width="20" height="13" rx="2.5" fill="#BFE9FF"/>' +
+        '<rect x="-6" y="1" width="40" height="3" fill="#FFC531"/><path d="M34 3 L42 17 H34 Z" fill="#3A3550"/><circle cx="35.5" cy="-5" r="2.8" fill="#FFE45C"/>' +
+        [[-23, 14, 8.5], [3, 16, 6.5], [22, 16, 6.5]].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="#3A3550"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (q[2] * 0.42).toFixed(1) + '" fill="#FFC531"/>').join('') +
+        '<path d="M-23 14 L22 16" stroke="#C9D1DE" stroke-width="2.4" stroke-linecap="round"/></g>';
+      /* the station house */
+      o += '<g transform="translate(47 164)"><rect x="-40" y="-58" width="80" height="58" fill="#FFF1D6"/><rect x="-40" y="-8" width="80" height="8" fill="#D9A066"/>' +
+        '<path d="M-15 -78 L0 -97 L15 -78 Z" fill="#FFF1D6"/><path d="M-19 -76 L0 -100 L19 -76" stroke="#B23A28" stroke-width="4.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<path d="M-49 -56 L-35 -79 H35 L49 -56 Z" fill="#D64933"/><rect x="-50" y="-59" width="100" height="5.5" rx="2.5" fill="#B23A28"/>' +
+        '<path d="M-13.6 -78.6 L0 -95.5 L13.6 -78.6 Z" fill="#FFF1D6"/>' +
+        '<circle cx="0" cy="-84" r="6.6" fill="#FFFFFF" stroke="#3A3550" stroke-width="1.6"/><path d="M0 -84 V-88.4 M0 -84 L3.2 -82.4" stroke="#3A3550" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M-9.5 0 V-27 Q0 -36 9.5 -27 V0 Z" fill="#2B5CC2"/><path d="M0 -31.5 V0" stroke="#1F4FA8" stroke-width="1.2"/><circle cx="-2.6" cy="-13" r="1.1" fill="#FFC531"/><circle cx="2.6" cy="-13" r="1.1" fill="#FFC531"/>' +
+        [-25, 25].map((x) => '<path d="M' + (x - 7.5) + ' -20 V-36 Q' + x + ' -44 ' + (x + 7.5) + ' -36 V-20 Z" fill="#BFE9FF" stroke="#D9A066" stroke-width="1.6"/><path d="M' + x + ' -40 V-20 M' + (x - 7.5) + ' -29 H' + (x + 7.5) + '" stroke="#D9A066" stroke-width="1.2"/>').join('') +
+        '<rect x="-44" y="-50" width="88" height="4.5" rx="2" fill="#2B5CC2"/></g>';
+      /* the platform, with its yellow line along the edge by the track */
+      o += '<rect y="162" width="200" height="58" fill="#C9CEDA"/><rect y="162" width="200" height="3.5" fill="#E8ECF4"/><rect y="168" width="200" height="4.5" fill="#FFD43B"/>';
+      o += '<path d="M0 190 H200 M0 207 H200" stroke="#B3B9C8" stroke-width="1"/>' + [18, 62, 106, 150, 194].map((x) => '<path d="M' + x + ' 173 V190 M' + (x - 22) + ' 190 V207 M' + x + ' 207 V220" stroke="#B3B9C8" stroke-width="1"/>').join('');
+      return o;
     })()
   };
   /* Paint jobs: patterns for the flat buddy, and the color its shading is based on. */
@@ -7659,6 +7752,31 @@ const Buddy = (() => {
   }
   /* Shop pictures for tricks and treats (flat; treats also get a 3D picture when available). */
   const ICONS = {
+    /* Andi's December 19 trick. A monster truck from the side: a blue cab lifted high on huge knobby tyres, a flame
+       along its side, lights on its roof and a driver at the window, rolling over a little squashed car. */
+    monstertruck: '<path d="M-48 40 H48" stroke="#9BA4BA" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M8 39 Q9 32.5 18 32 H40 Q47 32.5 48 39 Z" fill="#FFC531" stroke="#E09A0B" stroke-width="1"/><circle cx="12" cy="39.5" r="3" fill="#2A2540"/><circle cx="45" cy="39.5" r="3" fill="#2A2540"/>' +
+      '<path d="M-27 4 L-24 20 M27 4 L24 20 M-18 10 L18 10" stroke="#8A93A8" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M-43 6 V-9 Q-43 -13 -39 -13 H-11 L-5 -29 Q-4 -32 0 -32 H22 Q26 -32 28 -28 L34 -13 H39 Q43 -13 43 -9 V6 Z" fill="#3D7BEA"/>' +
+      '<path d="M-6 -13 L-1 -27.5 H21 Q24 -27.5 25 -25 L30 -13 Z" fill="#BFE9FF"/><circle cx="9" cy="-19.5" r="1.9" fill="#221D3E"/><circle cx="15.5" cy="-19.5" r="1.9" fill="#221D3E"/>' +
+      '<path d="M-43 -5 C-31 -11 -25 1 -13 -5 C-5 -9 2 -3 13 -6 L10 -0.5 C2 2.5 -5 -2.5 -13 1.5 C-25 7.5 -31 -4.5 -43 1.5 Z" fill="#FF8A1F"/>' +
+      '<rect x="37" y="-9" width="6" height="5" rx="1.5" fill="#FFE45C"/>' + [0, 8, 16].map((x) => '<rect x="' + (1 + x) + '" y="-37" width="5.5" height="5.5" rx="1.6" fill="#FFE45C" stroke="#5E6478" stroke-width=".8"/>').join('') +
+      [-24, 24].map((x) => [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => '<rect x="' + (x - 3.2) + '" y="3.4" width="6.4" height="7" rx="1.2" fill="#2A2540" transform="rotate(' + a + ' ' + x + ' 22)"/>').join('') +
+        '<circle cx="' + x + '" cy="22" r="16" fill="#2A2540"/><circle cx="' + x + '" cy="22" r="7.6" fill="#C9D1DE"/><circle cx="' + x + '" cy="22" r="2.7" fill="#5E6478"/>').join(''),
+    /* Andi's December 19 food. A bunch of green asparagus tied with string, and a jar of red jelly with a gold lid, a
+       berry on its label and a spoonful beside it. */
+    asparagus: [[-13, -9, '#5BAA3C'], [-6.5, -4.5, '#6DBB45'], [0, 0, '#5BAA3C'], [6.5, 4.5, '#6DBB45'], [13, 9, '#5BAA3C']].map((q) =>
+      '<g transform="translate(' + q[0] + ' 4) rotate(' + q[1] + ')"><rect x="-4" y="-22" width="8" height="58" rx="3.6" fill="' + q[2] + '"/><path d="M-4.6 -20 C-5.4 -32 -2.6 -42 0 -45.5 C2.6 -42 5.4 -32 4.6 -20 Z" fill="#3E8E3A"/>' +
+      '<path d="M-3.4 -28 L0 -34 L3.4 -28 M-3.6 -22 L0 -28 L3.6 -22" stroke="#2E7030" stroke-width="1.3" fill="none" stroke-linejoin="round"/>' +
+      '<path d="M-4 -6 L-1.4 -10.5 L-0.8 -5 Z M4 9 L1.4 4.5 L0.8 10 Z" fill="#3E8E3A"/></g>').join('') +
+      '<path d="M-21 14 Q0 20 21 14 L21 21 Q0 27 -21 21 Z" fill="#E3C28A" stroke="#C49A55" stroke-width="1"/><path d="M11 23 q6 6 2 12 M15 22 q9 3 10 10" stroke="#C49A55" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    jellyjar: '<path d="M-27 -16 Q-31 -12 -31 -5 V25 Q-31 35 -21 35 H13 Q23 35 23 25 V-5 Q23 -12 19 -16 Z" fill="#EAF6FF" stroke="#A9C3DE" stroke-width="2"/>' +
+      '<path d="M-27.5 -6 Q-4 -2 19.5 -6 V24 Q19.5 31.5 12 31.5 H-20 Q-27.5 31.5 -27.5 24 Z" fill="#E8453C"/><path d="M-27.5 -6 Q-4 -2 19.5 -6 Q-4 -10 -27.5 -6 Z" fill="#F0685F"/>' +
+      '<path d="M-23 1 V22" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<ellipse cx="-2" cy="13" rx="13" ry="11" fill="#FFF6DC" stroke="#E3C28A" stroke-width="1.2"/><path d="M-2 21.5 C-9 16.5 -9.5 9.5 -6 8 C-4 7.1 0 7.1 2 8 C5.5 9.5 5 16.5 -2 21.5 Z" fill="#E8453C"/><path d="M-6.5 8.2 L-2 4.8 L2.5 8.2 L-2 10.2 Z" fill="#34B86A"/>' +
+      '<rect x="-29" y="-27" width="50" height="12" rx="4" fill="#FFC531" stroke="#C9930F" stroke-width="1.4"/><path d="M-23 -27 V-15 M-15 -27 V-15 M-7 -27 V-15 M1 -27 V-15 M9 -27 V-15 M17 -27 V-15" stroke="#C9930F" stroke-width="1.2" opacity=".6"/>' +
+      '<g transform="rotate(22 34 22)"><rect x="31.8" y="-16" width="4.6" height="42" rx="2.3" fill="#C9D1DE" stroke="#8A93A8" stroke-width=".8"/><ellipse cx="34.1" cy="31" rx="8" ry="10.5" fill="#C9D1DE" stroke="#8A93A8" stroke-width=".8"/>' +
+      '<ellipse cx="34.1" cy="31" rx="6" ry="8.2" fill="#E8453C"/><ellipse cx="32" cy="28" rx="1.8" ry="2.6" fill="#FFFFFF" opacity=".55"/></g>',
     bounce: '<path d="M-40 34 Q-30 -26 -18 34 Q-10 0 -2 34 Q4 16 10 34" fill="none" stroke="#9FC6FF" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="20" r="14" fill="#E8453C"/><ellipse cx="22" cy="14" rx="5" ry="3" fill="#fff" opacity=".6"/>',
     twirl: '<path d="M2 -32 A32 32 0 1 1 -30 10" fill="none" stroke="#4FE3FF" stroke-width="8" stroke-linecap="round"/><path d="M-42 2 L-30 22 L-16 4 Z" fill="#4FE3FF"/>',
     wiggle: '<path d="M-14 22 V-24 L22 -32 V14" fill="none" stroke="#3D7BEA" stroke-width="6" stroke-linejoin="round"/><circle cx="-21" cy="24" r="10" fill="#3D7BEA"/><circle cx="15" cy="16" r="10" fill="#3D7BEA"/>',
@@ -9875,6 +9993,20 @@ const Buddy3D = (() => {
       b.add(M(sph(s[0] * 0.13, 16, 12), gold, [end[0], end[1], end[2]]));
       const st = o.S(0, 0.62, 0.55);
       b.add(M(extrude(starShape(s[0] * 0.22, s[0] * 0.1), 0.01, 0.004), gold, st, [-0.75, 0, 0]));
+    }),
+    /* Andi's December 19 conductor boots, for the train station: shiny navy boots with a gold band round the top, two
+       gold buttons and a red stripe round the foot, on a dark sole */
+    conductorboots: (type) => bootPair(type, (b, y, s) => {
+      const navy = mat.gloss('#24407A', { roughness: 0.3 }), gold = mat.metal(C.gold, { roughness: 0.25 }), red = mat.gloss('#E8453C', { roughness: 0.3 }), sole = mat.satin('#1B2440', { roughness: 0.6 });
+      const o = bootBody(b, s, type, { upper: navy, sole, soleH: 0.04, shaftH: 0.28, low: 0.3, long: 0.2 });
+      b.add(shoeBand(o.S, 0.08, 0.03, 0.013, red));
+      if (o.shaft) {
+        b.add(M(new T.TorusGeometry(o.r * 1.08, 0.03, 12, 40), gold, [0, o.top, o.cz], [Math.PI / 2, 0, 0]));
+        [0.3, 0.66].forEach((f) => b.add(M(sph(0.022, 12, 10), gold, [0, o.ankle + (o.top - o.ankle) * f, o.cz + o.r * 0.99])));
+      } else {
+        b.add(shoeBand(o.S, 0.52, 0.025, 0.024, gold));
+        [0.3, 0.62].forEach((z) => b.add(M(sph(0.018, 12, 10), gold, o.S(0, Math.sqrt(1 - z * z) * 1.0, z))));
+      }
     })
   };
   /* A pair of shoes: one for each foot of FOOT3 (the slug's under the front of its long foot, as its flippers), toes
@@ -10661,6 +10793,49 @@ const Buddy3D = (() => {
       }
       g.add(kernel([0.13, -0.21, 0.13]));
       return g;
+    },
+    /* Andi's December 19 food. A bunch of asparagus: seven green spears, their tips fanned out a little, tied round the
+       middle with string in a bow. */
+    asparagus: () => {
+      const g = G(null, [0.06, 0, -0.2]);
+      const stalk = mat.vinyl('#6DBB45', { roughness: 0.5 }), pale = mat.vinyl('#8FD05E', { roughness: 0.5 }), bud = mat.vinyl('#3E8E3A', { roughness: 0.55 }), twine = mat.satin('#E3C28A', { roughness: 0.8 });
+      const spear = (x, z, lean, dir, len, m) => {
+        const s = G([x, -0.22, z]); s.rotation.order = 'YXZ'; s.rotation.set(0, dir, lean);
+        s.add(M(new T.CylinderGeometry(0.022, 0.026, len, 14), m, [0, len / 2, 0]));
+        s.add(M(taper([[0, len - 0.012, 0], [0, len + 0.05, 0], [0, len + 0.105, 0]], (u) => 0.002 + 0.03 * Math.sqrt(Math.max(0, 1 - u * u)), 14, 12), bud));
+        [[0.3, 0.5], [0.52, 2.6], [0.74, 4.6]].forEach((q) => s.add(M(new T.ConeGeometry(0.011, 0.036, 6), bud, [Math.cos(q[1]) * 0.024, len * q[0], Math.sin(q[1]) * 0.024])));
+        return s;
+      };
+      g.add(spear(0, 0, 0, 0, 0.39, stalk));
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(spear(Math.cos(a) * 0.046, Math.sin(a) * 0.046, -0.13, -a, 0.34 + (i % 3) * 0.02, i % 2 ? pale : stalk)); }
+      g.add(M(new T.TorusGeometry(0.089, 0.012, 8, 28), twine, [0, -0.07, 0], [Math.PI / 2, 0, 0]));
+      [-1, 1].forEach((sx) => g.add(M(new T.TorusGeometry(0.028, 0.007, 6, 16), twine, [sx * 0.032, -0.068, 0.1], [0.15, 0, sx * 0.5]), M(tube([[sx * 0.006, -0.075, 0.1], [sx * 0.03, -0.12, 0.105], [sx * 0.04, -0.16, 0.1]], 0.006, 8, 5), twine)));
+      g.add(M(sph(0.014, 10, 8), twine, [0, -0.07, 0.1]));
+      return g;
+    },
+    /* A jar of jelly: a glass jar of red jelly with a gold lid, a cream label with a little berry on it, and a spoon
+       with a spoonful of jelly leaning beside it. No words on it. */
+    jellyjar: () => {
+      const g = G(null, null, null), jam = mat.vinyl('#E8453C', { roughness: 0.22, clearcoat: 0.7 }), gold = mat.metal(C.gold, { roughness: 0.3 }), steel = mat.metal('#C9D1DE', { roughness: 0.25 });
+      const jar = G([-0.045, 0, 0]);
+      jar.add(M(new T.CylinderGeometry(0.138, 0.132, 0.245, 40), jam, [0, -0.072, 0]));
+      jar.add(M(new T.CylinderGeometry(0.139, 0.139, 0.006, 40), mat.vinyl('#F0685F', { roughness: 0.2, clearcoat: 0.8 }), [0, 0.052, 0]));
+      const prof = [[0.001, -0.205], [0.138, -0.205], [0.152, -0.19], [0.153, 0.07], [0.14, 0.11], [0.118, 0.128], [0.118, 0.15]].map((q) => new T.Vector2(q[0], q[1]));
+      jar.add(M(new T.LatheGeometry(prof, 48), mat.glass('#E4F4FF', { opacity: 0.26, side: T.DoubleSide })));
+      jar.add(M(new T.LatheGeometry(prof, 48), glassEdge('#CDEBFF')));
+      jar.add(M(new T.CylinderGeometry(0.128, 0.128, 0.058, 40), gold, [0, 0.178, 0]), M(new T.TorusGeometry(0.128, 0.008, 8, 40), gold, [0, 0.152, 0], [Math.PI / 2, 0, 0]));
+      for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; jar.add(M(new T.BoxGeometry(0.008, 0.044, 0.006), mat.metal('#E09A0B', { roughness: 0.35 }), [Math.sin(a) * 0.129, 0.178, Math.cos(a) * 0.129], [0, a, 0])); }
+      /* the label: a cream band on the front of the glass, with a red berry and its green top */
+      jar.add(M(new T.CylinderGeometry(0.1545, 0.1545, 0.13, 32, 1, true, -0.62, 1.24), mat.satin('#FFF6DC', { roughness: 0.7, side: T.DoubleSide }), [0, -0.07, 0]));
+      jar.add(M(sph(1, 16, 12), mat.vinyl('#E8453C', { roughness: 0.35 }), [0, -0.078, 0.157], null, [0.034, 0.04, 0.008]));
+      jar.add(M(new T.ConeGeometry(0.024, 0.02, 5), mat.vinyl('#34B86A', { roughness: 0.5 }), [0, -0.036, 0.158], [0.2, 0, Math.PI], [1, 1, 0.35]));
+      g.add(jar);
+      const spoon = G([0.2, -0.205, 0.05], [0, -0.4, -0.3]);
+      spoon.add(M(new T.CylinderGeometry(0.008, 0.01, 0.3, 10), steel, [0, 0.21, 0]));
+      spoon.add(M(sph(1, 20, 14), steel, [0, 0.045, 0], null, [0.04, 0.055, 0.012]));
+      spoon.add(M(sph(1, 20, 14), jam, [0, 0.045, 0.01], null, [0.033, 0.046, 0.016]));
+      g.add(spoon);
+      return g;
     }
   };
   const heartTex = () => canvasTex('heart', 128, 128, (x, w) => {
@@ -10854,7 +11029,7 @@ const Buddy3D = (() => {
      the poofs, pops the toy in and out and moves the shadow; each trick's move(q, k, now) places the toy (q goes from
      0 to 1 while the toy is out, k over the whole trick) and runs its moving parts. The flying hero is the buddy
      itself in a cape (pose()). */
-  const TOY_TRICKS = ['saucer', 'racecar', 'firetruck', 'submarine', 'train', 'trexroar', 'bat', 'leaf', 'grasshopper'];
+  const TOY_TRICKS = ['saucer', 'racecar', 'firetruck', 'submarine', 'train', 'trexroar', 'bat', 'leaf', 'grasshopper', 'monstertruck'];
   /* the fire truck's red, whatever the buddy's color or paint (JB, Nov 17, 2026: "Always red"); the shop's picture
      and the flat fire truck (buddy.js) are the same red */
   const FIRE_RED = '#E8453C';
@@ -10975,8 +11150,9 @@ const Buddy3D = (() => {
     return s;
   }
   /* The train: a steam engine in the buddy's color (boiler, chimney, gold dome, a cab with a roof and the buddy's eyes
-     at its side window, a red cowcatcher and a headlamp) on red wheels joined by a rod, pulling two little wagons. */
-  function toyTrain(base) {
+     at its side window, a red cowcatcher and a headlamp) on red wheels joined by a rod, pulling two little wagons.
+     plain: with nobody's eyes at the window, for the train that calls at the Train station (PLACE.station). */
+  function toyTrain(base, plain) {
     const m = toyMats(base), g = new T.Group(), red = mat.vinyl('#E8453C', { roughness: 0.35, clearcoat: 0.5 });
     g.add(M(new T.BoxGeometry(1.25, 0.08, 0.46), m.dark, [0.0, 0.2, 0]));
     g.add(M(new T.CylinderGeometry(0.22, 0.22, 0.72, 32), m.skin, [0.2, 0.44, 0], [0, 0, Math.PI / 2]));
@@ -10988,7 +11164,7 @@ const Buddy3D = (() => {
     g.add(M(rbox(0.54, 0.05, 0.6, 0.02, 3), m.dark, [-0.4, 0.84, 0]));
     g.add(M(new T.CylinderGeometry(0.025, 0.03, 0.08, 10), m.gold, [-0.22, 0.9, 0]));
     [-1, 1].forEach((sz) => g.add(M(new T.PlaneGeometry(0.26, 0.2), m.glass, [-0.4, 0.62, sz * 0.252], [0, sz < 0 ? Math.PI : 0, 0])));
-    g.add(eyePair([-0.4, 0.62, 0.27], 0.045, 0.11, 0));
+    if (!plain) g.add(eyePair([-0.4, 0.62, 0.27], 0.045, 0.11, 0));
     const catcher = new T.Shape(); catcher.moveTo(0, 0); catcher.lineTo(0.2, 0); catcher.lineTo(0, 0.2); catcher.closePath();
     const cg = new T.ExtrudeGeometry(catcher, { depth: 0.42, bevelEnabled: false }); cg.translate(0, 0, -0.21);
     g.add(M(cg, red, [0.62, 0.04, 0]));
@@ -11131,6 +11307,55 @@ const Buddy3D = (() => {
     g.add(head);
     const s = G(null, null, 0.95, g); s.rotation.order = 'YZX'; s.userData = { hinds, ants, head };
     return s;
+  }
+  /* The monster truck (Andi's December 19 trick; JB, Dec 19, 2026: "Monster truck to vehicles or whatever"): a pickup
+     body in the buddy's color with an orange flame along each side, lifted high on four huge knobby tyres with silver
+     hubs (userData.wheels), the buddy's eyes at its side window, a roll bar with a row of lights (userData.lights),
+     bumpers and headlights. Its body rocks on gold springs (userData.body). Faces +x. */
+  function monsterWheel(m, x, r, z, w) {
+    const wh = toyWheel(m, x, r, z, w);
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; wh.add(M(new T.BoxGeometry(r * 0.27, r * 0.17, w * 1.04), m.tyre, [Math.cos(a) * r, Math.sin(a) * r, 0], [0, 0, a + Math.PI / 2])); }
+    wh.position.y = r * 1.085;
+    return wh;
+  }
+  function toyMonster(base) {
+    const m = toyMats(base), g = new T.Group(), top = G(), flame = mat.vinyl('#FF8A1F', { roughness: 0.35, clearcoat: 0.6 }), spring = mat.gloss('#FFC531', { roughness: 0.3 });
+    top.add(M(rbox(1.52, 0.3, 0.62, 0.07, 4), m.skin, [0, 0.8, 0]));
+    top.add(M(rbox(0.6, 0.36, 0.58, 0.1, 4), m.skin, [0.04, 1.08, 0]));
+    top.add(M(new T.PlaneGeometry(0.46, 0.22), m.glass, [0.343, 1.1, 0], [0, Math.PI / 2, 0]));
+    [-1, 1].forEach((sz) => top.add(M(new T.PlaneGeometry(0.4, 0.2), m.glass, [0.04, 1.1, sz * 0.293], [0, sz < 0 ? Math.PI : 0, 0])));
+    top.add(eyePair([0.04, 1.1, 0.31], 0.05, 0.12, 0));
+    const fs = new T.Shape();
+    fs.moveTo(0.64, 0.1); fs.lineTo(0.64, -0.1); fs.quadraticCurveTo(0.2, -0.15, -0.1, -0.1); fs.quadraticCurveTo(-0.38, -0.05, -0.66, -0.13); fs.quadraticCurveTo(-0.4, 0.0, -0.22, -0.02);
+    fs.quadraticCurveTo(-0.38, 0.02, -0.54, 0.08); fs.quadraticCurveTo(-0.3, 0.1, -0.12, 0.06); fs.quadraticCurveTo(-0.22, 0.12, -0.34, 0.16); fs.quadraticCurveTo(0.1, 0.16, 0.64, 0.1);
+    [0.312, -0.324].forEach((z) => top.add(M(extrude(fs, 0.012, 0.002), flame, [0, 0.8, z])));
+    top.add(M(new T.BoxGeometry(0.46, 0.02, 0.5), m.dark, [-0.5, 0.955, 0]));
+    top.add(M(new T.TorusGeometry(0.27, 0.026, 8, 22, Math.PI), m.metal, [-0.3, 1.02, 0], [0, Math.PI / 2, 0]));
+    const lights = [-0.19, -0.065, 0.065, 0.19].map((z) => { const l = M(sph(0.047, 12, 10), mat.glow('#FFE45C'), [-0.3, 1.02 + Math.sqrt(0.27 * 0.27 - z * z) + 0.03, z]); top.add(l); return l; });
+    top.add(M(rbox(0.1, 0.13, 0.68, 0.03, 3), m.metal, [0.79, 0.72, 0]), M(rbox(0.08, 0.11, 0.64, 0.03, 3), m.metal, [-0.79, 0.72, 0]));
+    top.add(M(new T.PlaneGeometry(0.3, 0.1), m.dark, [0.763, 0.85, 0], [0, Math.PI / 2, 0]));
+    [-1, 1].forEach((sz) => top.add(M(sph(0.045, 12, 8), mat.glow('#FFE45C'), [0.76, 0.86, sz * 0.22]), M(sph(0.035, 12, 8), mat.glow('#FF3B3B'), [-0.765, 0.86, sz * 0.22])));
+    g.add(top);
+    g.add(M(new T.BoxGeometry(1.2, 0.07, 0.34), m.dark, [0, 0.6, 0]));
+    [0.5, -0.5].forEach((x) => {
+      g.add(M(new T.CylinderGeometry(0.04, 0.04, 0.84, 10), m.dark, [x, 0.325, 0], [Math.PI / 2, 0, 0]));
+      [-1, 1].forEach((sz) => g.add(M(new T.CylinderGeometry(0.035, 0.035, 0.36, 10), spring, [x * 0.86, 0.47, sz * 0.2], [0, 0, x > 0 ? 0.3 : -0.3])));
+    });
+    const wheels = [0.5, -0.5].flatMap((x) => [-1, 1].map((sz) => { const wh = monsterWheel(m, x, 0.3, sz * 0.44, 0.26); g.add(wh); return wh; }));
+    const s = G(null, null, 1.05, g); s.rotation.order = 'YZX'; s.userData = { wheels, body: top, lights, exhaust: [-0.82, 0.66] };
+    return s;
+  }
+  /* a little toy car for the monster truck to roll over: its nose toward +z, 1 long, on four wheels */
+  function miniCar(color) {
+    const c = new T.Group(), body = mat.vinyl(color, { roughness: 0.35, clearcoat: 0.7 }), dark = mat.satin('#2A2540', { roughness: 0.7 });
+    c.add(M(rbox(0.32, 0.13, 1.0, 0.05, 4), body, [0, 0.125, 0]));
+    c.add(M(rbox(0.28, 0.12, 0.46, 0.05, 4), body, [0, 0.235, -0.08]));
+    c.add(M(new T.PlaneGeometry(0.22, 0.085), mat.glass('#BFE9FF', { opacity: 0.7 }), [0, 0.238, 0.153]));
+    [-1, 1].forEach((sx) => {
+      c.add(M(sph(0.028, 10, 8), mat.glow('#FFE45C'), [sx * 0.1, 0.14, 0.5]));
+      [-0.3, 0.32].forEach((z) => c.add(M(new T.CylinderGeometry(0.07, 0.07, 0.06, 16), dark, [sx * 0.15, 0.07, z], [0, 0, Math.PI / 2])));
+    });
+    return c;
   }
   /* The puffs, the pop in and out and the shadow of a toy trick. move(q, k, now) returns { at, yaw, roll, pitch,
      hide, shadow }; extra objects (a beam, a track, smoke) go in objs. */
@@ -11466,6 +11691,72 @@ const Buddy3D = (() => {
         return { at: [x, y, 0.15], yaw, pitch, shadow: cl01(1 - y * 0.3), wide: 1.3 };
       };
       return toyFx(v, 'grasshopper', toy, move, [ask, sure, boing], () => { [ask, sure, boing].forEach((b) => { b.visible = false; }); }, { inAt: 0.4, pre });
+    },
+    /* Monster truck (Andi's December 19 trick): it revs and rocks on its springs, turns side on and roars off to the
+       right; three little toy cars pop up in a row; it comes back in from the left and rolls right over them, squashing
+       each one flat (CRUNCH!), rears up in a wheelie, jumps with a back flip, lands with a bounce, the cars go in puffs
+       of dust, and it rolls back to the middle and turns to face out */
+    monstertruck(v) {
+      const P = v.P, toy = toyMonster(PLANE_TINT[P.paint] || P.base || '#3D7BEA'), U = toy.userData, S0 = toy.scale.x, Z = -0.3;
+      const AX = 0.5 * S0, HC = 0.62 * S0, X1 = 0.7;
+      const bubble = wordBubble('CRUNCH!', '#FF8A1F', P); P.root.add(bubble);
+      /* each car: where it stands, and the moment (q) the truck's front wheels reach it */
+      const F0 = 0.41, F1 = 0.6, XA = -2.3;
+      const cars = [[-1.25, '#FFC531'], [-0.7, '#E8453C'], [-0.15, '#34B86A']].map((c) => { const g = miniCar(c[1]); g.position.set(c[0], 0, Z); g.visible = false; P.root.add(g); return { g, x: c[0], q: F0 + ((c[0] - 0.2 - AX - XA) / (X1 - XA)) * (F1 - F0) }; });
+      const smoke = []; for (let i = 0; i < 10; i++) { const s = spritePuff('tyresmoke', '226,228,234'); P.root.add(s); smoke.push(s); }
+      const dust = []; for (let i = 0; i < 12; i++) { const s = spritePuff('crushdust', '236,220,190', 7); P.root.add(s); dust.push(s); }
+      /* where the truck is: x along the ground, y up, pitch (its nose up), yaw, and how far its springs are pressed */
+      const path = (q) => {
+        if (q < 0.12) return { x: 0, yaw: -0.55 };
+        if (q < 0.17) return { x: 0, yaw: -0.55 * (1 - es01((q - 0.12) / 0.05)) };
+        if (q < 0.28) { const u = (q - 0.17) / 0.11; return { x: 6.5 * u * u }; }
+        if (q < 0.34) return { x: 9, hide: true };
+        if (q < F0) { const u = 1 - (q - 0.34) / (F0 - 0.34); return { x: XA - 4.5 * u * u }; }
+        if (q < F1) {
+          const x = XA + (X1 - XA) * (q - F0) / (F1 - F0);
+          const lift = (xw, h) => cars.reduce((mx, c) => Math.max(mx, h * Math.max(0, 1 - Math.pow((xw - c.x) / 0.32, 2))), 0);
+          const yF = lift(x + AX, 0.17), yR = lift(x - AX, 0.08), p = Math.atan2(yF - yR, 2 * AX);
+          return { x, y: (yF + yR) / 2, pitch: p, press: 0.5 * (yF + yR) };
+        }
+        if (q < 0.7) { const p = 0.6 * Math.sin(Math.PI * (q - 0.6) / 0.1); return { x: X1 - AX * (1 - Math.cos(p)), y: AX * Math.sin(p), pitch: p, spin: 1 }; }
+        if (q < 0.86) { const u = (q - 0.7) / 0.16, p = Math.PI * 2 * es01(u), yj = 1.3 * 4 * u * (1 - u); return { x: X1 + HC * Math.sin(p), y: yj + HC * (1 - Math.cos(p)), pitch: p, air: yj }; }
+        const u = (q - 0.86) / 0.14, e = es01(cl01((u - 0.3) / 0.7));
+        return { x: X1 * (1 - e), yaw: -0.55 * e, press: 0.9 * Math.max(0, 1 - u / 0.3) * Math.abs(Math.cos(u * 26)) };
+      };
+      let lastX = 0, lastT = 0;
+      const move = (q, k, now) => {
+        smoke.forEach((s) => { s.visible = false; }); dust.forEach((s) => { s.visible = false; });
+        popBubble(bubble, k, 0.455, 0.585);
+        cars.forEach((c) => {
+          const pop = es01(cl01((q - 0.29) / 0.04)), sq = es01(cl01((q - c.q) / 0.025)), gone = es01(cl01((q - 0.87) / 0.03));
+          c.g.visible = q > 0.29 && gone < 1;
+          const s = 1.2 * Math.max(0.001, pop * (1 - gone));
+          c.g.scale.set(s * (1 + 0.2 * sq) * (1 + 0.25 * Math.sin(Math.PI * pop)), s * (1 - 0.7 * sq), s);
+        });
+        if (q < 0) { bubble.visible = false; cars.forEach((c) => { c.g.visible = false; }); lastT = 0; if (k < 0.5) lastX = 0; return null; }
+        const p = path(q), dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
+        rollWheels(U.wheels, (p.x - lastX) / S0 + (p.spin || p.air ? dt * 7 : 0)); lastX = p.x;
+        /* the body rocks on its springs while it revs, and sinks on them over the cars and when it lands */
+        const rev = q < 0.12 ? Math.sin(Math.PI * cl01((q - 0.02) / 0.1)) : 0;
+        U.body.position.y = 0.035 * rev * Math.abs(Math.sin(now / 55)) - 0.07 * (p.press || 0);
+        U.body.rotation.z = 0.05 * rev * Math.sin(now / 75);
+        U.lights.forEach((l, i) => l.scale.setScalar((i + Math.floor(now / 110)) % 2 ? 1.25 : 0.8));
+        /* exhaust puffs while it revs and roars off */
+        smoke.forEach((s, i) => {
+          const a = ((now / 600) + i / smoke.length) % 1, qe = q - a * 0.6 / (0.78 * 7), pe = path(Math.max(0, qe));
+          if (!(qe > 0.02 && qe < 0.27) || pe.hide) return;
+          const c = Math.cos(pe.yaw || 0), sn = Math.sin(pe.yaw || 0), ex = U.exhaust;
+          s.visible = true; s.position.set(pe.x + ex[0] * c * S0 - 0.3 * a, ex[1] * S0 + 0.4 * a, Z - ex[0] * sn * S0 + 0.05); s.scale.setScalar(0.2 + 0.6 * a); s.material.opacity = 0.75 * (1 - a);
+        });
+        /* a burst of dust as each car is squashed, and as the cars go at the end */
+        dust.forEach((s, i) => {
+          const c = cars[i % 3], a = q >= 0.87 ? (q - 0.87) / 0.06 : (q - c.q) / 0.07, n = Math.floor(i / 3);
+          if (a <= 0 || a >= 1) return;
+          s.visible = true; s.position.set(c.x + (n - 1.5) * 0.22 * (0.4 + a), 0.12 + 0.3 * a + 0.06 * n, Z + 0.45); s.scale.setScalar(0.25 + 0.5 * a); s.material.opacity = 0.85 * (1 - a * a);
+        });
+        return { at: [p.x, p.y || 0, Z], yaw: p.yaw || 0, pitch: p.pitch || 0, hide: p.hide, wide: 1.3, deep: 0.9, shadow: p.air ? cl01(1 - p.air * 0.4) : 1 };
+      };
+      return toyFx(v, 'monstertruck', toy, move, [bubble].concat(cars.map((c) => c.g), smoke, dust), () => { bubble.visible = false; cars.forEach((c) => { c.g.visible = false; }); });
     }
   };
   /* The flying hero's props: a cape (its own, if it wears one; else one just for the trick, and whatever is on its
@@ -12484,6 +12775,98 @@ const Buddy3D = (() => {
         glow.material.opacity = 0.42 + 0.12 * Math.sin(t * 2.2);
       };
       return g;
+    },
+    /* Andi's December 19 Train station (JB, Dec 19, 2026: "Andi wants to add - train station to places"): the buddy stands
+       on the platform, by a station house with a red roof, a clock in its gable and a blue canopy; a yellow line runs
+       along the platform's edge, and behind it a little steam engine with two wagons pulls in on the track, waits with
+       its smoke going up while the signal is red, and pulls out again when it turns green. A bench, a lamp, two
+       suitcases, trees and hills beyond the track, clouds drifting. */
+    station: () => {
+      const g = new T.Group();
+      sky(g, 'station', [[0, '#4FA6EC'], [0.62, '#A9D8F5'], [1, '#E4F4FF']]);
+      const tiles = canvasTex('platform', 256, 256, (x, w, h) => {
+        x.fillStyle = '#C9CEDA'; x.fillRect(0, 0, w, h); x.strokeStyle = '#B3B9C8'; x.lineWidth = 3;
+        for (let r = 0; r < 4; r++) { const y = r * 64; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); for (let c = 0; c < 3; c++) { const xx = c * 128 + (r % 2 ? 64 : 0); x.beginPath(); x.moveTo(xx, y); x.lineTo(xx, y + 64); x.stroke(); } }
+      });
+      ground(g, tiles, 14, 7, 0.9);
+      const flat = (w, d, m, x, y, z) => M(new T.PlaneGeometry(w, d), m, [x, y, z], [-Math.PI / 2, 0, 0]);
+      const TZ = -5.5;   /* the track's middle line */
+      g.add(flat(60, 0.16, mat.satin('#FFD43B', { roughness: 0.7 }), 0, 0.03, -4.22), flat(60, 0.12, mat.satin('#9AA1B3', { roughness: 0.9 }), 0, 0.03, -4.5));
+      g.add(flat(60, 2.0, mat.satin('#FFFFFF', { map: rep(speckle('ballast', '#A8977C', ['#96866C', '#B8A88E', '#8B7B62', '#C2B59C'], 1400, 1, 3), 14, 1), roughness: 0.95 }), 0, 0.02, TZ - 0.05));
+      g.add(flat(60, 10.5, mat.satin('#FFFFFF', { map: rep(grassTex(), 10, 3), roughness: 0.95 }), 0, 0.02, TZ - 6.3));
+      const railM = mat.metal('#B8C0D4', { roughness: 0.3 }), wood = mat.satin('#7A5A3C', { roughness: 0.85 });
+      [-1, 1].forEach((sz) => g.add(M(new T.BoxGeometry(40, 0.05, 0.05), railM, [0, 0.085, TZ + sz * 0.36])));
+      for (let i = 0; i < 80; i++) g.add(M(new T.BoxGeometry(0.14, 0.04, 1.0), wood, [-19.75 + i * 0.5, 0.045, TZ]));
+      g.add(hill(-5.5, -13, 5.4, 1.6, 3.2, '#58B24E'), hill(2, -14.5, 6.5, 2.1, 3.2, '#4FA84A'), hill(8, -12.5, 4.4, 1.4, 2.8, '#5DB653'));
+      g.add(roundTree(-3.9, -8.4, 1.15), roundTree(3.5, -8.9, 1.25, '#38A046'), roundTree(0.6, -10.2, 1.1, '#45B04F'), roundTree(-1.6, -9.6, 0.95));
+      /* the station house, on the platform at the left */
+      const cream = mat.satin('#FFF1D6', { roughness: 0.85 }), tan = mat.satin('#D9A066', { roughness: 0.85 }), roofM = mat.vinyl('#D64933', { roughness: 0.55, clearcoat: 0.2 }), roofD = mat.satin('#B23A28', { roughness: 0.7 });
+      const blue = mat.vinyl('#2B5CC2', { roughness: 0.45, clearcoat: 0.3 }), pane = mat.glow('#CFEFFF'), ink = mat.satin('#3A3550', { roughness: 0.6 }), white = mat.satin('#FFFFFF', { roughness: 0.6 });
+      const house = G([-1.74, 0, -3.35], [0, 0.3, 0], 0.9);
+      house.add(M(new T.BoxGeometry(1.3, 1.15, 0.95), cream, [0, 0.575, 0]), M(new T.BoxGeometry(1.34, 0.18, 0.99), tan, [0, 0.09, 0]));
+      const prism = (w, h, d) => { const sh = new T.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath(); const pg = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }); pg.translate(0, 0, -d / 2); return pg; };
+      house.add(M(prism(1.3, 0.56, 1.62), roofM, [0, 1.15, 0], [0, Math.PI / 2, 0]), M(new T.BoxGeometry(1.66, 0.07, 1.32), roofD, [0, 1.16, 0]));
+      house.add(M(prism(0.86, 0.54, 0.1), roofM, [0, 1.19, 0.58]), M(prism(0.68, 0.43, 0.14), cream, [0, 1.19, 0.6]));
+      house.add(M(new T.CylinderGeometry(0.135, 0.135, 0.03, 28), white, [0, 1.35, 0.675], [Math.PI / 2, 0, 0]), M(new T.TorusGeometry(0.135, 0.015, 8, 28), ink, [0, 1.35, 0.69]));
+      house.add(M(new T.BoxGeometry(0.018, 0.09, 0.01), ink, [0, 1.39, 0.695]), M(new T.BoxGeometry(0.018, 0.07, 0.01), ink, [0.026, 1.336, 0.695], [0, 0, -1.1]));
+      house.add(M(new T.BoxGeometry(0.34, 0.54, 0.03), blue, [0, 0.45, 0.481]), M(new T.CylinderGeometry(0.17, 0.17, 0.03, 20, 1, false, -Math.PI / 2, Math.PI), blue, [0, 0.72, 0.481], [Math.PI / 2, 0, 0]));
+      [-1, 1].forEach((sx) => house.add(M(sph(0.018, 10, 8), mat.metal(C.gold, { roughness: 0.3 }), [sx * 0.04, 0.47, 0.505])));
+      [-0.44, 0.44].forEach((wx) => {
+        house.add(M(new T.BoxGeometry(0.22, 0.34, 0.02), pane, [wx, 0.66, 0.481]), M(new T.CylinderGeometry(0.11, 0.11, 0.02, 20, 1, false, -Math.PI / 2, Math.PI), pane, [wx, 0.83, 0.481], [Math.PI / 2, 0, 0]));
+        house.add(M(new T.BoxGeometry(0.025, 0.44, 0.03), tan, [wx, 0.71, 0.491]), M(new T.BoxGeometry(0.22, 0.025, 0.03), tan, [wx, 0.66, 0.491]), M(new T.BoxGeometry(0.3, 0.05, 0.08), tan, [wx, 0.47, 0.505]));
+      });
+      house.add(M(new T.BoxGeometry(1.52, 0.05, 0.62), blue, [0, 1.0, 0.76], [0.13, 0, 0]));
+      [-0.7, 0.7].forEach((px) => house.add(M(new T.CylinderGeometry(0.028, 0.028, 0.96, 10), white, [px, 0.48, 1.02])));
+      g.add(house);
+      /* two suitcases by the house, a bench and a lamp at the other end of the platform */
+      const cases = G([-1.42, 0, -2.2], [0, 0.5, 0]), brass = mat.metal(C.gold, { roughness: 0.3 });
+      cases.add(M(rbox(0.52, 0.36, 0.22, 0.04, 3), mat.satin('#A3652F', { roughness: 0.7 }), [0, 0.18, 0]), M(rbox(0.36, 0.24, 0.2, 0.04, 3), mat.satin('#2FA35A', { roughness: 0.7 }), [0.02, 0.48, 0]));
+      [[0, 0.18, 0.52], [0.02, 0.48, 0.36]].forEach((q) => { [-1, 1].forEach((sx) => cases.add(M(new T.BoxGeometry(0.03, q[1] > 0.3 ? 0.25 : 0.37, 0.006), brass, [q[0] + sx * q[2] * 0.3, q[1], q[1] > 0.3 ? 0.101 : 0.111]))); });
+      cases.add(M(new T.TorusGeometry(0.05, 0.012, 6, 14, Math.PI), brass, [0.02, 0.6, 0]));
+      g.add(cases);
+      const bench = G([2.5, 0, -2.6], [0, -0.42, 0]), slat = mat.satin('#A3652F', { roughness: 0.8 }), iron = mat.satin('#3A3550', { roughness: 0.5 });
+      [0.06, 0.17, 0.28].forEach((z) => bench.add(M(new T.BoxGeometry(1.0, 0.04, 0.09), slat, [0, 0.36, z - 0.17])));
+      [0.5, 0.63].forEach((yy) => bench.add(M(new T.BoxGeometry(1.0, 0.09, 0.035), slat, [0, yy, -0.17])));
+      [-0.42, 0.42].forEach((bx) => bench.add(M(new T.BoxGeometry(0.05, 0.36, 0.34), iron, [bx, 0.18, 0]), M(new T.BoxGeometry(0.05, 0.36, 0.04), iron, [bx, 0.52, -0.19])));
+      g.add(bench);
+      const lamp = G([3.25, 0, -3.75]);
+      lamp.add(M(new T.CylinderGeometry(0.035, 0.05, 2.1, 10), iron, [0, 1.05, 0]), M(new T.CylinderGeometry(0.09, 0.07, 0.07, 12), iron, [0, 0.035, 0]), M(new T.ConeGeometry(0.2, 0.14, 16), iron, [0, 2.3, 0]), M(sph(0.13, 16, 12), mat.glow('#FFF1B8'), [0, 2.16, 0]));
+      g.add(lamp);
+      /* the signal by the track: a red light on top and a green one under it; one of them is lit */
+      const sig = G([1.72, 0, -4.62]), off = mat.satin('#2A2540', { roughness: 0.5 });
+      sig.add(M(new T.CylinderGeometry(0.03, 0.04, 1.5, 10), iron, [0, 0.75, 0]), M(rbox(0.24, 0.5, 0.14, 0.05, 3), iron, [0, 1.68, 0]));
+      const redOn = M(sph(0.075, 14, 10), mat.glow('#FF3B3B'), [0, 1.8, 0.07]), greenOn = M(sph(0.075, 14, 10), mat.glow('#3BE37A'), [0, 1.57, 0.07]);
+      sig.add(M(sph(0.074, 14, 10), off, [0, 1.8, 0.068]), M(sph(0.074, 14, 10), off, [0, 1.57, 0.068]), redOn, greenOn);
+      g.add(sig);
+      /* the train: the toy steam engine and its two wagons, with nobody's eyes at the window */
+      const train = toyTrain('#E8453C', true), U = train.userData, S = 1.42;
+      train.scale.setScalar(S); train.position.set(0, 0.09, TZ); g.add(train);
+      const smoke = []; for (let i = 0; i < 12; i++) { const s = spritePuff('cloud', '252,252,255', 2); s.material.fog = false; g.add(s); smoke.push(s); }
+      const clouds = [cloud(-3.2, 3.9, -14.2, 0.7), cloud(0.6, 4.25, -14.8, 0.55), cloud(5.4, 3.8, -14, 0.65)];
+      clouds.forEach((c) => g.add(c));
+      g.add(sun(2.5, 3.72, -15.2, 0.45));
+      g.userData.fog = fogOf('#D5ECFB', 14, 32);
+      const sway = drift(clouds, 0.1, 9), STOP = 2.05, LOOP = 16;
+      /* where the engine is at the time u of its round (0 to LOOP): in from the left, a wait at the platform, out */
+      const xAt = (u) => (u < 4 ? STOP - 16 * Math.pow(1 - u / 4, 2) : u < 9 ? STOP : u < 13 ? STOP + 16 * Math.pow((u - 9) / 4, 2) : 40);
+      let lastX = null, ang = 0;
+      g.userData.train = train;
+      g.userData.tick = (t) => {
+        sway(t);
+        const u = ((t % LOOP) + LOOP) % LOOP, x = xAt(u), d = lastX == null || Math.abs(x - lastX) > 3 ? 0 : (x - lastX) / S; lastX = x;
+        train.visible = u < 13; train.position.x = x;
+        rollWheels(U.wheels, d); ang -= d / 0.14;
+        U.rods.forEach((r) => { r.position.set(-0.05 + 0.05 * Math.cos(ang), 0.14 + 0.05 * Math.sin(ang), r.position.z); });
+        const go = u >= 8.4 && u < 13;
+        redOn.visible = !go; greenOn.visible = go;
+        smoke.forEach((s, i) => {
+          const a = ((t / (u >= 4 && u < 9 ? 2.2 : 1.1)) + i / smoke.length) % 1, ue = u - a * 1.1;
+          s.visible = train.visible && ue > 0;
+          if (!s.visible) return;
+          s.position.set(xAt(ue) + U.chimney[0] * S - 0.15 * a, 0.09 + U.chimney[1] * S + 1.1 * a, TZ + 0.05 * Math.sin(i * 2.1)); s.scale.setScalar(0.2 + 0.6 * a); s.material.opacity = 0.85 * (1 - a);
+        });
+      };
+      return g;
     }
   };
   const roundRect = (x, X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
@@ -13058,7 +13441,7 @@ const Buddy3D = (() => {
     v.canvas.addEventListener('pointercancel', () => { down = false; });
   }
   const TRICK_MS = { bounce: 1000, twirl: 950, wiggle: 1300, jelly: 1000, flip: 950, tornado: 1500, freeze: 2000, wigglejump: 1300, handstand: 2300, boo: 2900, ants: 4000, tumble: 2400, handjump: 2800, treepose: 3600, invisible: 3400, grumble: 3300, gallop: 3600, airplane: 5600, rocket: 8000,
-    saucer: 6000, herofly: 5200, trexroar: 4600, racecar: 5600, firetruck: 6800, submarine: 6400, train: 6600, bat: 6000, bunnyhop: 5200, leaf: 6400, grasshopper: 8000 };
+    saucer: 6000, herofly: 5200, trexroar: 4600, racecar: 5600, firetruck: 6800, submarine: 6400, train: 6600, bat: 6000, bunnyhop: 5200, leaf: 6400, grasshopper: 8000, monstertruck: 7000 };
   /* tricks that bring props of their own (trickFx) */
   const PROP_TRICKS = ['boo', 'ants', 'treepose', 'invisible', 'grumble', 'gallop', 'airplane', 'rocket', 'herofly', 'bunnyhop'].concat(TOY_TRICKS);
   const tmpC = T ? new T.Color() : null;
@@ -15344,7 +15727,9 @@ const Sfx = (() => {
         bat: ['Squeak squeak!', 1300, { pitch: 1.8, rate: 1.15 }], bunnyhop: ['Yum, yum, yum, yum, yum!', 2600, { rate: 1.05 }],
         /* Andi's November 24 tricks: the leaf says "Falling leaf!" and "Whee!" as it falls; the buddy asks "Do you want to
            turn into a grasshopper?" and answers "Sure!" (Andi's words) */
-        leaf: [['Falling leaf!', 450], ['Whee!', 2050, { pitch: 1.3 }]], grasshopper: [['Do you want to turn into a grasshopper?', 150, { rate: 1.1 }], ['Sure!', 2500, { pitch: 1.4 }]] }[trick];
+        leaf: [['Falling leaf!', 450], ['Whee!', 2050, { pitch: 1.3 }]], grasshopper: [['Do you want to turn into a grasshopper?', 150, { rate: 1.1 }], ['Sure!', 2500, { pitch: 1.4 }]],
+        /* Andi's December 19 trick: the monster truck says its name, and "Crunch!" as it rolls over the little cars */
+        monstertruck: [['Monster truck!', 450, { pitch: 0.8 }], ['Crunch!', 3150, { pitch: 0.7, rate: 0.9 }]] }[trick];
       if (w) (Array.isArray(w[0]) ? w : [w]).forEach((x) => setTimeout(() => Speech.say(x[0], x[2]), (delay || 0) + x[1]));
     },
     /* Monster grumble: two grumbles while it crouches and shakes, then a big ROAR (timed to the trick). Pitched
@@ -15496,6 +15881,22 @@ const Sfx = (() => {
         bloop(d + 2.0, 420); zip(d + 2.3, 600, 1300);
         for (let i = 0; i < 5; i++) { const t = d + 2.62 + i * 0.374; noise(t, 0.09, { type: 'highpass', freq: 2600, vol: 0.12, attack: 0.002 }); noise(t + 0.05, 0.07, { type: 'bandpass', freq: 1700, q: 1.2, vol: 0.08, attack: 0.002 }); }
         note(330, d + 4.47, 0.3, { type: 'sine', vol: 0.1, to: 780 }); api.sparkle(d + 4.6);
+      },
+      /* Monster truck (Andi's December 19 trick): a poof, two revs, it roars off and comes roaring back, a crunch and a
+         thump as it squashes each of the three little cars, a rev for the wheelie, a whoosh for the flip, a big thump as
+         it lands, two toots of its horn and a poof back (all pitched for the iPad's small speaker) */
+      monstertruck(d) {
+        poof(d + 0.46); api.sparkle(d + 0.52);
+        engine(d + 0.92, 0.3, { f0: 130, f1: 280, vol: 0.13, attack: 0.05, release: 0.12, rate: 30 }); engine(d + 1.24, 0.3, { f0: 140, f1: 320, vol: 0.13, attack: 0.05, release: 0.12, rate: 30 });
+        engine(d + 1.6, 0.85, { f0: 160, f1: 430, vol: 0.16, attack: 0.05, release: 0.4, rate: 36 });
+        engine(d + 2.6, 0.55, { f0: 410, f1: 200, vol: 0.15, attack: 0.4, release: 0.1, rate: 36 }); engine(d + 3.1, 1.0, { f0: 180, f1: 180, vol: 0.07, attack: 0.1, release: 0.2, rate: 26 });
+        [3.19, 3.38, 3.57].forEach((t) => { noise(d + t, 0.16, { type: 'bandpass', freq: 1400, q: 0.8, vol: 0.17, attack: 0.003 }); noise(d + t + 0.02, 0.1, { type: 'highpass', freq: 3000, vol: 0.1, attack: 0.002 }); api.thud(d + t); });
+        engine(d + 4.1, 0.5, { f0: 210, f1: 480, vol: 0.13, attack: 0.05, release: 0.2, rate: 44 });
+        noise(d + 4.66, 0.8, { freq: 500, to: 2400, q: 0.7, vol: 0.07, attack: 0.15 });
+        drum(d + 5.54, true); api.thud(d + 5.54); noise(d + 5.54, 0.14, { type: 'bandpass', freq: 1100, q: 0.8, vol: 0.12, attack: 0.003 });
+        noise(d + 5.62, 0.3, { freq: 1300, to: 500, vol: 0.06, attack: 0.02 });
+        [5.88, 6.06].forEach((t) => { note(440, d + t, 0.12, { type: 'square', vol: 0.035 }); note(554, d + t, 0.12, { type: 'square', vol: 0.03 }); });
+        poof(d + 6.27); api.sparkle(d + 6.34);
       }
     },
     get muted() { return muted; },
@@ -21618,7 +22019,7 @@ function viewShop() {
       : '<span>' + need + ' more ' + ICON.star + ' to buy</span>' + (b.goal === tryIt.id ? '<span class="chip chip-ok">Saving for it ✓</span>' : '<button class="btn btn-glass btn-small" data-act="saveFor" data-id="' + tryIt.id + '">Save for it</button>')) +
       '<button class="btn-link" data-act="tryOff">Take it off</button></div>';
   } else if (slot === 'trick' && wornTrick) note = '<p class="muted try-hint">Tap ' + esc(b.name) + ' to see the ' + esc(wornTrick.name.toLowerCase()) + '!</p>';
-  else if (slot === 'treat') note = '<p class="muted try-hint">Food helps ' + esc(b.name) + ' grow. Fruit helps most!</p>';
+  else if (slot === 'treat') note = '<p class="muted try-hint">Food helps ' + esc(b.name) + ' grow. Fruit and vegetables help most!</p>';
   else if (slot === 'side') note = '<p class="muted try-hint">Two friends can come along. Tap a friend to bring it or send it home.</p>';
   else if (Buddy.goalOf(b)) note = goalHTML(b, l.id);
   const back = S.shopFrom === 'between' ? 'Back' : 'Home';
@@ -21682,7 +22083,7 @@ function buyNow(id) {
 function playFlatTrick(svgEl, trick) {
   const cls = 'do-' + (trick || 'hop');
   svgEl.classList.remove(cls); void svgEl.getBoundingClientRect(); svgEl.classList.add(cls);
-  setTimeout(() => svgEl.classList.remove(cls), { freeze: 2100, handstand: 2400, boo: 3000, ants: 4100, handjump: 2900, tumble: 2500, treepose: 3700, invisible: 3500, grumble: 3400, gallop: 3700, airplane: 5700, rocket: 8100, saucer: 6100, herofly: 5300, trexroar: 4700, racecar: 5700, firetruck: 6900, submarine: 6500, train: 6700, bat: 6100, bunnyhop: 5300, leaf: 6500, grasshopper: 8100 }[trick] || 1400);
+  setTimeout(() => svgEl.classList.remove(cls), { freeze: 2100, handstand: 2400, boo: 3000, ants: 4100, handjump: 2900, tumble: 2500, treepose: 3700, invisible: 3500, grumble: 3400, gallop: 3700, airplane: 5700, rocket: 8100, saucer: 6100, herofly: 5300, trexroar: 4700, racecar: 5700, firetruck: 6900, submarine: 6500, train: 6700, bat: 6100, bunnyhop: 5300, leaf: 6500, grasshopper: 8100, monstertruck: 7100 }[trick] || 1400);
 }
 function confirmBuy() {
   const id = S.overlay && S.overlay.id, l = Store.learner(S.shopKid);
