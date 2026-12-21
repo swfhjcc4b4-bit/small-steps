@@ -1,5 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261219151353";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261221222717";</script></head><body>
 <title>Small Steps | App</title>
+<meta name="claude:search" content="Small Steps is a daily practice app for young children: short math, reading and clock worksheets, a read-aloud step with a grown-up, and spelling lists. A child picks a subject, answers one question at a time, and earns stars to dress and feed a 3D cartoon buddy. Grown-ups get a Parents area with progress charts, level changes and settings. Bright cartoon style on a deep blue background; a Kumon-style worksheet and practice app.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: a twilight "toy box" world. A fixed animated backdrop; glass panels float on it;
@@ -17303,7 +17304,9 @@ window.CELESTINA_ASSETS = {
    For a child whose record has tutor: true (Parents → Settings → Celestina), she stands in a corner of the sheet,
    Fix it and results screens and talks in this device's own voice:
    - reads each question aloud as it comes up, with a greeting before the day's first sheet of a subject;
-   - asks again after a long wait ("No rush, AJ. Listen again: ...");
+   - reads a question once and then stays quiet until he answers: she never speaks up by herself after a wait (JB,
+     Dec 21, 2026; until then she said "No rush, AJ. Listen again: ..." and read the question again after 15 seconds
+     without an answer, and once more 20 seconds after that). The speaker button beside a question reads it again;
    - when a tap comes before he could have looked, she says "Not so fast! Look first, then tap." before the next
      question (at most twice a sheet);
    - in Fix it, on "Which is bigger?", she counts up to the bigger number while the numbers light up, then says
@@ -17332,7 +17335,6 @@ const Tutor = (() => {
   let portrait = null;                                  /* her portrait, once mounted; null on the fallback drawing */
   const now = { pose: 'idle', happy: false, talking: false };
   let q = [], busy = false, gen = 0, endTimer = 0, startTimer = 0, utter = null;
-  let waitT = 0, waitN = 0, askGen = 0;
   let nudgeNext = false, nudges = 0, lastNudge = -9;
   const word = (n) => (typeof MathCurriculum !== 'undefined' && MathCurriculum.WORDS && MathCurriculum.WORDS[n]) || String(n);
   const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -17635,26 +17637,21 @@ const Tutor = (() => {
   }
 
   /* ---------- the sheet ---------- */
-  function clearWait() { clearTimeout(waitT); waitT = 0; }
-  function armWait(p, my) {
-    clearWait(); waitN = 0;
-    const tick = () => {
-      if (my !== askGen || !active() || waitN >= 2) return;
-      waitN++;
-      say('No rush, ' + nameOf() + '. Listen again: ' + (p.say || 'look carefully.'), { pose: 'gentle', onend: () => { if (my === askGen) waitT = setTimeout(tick, 20000); } });
-    };
-    waitT = setTimeout(tick, 15000);
-  }
+  /* She reads a question once and then stays quiet until he answers (JB, Dec 21, 2026: "When a new problem comes on,
+     she waits a few seconds, and then she'll say something that is of totally no value whatsoever. Can you just get
+     rid of that part?"). Until that day she said "No rush, AJ. Listen again: ..." and read the question again after
+     15 seconds without an answer, and once more 20 seconds after that, on a sheet and in Fix it. Nothing here starts
+     a line by a timer any more: every line she says follows a new question, an answer, a tap on the speaker button
+     (which still reads the question again) or a tap on her. dev/tutor18.py fails if she speaks by herself after a
+     wait, so no such line comes back without JB's word. */
   function ask(p, force) {
-    clearWait();
     if (!p) return;
-    const my = ++askGen;
     if (force) stop();
     if (nudgeNext && !force) { nudgeNext = false; say('Not so fast! Look first, then tap.', { pose: 'slow' }); }
-    say(p.say || 'Look carefully.', { pose: 'point', onend: () => armWait(p, my) });
+    say(p.say || 'Look carefully.', { pose: 'point' });
   }
   function sheetStart(sh) {
-    stop(); clearWait(); nudges = 0; lastNudge = -9; nudgeNext = false;
+    stop(); nudges = 0; lastNudge = -9; nudgeNext = false;
     if (!sh || sh.trial || !on(sh.kid)) return;
     if (sh.kind === 'test') say('This is a level test, ' + nameOf(sh.kid) + '. Take your time!', { pose: 'thumbs' });
     else if (sh.dayNo === 1) {
@@ -17664,13 +17661,12 @@ const Tutor = (() => {
   }
   /* called the moment he answers: she stops reading, and a tap made before he could have looked earns a nudge */
   function answered(sh) {
-    askGen++; clearWait();
     const dt = Date.now() - sh.qAt;
     if (dt < 1200 && nudges < 2 && sh.idx - lastNudge > 1) { nudgeNext = true; nudges++; lastNudge = sh.idx; }
     stop();
   }
   function results(R) {
-    stop(); clearWait();
+    stop();
     const n = R.sh.problems.length, right = n - R.g.wrong;
     if (R.ev.pass) say((R.sh.kind === 'test' ? 'You passed the level test! ' : 'You passed! ') + right + ' out of ' + n + '! I knew you could do it!', { pose: 'cheer', happy: true });
     else if (R.g.wrong > 0) say('You got ' + right + ' out of ' + n + '. Let’s fix the ones we missed together.', { pose: 'gentle' });
@@ -17703,8 +17699,6 @@ const Tutor = (() => {
     if (p.kind === 'groups') return groupCount(p, again);
     const a = p.data.a, b = p.data.b, big = Math.max(a, b), small = Math.min(a, b);
     if (again) stop();
-    clearWait();
-    const my = ++askGen;
     say(again ? 'Let’s count together again.' : 'Let’s count together.', {
       pose: 'point', onstart: () => { strip(small, big); buttons().forEach((x) => x.classList.add('t-soft')); }
     });
@@ -17714,7 +17708,7 @@ const Tutor = (() => {
       const shownText = said.join(', ') + (i < big ? '…' : '');
       say(cap(word(i)), { pose: 'point', rate: 1.0, gap: 60, bubble: shownText, onstart: () => { light(i); if (i === a || i === b) glow(i, false); } });
     }
-    say('Which is bigger?', { pose: 'think', onend: () => armWait(p, my) });
+    say('Which is bigger?', { pose: 'think' });
   }
   /* "Which group has more?" (JB, Nov 8): she counts each group, the one shown first first, lighting each picture as
      she says its number and naming the group at the last one ("One, two, three crabs. One, two … seven
@@ -17724,8 +17718,6 @@ const Tutor = (() => {
   function groupCount(p, again) {
     const d = p.data, G = MathCurriculum;
     if (again) stop();
-    clearWait();
-    const my = ++askGen;
     say(again ? 'Let’s count together again.' : 'Let’s count together.', {
       pose: 'point', onstart: () => buttons().forEach((x) => { x.classList.add('t-soft'); x.querySelectorAll('.gx.on').forEach((g) => g.classList.remove('on')); })
     });
@@ -17738,22 +17730,20 @@ const Tutor = (() => {
         say(cap(w), { pose: 'point', rate: 1.0, gap: 60, bubble: shownText, onstart: () => lightPic(n, i) });
       }
     });
-    say('Which group has more?', { pose: 'think', onend: () => armWait(p, my) });
+    say('Which group has more?', { pose: 'think' });
   }
   function fixItem(force) {
     const F = S.fix, it = F && F.items[F.cur];
     if (!it) return;
     if (force) stop();
-    clearWait();
     if (isCompare(it.p)) return countHint(it.p, !!force);
-    const my = ++askGen;
     if (it.type === 'extra') say('One more like that one!', { pose: 'thumbs' });
     const hint = it.type === 'extra' ? '' : (typeof fixHintText === 'function' ? fixHintText(it) : '');
-    say(it.p.say || 'Try this one.', { pose: 'point', onend: hint ? null : () => armWait(it.p, my) });
-    if (hint) say(hint, { pose: 'think', onend: () => armWait(it.p, my) });
+    say(it.p.say || 'Try this one.', { pose: 'point' });
+    if (hint) say(hint, { pose: 'think' });
   }
   function fixRight(it) {
-    askGen++; clearWait(); stop();
+    stop();
     const p = it.p;
     const big = isCompare(p) ? Math.max(p.data.a, p.data.b) : 0;
     const line = isCompare(p) && p.kind === 'groups' ? 'Yes! The ' + MathCurriculum.thing(big === p.data.a ? p.data.ka : p.data.kb).many + ' have more. You fixed it!'
@@ -17793,7 +17783,7 @@ const Tutor = (() => {
     const act = active();
     document.body.classList.toggle('tutor-on', act);
     if (!act) {
-      if (shown) { shown = false; stop(); clearWait(); if (el) el.hidden = true; }
+      if (shown) { shown = false; stop(); if (el) el.hidden = true; }
       return;
     }
     mount();
@@ -22463,7 +22453,7 @@ function settingsHTML(l, E, t, subj) {
   const s = E.settingsOf(t);
   const speakRow = (subj === 'reading' ? '' : '<div class="field"><label for="f-speak">Read questions aloud</label><select id="f-speak" data-set="speak">' + opt('1', 'On', s.speak ? '1' : '0') + opt('0', 'Off', s.speak ? '1' : '0') + '</select></div>') +
     '<div class="field"><label for="f-tutor">Celestina, the tutor (all subjects)</label><select id="f-tutor" data-set="tutor">' + opt('1', 'On', Tutor.wants(l) ? '1' : '0') + opt('0', 'Off', Tutor.wants(l) ? '1' : '0') + '</select>' +
-      '<p class="help">For a child who can’t read yet (on to start for a pre-K child). She reads each question aloud in this device’s voice, asks again after a long wait, counts with the child on “Which is bigger?” in Fix it, and cheers. Scoring and passing don’t change.</p></div>';
+      '<p class="help">For a child who can’t read yet (on to start for a pre-K child). She reads each question aloud once in this device’s voice (the speaker button beside a question reads it again), counts with the child on “Which is bigger?” in Fix it, and cheers. Scoring and passing don’t change.</p></div>';
   return '<section class="glass panel"><h3>' + SUBJ[subj].name + ' settings for ' + esc(l.name) + '</h3><div class="form">' +
     '<div class="field"><label for="f-daily">Sheets per day</label><select id="f-daily" data-set="sheetsDay">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((v) => opt(v, v + (v === 1 ? ' sheet' : ' sheets'), E.sheetsPerDay(t))).join('') + '</select>' +
       '<p class="help">' + (subj === 'clock' ? 'Kumon has no clock program; 2 short sheets a day is plenty.' : 'Kumon’s instructor sets this. Kumon families report 5–10 sheets a subject a day, and Kumon suggests 10–15 minutes of focused work for young children.') + '</p></div>' +
