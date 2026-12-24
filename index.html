@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261224163731";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261224171611";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:search" content="Small Steps is a daily practice app for young children: short math, reading and clock worksheets, a read-aloud step with a grown-up, and spelling lists. A child picks a subject, answers one question at a time, and earns stars to dress and feed a 3D cartoon buddy. Grown-ups get a Parents area with progress charts, level changes and settings. Bright cartoon style on a deep blue background; a Kumon-style worksheet and practice app.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -6586,6 +6586,8 @@ const Buddy = (() => {
     { id: 'carpet', slot: 'ride', name: 'Magic carpet', price: 15 },
     /* Andi's November 20 knight's horse, for the knight */
     { id: 'horse', slot: 'ride', name: 'Knight\u2019s horse', price: 20 },
+    /* JB's December 24 go-kart: the race car of his racing set, a little race car the buddy sits in */
+    { id: 'gokart', slot: 'ride', name: 'Go-kart', price: 20 },
     { id: 'chick', slot: 'side', name: 'Little chick', price: 5 },
     { id: 'bee', slot: 'side', name: 'Bumblebee', price: 8 },
     { id: 'fishbowl', slot: 'side', name: 'Goldfish', price: 10 },
@@ -6651,6 +6653,9 @@ const Buddy = (() => {
     { id: 'whitegold', slot: 'paint', name: 'White with a gold belly', price: 8 },
     { id: 'ogdots', slot: 'paint', name: 'Orange with green spots', price: 5 },
     { id: 'firepaint', slot: 'paint', name: 'Fire with a blue belly', price: 12 },
+    /* JB's December 24 race suit: the closet has no shelf for clothes on the body, so it is a paint that dresses the
+       body in a racing suit and leaves the head as it is */
+    { id: 'racesuit', slot: 'paint', name: 'Race suit', price: 12 },
     { id: 'bounce', slot: 'trick', name: 'Bounce', price: 3 },
     { id: 'twirl', slot: 'trick', name: 'Twirl', price: 4 },
     { id: 'wiggle', slot: 'trick', name: 'Wiggle dance', price: 6 },
@@ -7494,7 +7499,20 @@ const Buddy = (() => {
         '<path d="M27 106 L37 110 L18 138 L11 133 Z" fill="#C3CAD8" stroke="#7E879C" stroke-width="1"/><circle cx="26" cy="113" r="1.6" fill="#FFC531"/>' +
         '<path d="M46 104 C42 94 47 84 57 82 C55 90 57 95 61 98 Z" fill="#E8453C"/>' +
         '<circle cx="37" cy="119" r="3.2" fill="#221D3E"/><circle cx="38" cy="118" r="1.1" fill="#FFFFFF"/>' +
-        '<path d="M18 143 Q44 166 66 172" stroke="#7A4A20" stroke-width="2" fill="none"/>' }
+        '<path d="M18 143 Q44 166 66 172" stroke="#7A4A20" stroke-width="2" fill="none"/>' },
+    /* JB's December 24 go-kart: a low red race kart seen from the side, its nose to the left. Behind the buddy: the wing
+       on its posts at the back, the far wheels and the steering wheel on its column. In front of the buddy, so that it
+       sits down into it: the hull with its white stripe and its gold star on a white disc, the dark wing at the nose,
+       the exhaust pipe, and the two near wheels with gold hubs. */
+    gokart: { lift: 8, vb: '6 150 190 64',
+      back: '<path d="M158 181 V166 M169 181 V166" stroke="#23252E" stroke-width="2.6"/><rect x="150" y="160.5" width="29" height="6" rx="2.5" fill="#E03131" stroke="#A8231C" stroke-width="1"/>' +
+        '<circle cx="56" cy="197" r="9" fill="#1B1C21"/><circle cx="143" cy="196" r="10" fill="#1B1C21"/>' +
+        '<path d="M40 186 L54 166" stroke="#C3CAD8" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="55.5" cy="164.5" rx="4" ry="8.5" fill="none" stroke="#23252E" stroke-width="3" transform="rotate(35 55.5 164.5)"/>',
+      front: '<rect x="12" y="198.5" width="24" height="4.2" rx="2" fill="#23252E"/>' +
+        '<path d="M20 198 Q20 190 31 187.5 L58 183.5 H158 Q170 183.5 171 193 V198 Q171 202 167 202 H25 Q20 202 20 198 Z" fill="#E03131" stroke="#A8231C" stroke-width="1.2"/>' +
+        '<path d="M38 193.2 H164" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="192.5" r="7" fill="#FFFFFF" stroke="#D5DAE5" stroke-width=".8"/><path d="' + starD(100, 192.7, 4.9) + '" fill="#FFC531" stroke="#C9930F" stroke-width=".5"/>' +
+        '<rect x="170" y="189" width="9" height="4" rx="1.6" fill="#C3CAD8" stroke="#8A93A8" stroke-width=".7"/>' +
+        '<circle cx="48" cy="199.4" r="10" fill="#26272D"/><circle cx="48" cy="199.4" r="4.2" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/><circle cx="150" cy="198.4" r="11" fill="#26272D"/><circle cx="150" cy="198.4" r="4.6" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/>' }
   };
   /* The same four for the shop, from the side, toes to the right (the flip flops from above): a pair, the one behind
      a little darker. */
@@ -7906,7 +7924,10 @@ const Buddy = (() => {
     whitegold: { def: 'gold', shade: '#C4C8D4', mantle: '#D8DBE4', belly: 'G', snout: '#FBF3DD', foot: 'G', spot: 'G' },
     ogdots: { belly: '#FFF1DC', foot: '#FFF1DC' },
     /* fire all over and a blue belly (the slug's foot, the robot's chest, the ladybug's spots) */
-    firepaint: { shade: '#9E2A12', mantle: '#7A1F0E', belly: '#2F7BEA', foot: '#2F7BEA', spot: '#2F7BEA' }
+    firepaint: { shade: '#9E2A12', mantle: '#7A1F0E', belly: '#2F7BEA', foot: '#2F7BEA', spot: '#2F7BEA' },
+    /* JB's December 24 race suit: a white front (the robot's chest panel), the dragon's snout as it was, the slug's
+       saddle deep red; the buddy's own color stays its color (its head shows it) */
+    racesuit: { belly: '#F7F8FB', snout: 'color-mix(in srgb, var(--bc) 26%, #fff)', mantle: '#A8231C' }
   };
   function paintVars(paint, type, pid) {
     const v = PAINT_VARS[paint];
@@ -7915,8 +7936,16 @@ const Buddy = (() => {
       (type === 'slug' && v.slugMouth ? ';--mouth:' + v.slugMouth : '');
   }
   const RP_DOT = '#2B5CC2', OG_DOT = '#1E9E55';
-  function paintDefs(id, paint, base) {
+  function paintDefs(id, paint, base, type) {
     switch (paint) {
+      /* the race suit, drawn once over the whole buddy: the buddy's own color down to its neck, then the suit: a collar
+         of checkered squares, red below it, and a white stripe down each side of the body */
+      case 'racesuit': {
+        const ny = (ANCHOR[type] || ANCHOR.dragon).neck[1] + (type === 'slug' ? -16 : 0), fb = FLAT_BELT[type] || FLAT_BELT.dragon, x0 = type ? fb[0] + 7 : 62, x1 = type ? fb[1] - 13 : 132;
+        return '<pattern id="' + id + '" width="200" height="220" patternUnits="userSpaceOnUse"><rect width="200" height="220" fill="' + (base || '#3D7BEA') + '"/><rect y="' + ny + '" width="200" height="' + (220 - ny) + '" fill="#E03131"/>' +
+          '<rect x="' + x0 + '" y="' + ny + '" width="6" height="220" fill="#F7F8FB"/><rect x="' + x1 + '" y="' + ny + '" width="6" height="220" fill="#F7F8FB"/>' +
+          '<rect y="' + ny + '" width="200" height="7" fill="#F7F8FB"/><path d="M0 ' + (ny + 1.75) + ' H200" stroke="#23252E" stroke-width="3.5" stroke-dasharray="3.5 3.5"/><path d="M0 ' + (ny + 5.25) + ' H200" stroke="#23252E" stroke-width="3.5" stroke-dasharray="3.5 3.5" stroke-dashoffset="3.5"/></pattern>';
+      }
       case 'dots': return '<pattern id="' + id + '" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + base + '"/><circle cx="5" cy="5" r="3.2" fill="#fff" fill-opacity=".85"/><circle cx="14" cy="14" r="3.2" fill="#fff" fill-opacity=".85"/></pattern>';
       case 'stripes': return '<pattern id="' + id + '" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="16" height="16" fill="' + base + '"/><rect width="7" height="16" fill="#fff" fill-opacity=".38"/></pattern>';
       case 'sparkle': return '<pattern id="' + id + '" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="' + base + '"/><circle cx="4" cy="6" r="1.4" fill="#fff"/><circle cx="16" cy="3" r="1" fill="#FFE48A"/><circle cx="11" cy="14" r="1.6" fill="#fff"/><circle cx="21" cy="18" r="1.1" fill="#FFE48A"/><circle cx="5" cy="20" r="1" fill="#fff"/></pattern>';
@@ -8204,7 +8233,7 @@ const Buddy = (() => {
     const pid = 'pt' + (++clipN);
     const pv = PAINT_VARS[paint] || null;
     let out = '<svg class="buddy-svg mood-' + (opts.mood || 'idle') + '" viewBox="0 0 200 220" style="--bc:' + (PAINT_BC[paint] || colorOf(b)) + paintVars(paint, type, pid) + '" aria-hidden="true"' + (trick ? ' data-trick="' + trick + '"' : '') + '>';
-    if (paint) out += '<defs>' + paintDefs(pid, pv && pv.def ? pv.def : paint, colorOf(b)) + '</defs>';
+    if (paint) out += '<defs>' + paintDefs(pid, pv && pv.def ? pv.def : paint, colorOf(b), type) + '</defs>';
     if (w.bg && BG[w.bg]) out += '<defs><clipPath id="' + id + '"><rect width="200" height="220" rx="26"/></clipPath></defs><g clip-path="url(#' + id + ')">' + BG[w.bg] + '</g>';
     else out += '<ellipse class="b-shadow" cx="100" cy="208" rx="62" ry="9"/>';
     if (stage.name === 'hero') out += SPARKLE;
@@ -8284,6 +8313,8 @@ const Buddy = (() => {
     if (it.slot === 'paint') {
       const pid = 'ip' + (++clipN);
       if (id === 'whitegold') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs>' + paintDefs(pid, 'gold') + '</defs><circle r="40" fill="' + PAINT_BC.whitegold + '" stroke="#C9CEDA" stroke-width="1.5"/><ellipse cx="0" cy="13" rx="23" ry="24" fill="url(#' + pid + ')"/><ellipse cx="-14" cy="-17" rx="13" ry="7" fill="#fff" opacity=".6" transform="rotate(-30 -14 -17)"/></svg>';
+      if (id === 'racesuit') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs><clipPath id="' + pid + '"><circle r="40"/></clipPath></defs><g clip-path="url(#' + pid + ')"><rect x="-50" y="-50" width="100" height="100" fill="#E03131"/><rect x="-31" y="-50" width="8" height="100" fill="#F7F8FB"/><rect x="23" y="-50" width="8" height="100" fill="#F7F8FB"/>' +
+        '<rect x="-50" y="-24" width="100" height="10" fill="#F7F8FB"/><path d="M-50 -21.5 H50" stroke="#23252E" stroke-width="5" stroke-dasharray="5 5"/><path d="M-50 -16.5 H50" stroke="#23252E" stroke-width="5" stroke-dasharray="5 5" stroke-dashoffset="5"/></g><circle r="40" fill="none" stroke="#A8231C" stroke-width="1.5"/><ellipse cx="-14" cy="-33" rx="11" ry="5" fill="#fff" opacity=".4" transform="rotate(-24 -14 -33)"/></svg>';
       if (id === 'firepaint') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs>' + paintDefs(pid, 'firepaint') + '</defs><circle r="40" fill="url(#' + pid + ')"/><ellipse cx="0" cy="13" rx="23" ry="24" fill="' + PAINT_VARS.firepaint.belly + '"/><ellipse cx="-14" cy="-17" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-30 -14 -17)"/></svg>';
       return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs>' + paintDefs(pid, id, color || '#3D7BEA') + '</defs><circle r="40" fill="url(#' + pid + ')"/><ellipse cx="-14" cy="-17" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-30 -14 -17)"/></svg>';
     }
@@ -8779,6 +8810,7 @@ const Buddy3D = (() => {
   function paintMat(paint, base, kind, fb) {
     const like = { roughness: fb.roughness, clearcoat: fb.clearcoat || 0, clearcoatRoughness: fb.clearcoatRoughness || 0.1, envMapIntensity: TUNE.env };
     if (paint === 'gold') return goldMat();
+    if (paint === 'racesuit') return suitMat('sphere', base, fb);
     if (SOLID_PAINT[paint]) return new T.MeshPhysicalMaterial(Object.assign(like, { color: lin(SOLID_PAINT[paint]), clearcoat: Math.max(like.clearcoat, 0.6) }));
     const map = tiled(paintTex(paint, base), paint === 'rainbow' ? 'none' : kind);
     const m = new T.MeshPhysicalMaterial(Object.assign(like, { color: 0xffffff, map }));
@@ -8789,6 +8821,40 @@ const Buddy3D = (() => {
     /* fire glows a little from inside: the brighter the flame, the more it glows */
     if (paint === 'firepaint') { m.emissive = new T.Color(0xffffff); m.emissiveMap = map; m.emissiveIntensity = 0.38; }
     return m;
+  }
+
+  /* JB's December 24 race suit (on the Paint shelf, since the closet has no shelf for clothes on the body): a racing
+     suit on the buddy's body, with its head (and the dragon's tail) left as they are. suitTex draws it for each kind of
+     body. On a ball ('sphere': the dragon's body and arms, the ladybug's body, the shop's ball) it is red with a white
+     stripe down each side and a collar of black and white checkered squares round the top. On the robot's square body
+     ('box') each side has a white stripe near each edge and the checkered squares along its top. On the slug ('tube'),
+     whose body and head are one piece, the suit runs from the tail up to a checkered collar under the head, with a
+     white stripe along each side, and from the collar up the slug keeps its own color (base). */
+  function suitTex(kind, base) {
+    return canvasTex('suit:' + kind + (kind === 'tube' ? ':' + base : ''), 512, 256, (x, w, h) => {
+      const WHITE = '#F7F8FB';
+      const checks = (X, Y, W, H, n, rows) => { x.fillStyle = WHITE; x.fillRect(X, Y, W, H); x.fillStyle = '#23252E'; const a = W / n, b = H / rows; for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) if ((i + j) % 2) x.fillRect(X + i * a, Y + j * b, a + 0.4, b + 0.4); };
+      x.fillStyle = '#E03131'; x.fillRect(0, 0, w, h);
+      x.fillStyle = WHITE;
+      if (kind === 'tube') {
+        /* across: from the tail to the top of the head; down: round the body */
+        const neck = w * SUIT_NECK;
+        [0.25, 0.75].forEach((v) => x.fillRect(0, h * v - 9, neck, 18));
+        checks(neck - 24, 0, 24, h, 2, 20);
+        x.fillStyle = base; x.fillRect(neck, 0, w - neck, h);
+      } else if (kind === 'box') {
+        x.fillRect(w * 0.07, 0, w * 0.06, h); x.fillRect(w * 0.87, 0, w * 0.06, h);
+        checks(0, 0, w, h * 0.14, 16, 2);
+      } else {
+        /* across: round the ball, its sides at 0 and at a half, its front at a quarter; down: from its top */
+        x.fillRect(0, 0, 13, h); x.fillRect(w - 13, 0, 13, h); x.fillRect(w / 2 - 13, 0, 26, h);
+        checks(0, h * 0.17, w, h * 0.11, 32, 2);
+      }
+    });
+  }
+  const SUIT_NECK = 0.6;
+  function suitMat(kind, base, fb) {
+    return new T.MeshPhysicalMaterial({ color: 0xffffff, map: suitTex(kind, base), roughness: fb.roughness, clearcoat: fb.clearcoat || 0, clearcoatRoughness: fb.clearcoatRoughness || 0.1, envMapIntensity: TUNE.env });
   }
 
   /* ---------- the four buddies ----------
@@ -8854,7 +8920,7 @@ const Buddy3D = (() => {
     [-1, 1].forEach((sx) => {
       const a = G([0.5 + sx * 0.14, 1.8, 0.12]);
       const tip = [sx * 0.14, 0.46, 0.12];
-      a.add(M(tube([[0, 0, 0], [sx * 0.05, 0.24, 0.05], tip], 0.05, 20, 10), skin));
+      a.add(M(tube([[0, 0, 0], [sx * 0.05, 0.24, 0.05], tip], 0.05, 20, 10), c.bare ? mat.gloss(c.body, { roughness: 0.2 }) : skin));   /* under a race suit the eye stalks keep the slug's own color */
       const e = eye(0.15); e.position.set(tip[0], tip[1], tip[2]); a.add(e); P.eyes.push(e);
       body.add(a); P.antennae.push(a);
     });
@@ -8874,10 +8940,12 @@ const Buddy3D = (() => {
   function buildDragon(c) {
     const body = new T.Group(), P = { eyes: [], wings: [] };
     const skin = c.skin('sphere', mat.vinyl(c.body, { roughness: 0.38 })), shade = mat.vinyl(c.shade, { roughness: 0.45 }), belly = c.bellyMat ? c.bellyMat() : mat.vinyl(c.belly, { roughness: 0.5, clearcoat: 0.3 });
+    /* under a race suit (c.bare) the head and the tail keep the buddy's own color */
+    const bare = c.bare ? mat.vinyl(c.body, { roughness: 0.38 }) : skin;
     body.add(M(sph(1, 48, 36), skin, [0, 0.7, 0], null, [0.64, 0.66, 0.58]));
     body.add(M(sph(1, 40, 30), belly, [0, 0.64, 0.33], null, [0.44, 0.5, 0.3]));
     const HC = [0, 1.8, 0.04], HR = 0.56;
-    body.add(M(sph(HR, 48, 36), skin, HC));
+    body.add(M(sph(HR, 48, 36), bare, HC));
     body.add(M(sph(1, 32, 24), c.snout ? mat.vinyl(c.snout, { roughness: 0.5, clearcoat: 0.3 }) : belly, [0, 1.58, 0.44], null, [0.33, 0.22, 0.27]));
     body.add(M(sph(1, 12, 10), mat.gloss(C.ink), [-0.1, 1.64, 0.7], null, [0.035, 0.026, 0.02]), M(sph(1, 12, 10), mat.gloss(C.ink), [0.1, 1.64, 0.7], null, [0.035, 0.026, 0.02]));
     body.add(smile([0, 1.58, 0.44], 0.27, 0, 1.53, 0.16, 0.045, 0.018, mat.gloss(C.ink)));
@@ -8895,7 +8963,7 @@ const Buddy3D = (() => {
     });
     const tailPts = [[0.22, 0.32, -0.46], [0.62, 0.26, -0.6], [0.98, 0.42, -0.45], [1.12, 0.74, -0.28]];
     const tail = G([0, 0, 0]);
-    tail.add(M(taper(tailPts, (u) => 0.2 * (1 - u) + 0.05, 48, 20), skin));
+    tail.add(M(taper(tailPts, (u) => 0.2 * (1 - u) + 0.05, 48, 20), bare));
     const tip = M(extrude(starShape(0.13, 0.06, 2), 0.04, 0.02), shade, [1.15, 0.86, -0.25], [0, -0.7, -0.35]);
     tail.add(tip); body.add(tail); P.tail = tail;
     [-1, 1].forEach((sx) => body.add(M(sph(1, 24, 18), skin, [sx * 0.6, 0.86, 0.22], [0, 0, sx * 0.62], [0.12, 0.21, 0.12])));
@@ -8906,7 +8974,7 @@ const Buddy3D = (() => {
   function buildRobot(c) {
     const body = new T.Group(), P = { eyes: [], antennae: [], glow: [] };
     const shell = c.skin('box', mat.vinyl(c.body, { roughness: 0.3, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.1 })), shade = mat.vinyl(c.shade, { roughness: 0.35, metalness: 0.2 });
-    body.add(M(rbox(1.1, 0.92, 0.85, 0.22, 22), shell, [0, 1.9, 0]));
+    body.add(M(rbox(1.1, 0.92, 0.85, 0.22, 22), c.bare ? mat.vinyl(c.body, { roughness: 0.3, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.1 }) : shell, [0, 1.9, 0]));
     body.add(M(rbox(0.86, 0.6, 0.08, 0.12, 14), mat.gloss(C.screen, { roughness: 0.08 }), [0, 1.9, 0.41]));
     [-1, 1].forEach((sx) => {
       const e = G([sx * 0.19, 1.95, 0.462]);
@@ -9848,6 +9916,42 @@ const Buddy3D = (() => {
       R.g.userData.wave = { geo, base: Float32Array.from(geo.attributes.position.array) };
       const gold = mat.satin('#FFC531', { roughness: 0.5 });
       [-1, 1].forEach((k) => [-0.3, -0.1, 0.1, 0.3].forEach((x) => R.along.add(M(new T.CylinderGeometry(0.008, 0.014, 0.07, 6), gold, [x, 0.28, k * (L / 2 + 0.035)], [Math.PI / 2 * k, 0, 0]))));
+      return R.g;
+    },
+    /* JB's December 24 go-kart (the "race car" of his racing set; the Race car on the Tricks shelf is the buddy turning
+       into one): a low red race kart under the buddy, seen from the side, its nose to the buddy's left (-x). A long hull
+       that the buddy sits down into, with a white stripe and a gold star on a white disc on each side; a rounded nose
+       with a dark wing in front of it; a red wing on two posts at the back; a steering wheel on its column in front of
+       the buddy; two exhaust pipes; and four fat black wheels with gold hubs, the back ones bigger. It stands on the
+       ground, and a flying buddy sits in it with its boosters off (JB's Nov 17 rule for rides). A toy kart of the
+       app's own: no real team's or maker's name, colors or look. */
+    gokart: (type) => {
+      const R = rideHolder(type, 0.2), K = R.along, KL = Math.min(2.3, R.L * 1.12), hz = KL / 2, HW = 0.5;
+      const red = mat.vinyl('#E03131', { roughness: 0.3, clearcoat: 0.7 }), deep = mat.vinyl('#A8231C', { roughness: 0.35, clearcoat: 0.5 }), white = mat.gloss('#F7F8FB', { roughness: 0.3 });
+      const dark = mat.satin('#23252E', { roughness: 0.6 }), tyre = mat.satin('#26272D', { roughness: 0.85 }), gold = mat.metal(C.gold, { roughness: 0.25 }), steel = mat.metal('#C3CAD8', { roughness: 0.25 });
+      K.add(M(rbox(HW * 2, 0.26, KL * 0.76, 0.09, 5), red, [0, 0.29, 0.05]));
+      K.add(M(sph(1, 32, 20), red, [0, 0.25, -hz * 0.7], null, [HW * 0.74, 0.13, hz * 0.3]));
+      K.add(M(rbox(HW * 2.5, 0.04, 0.2, 0.015, 3), dark, [0, 0.11, -hz + 0.04]));
+      [-1, 1].forEach((sx) => {
+        K.add(M(rbox(0.035, 0.12, 0.22, 0.012, 2), red, [sx * HW * 1.25, 0.15, -hz + 0.04]));
+        K.add(M(rbox(0.04, 0.3, 0.05, 0.012, 2), dark, [sx * HW * 0.6, 0.5, hz - 0.06]));
+        K.add(M(rbox(0.035, 0.14, 0.26, 0.012, 2), deep, [sx * HW * 1.15, 0.66, hz - 0.04]));
+        K.add(M(rbox(0.012, 0.045, KL * 0.6, 0.005, 2), white, [sx * (HW + 0.004), 0.24, 0.05]));
+        const disc = G([sx * (HW + 0.012), 0.31, 0.02], [0, sx * Math.PI / 2, 0]);
+        disc.add(M(new T.CircleGeometry(0.1, 28), white), M(new T.ShapeGeometry(starShape(0.066, 0.028)), gold, [0, 0, 0.003]));
+        K.add(disc);
+        K.add(M(new T.CylinderGeometry(0.04, 0.034, 0.2, 12), steel, [sx * 0.16, 0.3, hz - 0.08], [Math.PI / 2, 0, 0]));
+      });
+      K.add(M(rbox(HW * 2.3, 0.045, 0.24, 0.015, 3), red, [0, 0.66, hz - 0.04]));
+      /* the steering wheel: its column leans back from the nose toward the buddy */
+      const col = G([0, 0.4, -hz * 0.86], [0.7, 0, 0]), wheel = G([0, 0.36, 0], [Math.PI / 2, 0, 0]);
+      col.add(M(new T.CylinderGeometry(0.022, 0.022, 0.36, 10), steel, [0, 0.18, 0]));
+      wheel.add(M(new T.TorusGeometry(0.13, 0.026, 10, 32), dark), M(new T.CylinderGeometry(0.036, 0.036, 0.03, 16), gold, null, [Math.PI / 2, 0, 0]));
+      [0, Math.PI, -Math.PI / 2].forEach((a) => wheel.add(M(rbox(0.11, 0.024, 0.018, 0.006, 2), dark, [Math.cos(a) * 0.065, Math.sin(a) * 0.065, 0], [0, 0, a])));
+      col.add(wheel); K.add(col);
+      const wheels = [];
+      [[-(hz - 0.44), 0.2], [hz - 0.4, 0.235]].forEach((q) => [-1, 1].forEach((sx) => { const w = rideWheel(q[1], 0.2, tyre, gold, [sx * (HW + 0.14), q[1], q[0]]); K.add(w); wheels.push(w); }));
+      R.g.userData.wheels = wheels; R.g.userData.steer = wheel;
       return R.g;
     },
     /* Andi's November 20 knight's horse: a white toy horse under the buddy, seen from the side, its head to the buddy's
@@ -13895,6 +13999,9 @@ const Buddy3D = (() => {
     if (parts.gold) c.bellyMat = goldMat;
     if (parts.belly) c.bellyMat = () => mat.vinyl(parts.belly, { roughness: 0.42, clearcoat: 0.4 });
     if (paint) c.skin = (kind, fb) => paintMat(paint, base, kind, fb);
+    /* the race suit: on the body only; the belly (the robot's chest panel) white, the dragon's snout as it was, the
+       slug's saddle deep red */
+    if (w.paint === 'racesuit') { c.snout = c.snout || c.belly; c.belly = '#F7F8FB'; c.mantle = '#A8231C'; c.bare = true; c.skin = (kind, fb) => suitMat(kind, base, fb); }
     const made = (type === 'slug' ? buildSlug : type === 'dragon' ? buildDragon : type === 'robot' ? buildRobot : buildLadybug)(c);
     const body = made.body, P = made.P;
     P.body = body; P.flames = []; P.beeWings = []; P.flap = []; P.trick = w.trick || ''; P.base = base; P.paint = w.paint || '';
@@ -14658,7 +14765,7 @@ const Buddy3D = (() => {
     else if (it.slot === 'eyes') obj = EYES[id](0.21);
     else if (it.slot === 'neck') obj = NECK[id](0.28);
     else if (it.slot === 'waist') obj = BELT3[id] ? BELT3[id]('dragon') : null;
-    else if (it.slot === 'ride') { obj = RIDE3[id] ? RIDE3[id]('ladybug') : null; turn = id === 'horse' ? 0.35 : -0.6; tilt = id === 'horse' ? 0.12 : 0.42; }
+    else if (it.slot === 'ride') { obj = RIDE3[id] ? RIDE3[id]('ladybug') : null; turn = id === 'horse' ? 0.35 : id === 'gokart' ? 0.5 : -0.6; tilt = id === 'horse' ? 0.12 : id === 'gokart' ? 0.3 : 0.42; }
     else if (it.slot === 'back') { obj = id === 'cape' || id === 'wizardcloak' ? cape(ANCHOR.ladybug, id) : BACK[id](true); turn = id === 'balloons' || id === 'raceflag' ? 0.3 : id === 'tank' ? Math.PI + 0.75 : id === 'backpumpkin' ? Math.PI - 0.3 : Math.PI - 0.55; }
     else if (it.slot === 'feet') {
       /* boots are shown as the robot wears them, shaft and all; flippers, skis, flip flops and bakya as on the ladybug */
