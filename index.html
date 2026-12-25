@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261224171611";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261225175059";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:search" content="Small Steps is a daily practice app for young children: short math, reading and clock worksheets, a read-aloud step with a grown-up, and spelling lists. A child picks a subject, answers one question at a time, and earns stars to dress and feed a 3D cartoon buddy. Grown-ups get a Parents area with progress charts, level changes and settings. Bright cartoon style on a deep blue background; a Kumon-style worksheet and practice app.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -5370,6 +5370,11 @@ const TimeCurriculum = (() => {
   }
 
   /* ---------- Worked examples, shown before the first sheet of each new level ---------- */
+  /* since: the day an example was changed so that it teaches the level another way. A child who saw the old one
+     before that day is shown the new one once more, before the next sheet on that level (ui-steps.js exSeen).
+     3.7 changed on Dec 14, 2026. 3.5, 4.2 and 4.3 changed with JB's clock plan of Dec 6, 2026 and were given their
+     day only on Dec 25, 2026, when Andi came to 4.2 with the old example of Dec 5 on her record and would have gone
+     straight in. test-examples.js fails on an example that changes without a later day. */
   const SHOW_FIRST = 'Show it first on a real clock if you have one, then let your child try.';
   const EX = {
     cDay: { show: { type: 'big', text: '🌅  ☀️  🌙' }, steps: ['Morning is when the sun comes up and we eat breakfast.', 'Afternoon is after lunch.', 'Night is when it is dark and we go to sleep.'], parent: SHOW_FIRST },
@@ -5393,15 +5398,15 @@ const TimeCurriculum = (() => {
     sameHour: { show: { type: 'two', from: 115, to: 145 }, steps: ['At 1:15 the long hand is on the 3. At 1:45 it is on the 9.', 'Count by 5s for each number it moves past: 5, 10, 15, 20, 25, 30.', 'From 1:15 to 1:45 is 30 minutes.'] },
     toHour: { show: { type: 'two', from: 115, to: 200 }, steps: ['At 1:15 the long hand is on the 3.', 'To get to 2:00, it moves round to the 12.', 'Count by 5s for each number it passes: 5, 10, 15, 20, 25, 30, 35, 40, 45.', 'From 1:15 to 2:00 is 45 minutes.'] },
     /* counting the long hand's jumps by 5s, past the 12 as anywhere else: no adding (JB, Dec 6, 2026) */
-    acrossUnder: { show: { type: 'two', from: 140, to: 210 }, steps: ['At 1:40 the long hand is on the 8. At 2:10 it is on the 2.', 'Count by 5s for each number it moves past, all the way round past the 12: 5, 10, 15, 20, 25, 30.', 'From 1:40 to 2:10 is 30 minutes.'] },
+    acrossUnder: { since: '2026-12-06', show: { type: 'two', from: 140, to: 210 }, steps: ['At 1:40 the long hand is on the 8. At 2:10 it is on the 2.', 'Count by 5s for each number it moves past, all the way round past the 12: 5, 10, 15, 20, 25, 30.', 'From 1:40 to 2:10 is 30 minutes.'] },
     hourLater: { show: { type: 'two', from: 225, to: 325, labels: ['Start', '1 hour later'] }, steps: ['In 1 hour, the long hand goes all the way round and comes back to the same place: the 5.', 'The short hand moves on one number, so the hour goes from 2 to 3.', '1 hour after 2:25 is 3:25.'] },
     /* the turning clock, and not read out loud (JB, Dec 14, 2026: "Just the voice off for this") */
     hourCompare: { quiet: true, since: '2026-12-14', show: { type: 'turn', from: 225, to: 350 }, steps: ['Turn the long hand of the middle clock from the start, 2:25. The part it goes round fills in blue.', 'All the way round, back to the 5, is 1 hour: at 3:25 the circle is full.', 'It keeps going to the end, 3:50, and green fills in: more than 1 hour. A piece still empty is less than 1 hour. Just full is exactly 1 hour.'] },
     hourThen: { show: { type: 'three', from: 225, mid: 325, to: 350, after: '25 minutes' }, steps: ['From 2:25 to 3:25 is 1 hour.', 'Then count by 5s for each number the long hand moves past, from 3:25 to 3:50: 5, 10, 15, 20, 25.', 'From 2:25 to 3:50 is 1 hour and 25 minutes.'] },
     hoursMins: { show: { type: 'three', from: 140, mid: 240, to: 310, after: '30 minutes' }, steps: ['Find 1 hour after the start: 1 hour after 1:40 is 2:40.', 'The end, 3:10, comes after 2:40, so write 1 hour.', 'Count by 5s from 2:40 to 3:10, round past the 12: 5, 10, 15, 20, 25, 30. Write 30 minutes.', 'If the end came before 1 hour later, you would write 0 hours and count the minutes from the start.'] },
     hrToMin: { show: { type: 'big', text: '1 hour and 25 minutes' }, steps: ['1 hour is 60 minutes: the long hand goes all the way round once.', 'Then count on by 5s for the 25 minutes, starting after 60: 65, 70, 75, 80, 85.', '1 hour and 25 minutes is 85 minutes.'] },
-    hourPlus: { show: { type: 'three', from: 115, mid: 215, to: 245, after: '30 minutes' }, steps: ['From 1:15 to 2:15 is 1 hour: 60 minutes.', 'From 2:15 to 2:45 the long hand moves 30 minutes. Count on by 5s from 60: 65, 70, 75, 80, 85, 90.', 'From 1:15 to 2:45 is 90 minutes.'] },
-    interval: { show: { type: 'two', from: 500, to: 620 }, steps: ['From 5:00 to 6:00 is 1 hour: 60 minutes.', 'From 6:00 to 6:20 is 20 more. Count on by 5s from 60: 65, 70, 75, 80.', 'From 5:00 to 6:20 is 80 minutes.', 'When the end comes before 1 hour later, just count the minutes by 5s.'] }
+    hourPlus: { since: '2026-12-06', show: { type: 'three', from: 115, mid: 215, to: 245, after: '30 minutes' }, steps: ['From 1:15 to 2:15 is 1 hour: 60 minutes.', 'From 2:15 to 2:45 the long hand moves 30 minutes. Count on by 5s from 60: 65, 70, 75, 80, 85, 90.', 'From 1:15 to 2:45 is 90 minutes.'] },
+    interval: { since: '2026-12-06', show: { type: 'two', from: 500, to: 620 }, steps: ['From 5:00 to 6:00 is 1 hour: 60 minutes.', 'From 6:00 to 6:20 is 20 more. Count on by 5s from 60: 65, 70, 75, 80.', 'From 5:00 to 6:20 is 80 minutes.', 'When the end comes before 1 hour later, just count the minutes by 5s.'] }
   };
   function example(levelId) {
     const lv = LEVELS.find((l) => l.id === levelId), e = EX[levelId];
