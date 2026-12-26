@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261226162227";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261226175358";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:search" content="Small Steps is a daily practice app for young children: short math, reading and clock worksheets, a read-aloud step with a grown-up, and spelling lists. A child picks a subject, answers one question at a time, and earns stars to dress and feed a 3D cartoon buddy. Grown-ups get a Parents area with progress charts, level changes and settings. Bright cartoon style on a deep blue background; a Kumon-style worksheet and practice app.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -23113,9 +23113,14 @@ function confirmBuy() {
    two-digit number from 11 to 19, such as 84 ÷ 7 = 12 (JB, Nov 17, 2026: "Change the parent questions to division.
    Andi is catching onto the multiplication problems."): the × question it replaces (6 to 9 times 6 to 9) was one of
    16 facts Andi was learning, and a two-digit answer cannot be found by trying 6, 7, 8 and 9. A wrong answer brings
-   a new question. */
-function gateQ() {
-  const d = 3 + Math.floor(Math.random() * 7), ans = 11 + Math.floor(Math.random() * 9);
+   a new question, never the one just asked: gateQ(asked) picks among the 62 other questions. (Until Dec 26, 2026 it
+   picked among all 63, so about one wrong answer in 63 brought the same question back under "Not quite. Here is
+   another one."; the full set of tests caught it that day, on "78 ÷ 6" after a wrong answer to "78 ÷ 6".) */
+function gateQ(asked) {
+  const KINDS = 63;                                       /* 7 divisors (3 to 9) times 9 answers (11 to 19) */
+  const was = asked && Number.isInteger(asked.d) && Number.isInteger(asked.ans) ? (asked.d - 3) * 9 + (asked.ans - 11) : -1;
+  const i = was >= 0 && was < KINDS ? (was + 1 + Math.floor(Math.random() * (KINDS - 1))) % KINDS : Math.floor(Math.random() * KINDS);
+  const d = 3 + Math.floor(i / 9), ans = 11 + (i % 9);
   return { n: d * ans, d, ans };
 }
 function openGate(then, why) {
@@ -23129,7 +23134,7 @@ function gateKey(k) {
   if (k === 'back') o.input = o.input.slice(0, -1);
   else if (k === 'ok') {
     if (parseInt(o.input, 10) === o.ans) { const then = o.then; S.overlay = null; then(); return; }
-    Object.assign(o, gateQ()); o.input = ''; o.msg = 'Not quite. Here is another one.';
+    Object.assign(o, gateQ(o)); o.input = ''; o.msg = 'Not quite. Here is another one.';
   } else if (/^\d$/.test(k) && o.input.length < 3) o.input += k;
   render();
 }
