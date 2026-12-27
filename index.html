@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261226175358";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261227154124";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:search" content="Small Steps is a daily practice app for young children: short math, reading and clock worksheets, a read-aloud step with a grown-up, and spelling lists. A child picks a subject, answers one question at a time, and earns stars to dress and feed a 3D cartoon buddy. Grown-ups get a Parents area with progress charts, level changes and settings. Bright cartoon style on a deep blue background; a Kumon-style worksheet and practice app.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1290,7 +1290,7 @@ details.more[open] > summary h3::after { content: " −"; }
 @keyframes carpetFloat { 0%, 100% { transform: translateY(0) skewX(0deg); } 25% { transform: translateY(-1.5px) skewX(2deg); } 50% { transform: translateY(-3px) skewX(0deg); } 75% { transform: translateY(-1.5px) skewX(-2deg); } }
 @media (prefers-reduced-motion: reduce) { .buddy-svg .b-hover, .buddy-svg .b-ride-bob, .buddy-svg .b-hoverglow, .buddy-svg .b-carpet { animation: none !important; } }
 /* Andi's November 20 knight's horse: its tail swishes */
-.buddy-svg .b-horsetail { animation: tailSwish 2.8s ease-in-out infinite; transform-origin: 154px 176px; }
+.buddy-svg .b-horsetail { animation: tailSwish 2.8s ease-in-out infinite; transform-origin: 17px 154px; }
 @keyframes tailSwish { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(9deg); } }
 @media (prefers-reduced-motion: reduce) { .buddy-svg .b-horsetail { animation: none !important; } }
 /* ---------- worked examples ---------- */
@@ -6593,6 +6593,14 @@ const Buddy = (() => {
     { id: 'horse', slot: 'ride', name: 'Knight\u2019s horse', price: 20 },
     /* JB's December 24 go-kart: the race car of his racing set, a little race car the buddy sits in */
     { id: 'gokart', slot: 'ride', name: 'Go-kart', price: 20 },
+    /* Andi's December 27 rides (JB, Dec 27, 2026: "Andi wants to add to the rides: a train, a helicopter, a submarine, a
+       monster truck ... they need to be inside the rides, not standing on top of it"): the buddy sits inside each one.
+       The shop already has a Train, a Submarine and a Monster truck on the Tricks shelf (the buddy turns into one), so
+       these three have names of their own. */
+    { id: 'choochoo', slot: 'ride', name: 'Choo-choo train', price: 20 },
+    { id: 'helicopter', slot: 'ride', name: 'Helicopter', price: 20 },
+    { id: 'minisub', slot: 'ride', name: 'Mini submarine', price: 20 },
+    { id: 'bigtruck', slot: 'ride', name: 'Monster truck ride', price: 20 },
     { id: 'chick', slot: 'side', name: 'Little chick', price: 5 },
     { id: 'bee', slot: 'side', name: 'Bumblebee', price: 8 },
     { id: 'fishbowl', slot: 'side', name: 'Goldfish', price: 10 },
@@ -7463,6 +7471,15 @@ const Buddy = (() => {
     ? { a0: 110, a1: 184, body: 'M15 203 Q10 203 10 197 V186 Q10 177 20 174 L90 146 Q103 136 108 150 Q110 156 110 162 H184 Q189 163 191 170 L194 192 Q196 198 192 201 Q190 203 186 203 Z' }
     : { a0: 60, a1: 146, body: 'M17 203 Q13 203 13 197 V188 Q13 180 22 177 L38 166 Q47 152 56 156 Q59 158 60 162 H146 Q153 161 158 166 L188 190 Q195 195 192 200 Q190 203 185 203 Z' });
   const rideArt = (R, part, type) => (typeof R[part] === 'function' ? R[part](type) : R[part] || '');
+  /* The flat rides of December 27, 2026 that the buddy sits in (JB: "they need to be inside the rides, not standing on
+     top of it"), and the knight's horse, which it now sits on: each is drawn in two layers like the flat go-kart, behind
+     the buddy (the far wheels or legs, the dark inside of the open seat, what stands behind the buddy) and in front of
+     it (the near side, which covers the buddy up to its middle). tubSeat: the dark inside of the open seat; tubRim: its
+     padded rim, in front; both for the buddy's seat in the go-kart (kartFlat: a0 to a1). up(d, art): the art drawn d
+     higher, for a ride whose body is up off the ground. */
+  const tubSeat = (K) => '<ellipse cx="' + ((K.a0 + K.a1) / 2) + '" cy="162.5" rx="' + ((K.a1 - K.a0) / 2 + 1) + '" ry="5.5" fill="#15161B"/>';
+  const tubRim = (K, c) => '<path d="M' + (K.a0 - 1) + ' 162.5 H' + (K.a1 + 1) + '" stroke="' + (c || '#23252E') + '" stroke-width="4.5" stroke-linecap="round"/>';
+  const up = (d, art) => '<g transform="translate(0 -' + d + ')">' + art + '</g>';
   const RIDE = {
     skateboard: { lift: 12, vb: '30 176 140 40',
       back: '<path d="M52 194 H148 Q156 194 159 188 L162 189.5 Q159 199.5 148 199.5 H52 Q41 199.5 38 189.5 L41 188 Q44 194 52 194 Z" fill="#2F6FE4" stroke="#1D4FB8" stroke-width="1.2"/>' +
@@ -7492,25 +7509,36 @@ const Buddy = (() => {
         '<path d="M44 192.6 Q72 189.6 100 192.6 T156 192.6" stroke="#FF8A3D" stroke-width="1.6" fill="none"/>' +
         [70, 100, 130].map((x) => '<path d="M' + x + ' ' + (x === 100 ? 189.6 : 190.6) + ' l3 3 -3 3 -3 -3 Z" fill="#FFC531"/>').join('') +
         [[36, 188, -1], [34, 198, -1], [164, 188, 1], [166, 198, 1]].map((q) => '<path d="M' + q[0] + ' ' + q[1] + ' l' + (q[2] * 5) + ' 1.5" stroke="#FFC531" stroke-width="1.6" stroke-linecap="round"/><circle cx="' + (q[0] + q[2] * 5.5) + '" cy="' + (q[1] + 1.8) + '" r="1.6" fill="#FFC531"/>').join('') + '</g>' },
-    /* Andi's November 20 knight's horse: a white toy horse seen from the side, its head to the buddy's left, in a red
-       blanket with a gold edge, a steel plate down its face with a red plume, a saddle under the buddy, a gray mane
-       and a tail that swishes (11-buddy.css) */
-    horse: { lift: 34, vb: '2 90 186 126',
-      back: '<g class="b-horsetail"><path d="M152 172 C168 164 182 180 180 204 C173 194 166 188 154 186 Z" fill="#B8BECC"/><path d="M158 176 C168 179 174 188 174 198" stroke="#9AA2B4" stroke-width="1.2" fill="none"/></g>' +
-        [58, 74, 126, 142].map((x, i) => '<rect x="' + (x - 5) + '" y="184" width="10" height="26" rx="4.5" fill="' + (i % 2 ? '#F2EFEA' : '#E2DED6') + '"/><rect x="' + (x - 5.5) + '" y="205.5" width="11" height="6.5" rx="2" fill="#5E6478"/>').join('') +
-        '<path d="M44 186 C34 170 26 150 24 128 L46 122 C48 142 54 160 66 174 Z" fill="#F2EFEA"/>' +
-        '<path d="M46 122 C52 140 58 156 70 170 L64 176 C52 162 44 144 40 124 Z" fill="#B8BECC"/>' +
-        '<ellipse cx="100" cy="179" rx="57" ry="16" fill="#F2EFEA" stroke="#CFCABD" stroke-width="1.2"/>' +
-        '<path d="M50 172 Q100 165 150 172 L155 194 Q100 204 45 194 Z" fill="#D62828"/><path d="M45 194 Q100 204 155 194" stroke="#FFC531" stroke-width="3" fill="none"/>' +
-        '<path d="M60 180 l5.5 3.6 -5.5 3.6 -5.5 -3.6 Z M140 180 l5.5 3.6 -5.5 3.6 -5.5 -3.6 Z" fill="#FFC531"/>' +
-        '<path d="M64 170 Q100 176 136 170 L134 177 Q100 183 66 177 Z" fill="#8B5A2B"/>' +
-        '<ellipse cx="29" cy="122" rx="21" ry="13" fill="#F2EFEA" transform="rotate(-38 29 122)"/>' +
-        '<ellipse cx="15" cy="136" rx="10" ry="9" fill="#E2DED6"/><circle cx="11" cy="135" r="1.8" fill="#5E6478"/><path d="M8 141 Q13 144 18 141" stroke="#5E6478" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
-        '<path d="M38 104 L42 89 L48 105 Z" fill="#F2EFEA"/><path d="M40 101 L42 93 L45 102 Z" fill="#CFCABD"/>' +
-        '<path d="M27 106 L37 110 L18 138 L11 133 Z" fill="#C3CAD8" stroke="#7E879C" stroke-width="1"/><circle cx="26" cy="113" r="1.6" fill="#FFC531"/>' +
-        '<path d="M46 104 C42 94 47 84 57 82 C55 90 57 95 61 98 Z" fill="#E8453C"/>' +
-        '<circle cx="37" cy="119" r="3.2" fill="#221D3E"/><circle cx="38" cy="118" r="1.1" fill="#FFFFFF"/>' +
-        '<path d="M18 143 Q44 166 66 172" stroke="#7A4A20" stroke-width="2" fill="none"/>' },
+    /* Andi's November 20 knight's horse, redrawn on December 27, 2026 so that the buddy sits ON it, in the saddle (JB:
+       "fix that too so that they're on the horse, not standing on the horse"): a white toy horse seen from the side,
+       its head to the right, in a knight's horse's red cloth with a gold edge and two gold stars, which covers the
+       buddy up to its middle; a leather saddle and a stirrup; a gray mane, a steel plate down its face with a red
+       plume, reins, and a gray tail that swishes (11-buddy.css). sit: what the buddy wears on its feet and round its
+       middle is not drawn. */
+    horse: { lift: 24, vb: '2 78 198 138', sit: true,
+      back: (type) => { const K = kartFlat(type);
+        return '<g class="b-horsetail"><path d="M16 152 C4 152 0 170 4 196 C9 184 14 176 22 168 Z" fill="#B8BECC"/><path d="M12 158 C7 166 6 178 7 188" stroke="#9AA2B4" stroke-width="1.2" fill="none"/></g>' +
+          [34, 142].map((x) => '<rect x="' + (x - 6) + '" y="176" width="12" height="32" rx="5" fill="#E2DED6"/><rect x="' + (x - 6.5) + '" y="204" width="13" height="7" rx="2" fill="#5E6478"/>').join('') + up(20, tubSeat(K)); },
+      front: (type) => { const K = kartFlat(type), a0 = K.a0, a1 = K.a1, n = Math.min(a1 + 16, 172), m = (a0 + a1) / 2;
+        return [50, 158].map((x) => '<rect x="' + (x - 6) + '" y="176" width="12" height="32" rx="5" fill="#F2EFEA"/><rect x="' + (x - 6.5) + '" y="204" width="13" height="7" rx="2" fill="#5E6478"/>').join('') +
+          up(20,
+            /* the neck, the mane down the back of it, the head held nose down, its ear, its plate and its plume */
+            '<path d="M' + (n - 12) + ' 172 C' + (n - 8) + ' 150 ' + (n - 4) + ' 132 ' + (n + 2) + ' 118 L' + (n + 20) + ' 126 C' + (n + 16) + ' 146 ' + (n + 14) + ' 160 ' + (n + 14) + ' 176 Z" fill="#F2EFEA" stroke="#CFCABD" stroke-width="1"/>' +
+            '<path d="M' + (n - 12) + ' 170 C' + (n - 9) + ' 150 ' + (n - 5) + ' 132 ' + (n + 1) + ' 117 L' + (n + 7) + ' 119 C' + (n + 1) + ' 134 ' + (n - 3) + ' 152 ' + (n - 5) + ' 168 Z" fill="#B8BECC"/>' +
+            '<ellipse cx="' + (n + 15) + '" cy="124" rx="19" ry="12" fill="#F2EFEA" stroke="#CFCABD" stroke-width="1" transform="rotate(52 ' + (n + 15) + ' 124)"/>' +
+            '<ellipse cx="' + (n + 24) + '" cy="139" rx="8.5" ry="8" fill="#E2DED6"/><circle cx="' + (n + 27) + '" cy="140" r="1.6" fill="#5E6478"/>' +
+            '<path d="M' + (n + 2) + ' 112 L' + (n + 3) + ' 98 L' + (n + 10) + ' 111 Z" fill="#F2EFEA" stroke="#CFCABD" stroke-width=".8"/>' +
+            '<path d="M' + (n + 12) + ' 110 L' + (n + 22) + ' 113 L' + (n + 30) + ' 137 L' + (n + 23) + ' 139 Z" fill="#C3CAD8" stroke="#7E879C" stroke-width="1"/><circle cx="' + (n + 16) + '" cy="115" r="1.6" fill="#FFC531"/>' +
+            '<path d="M' + (n + 9) + ' 108 C' + (n + 12) + ' 97 ' + (n + 7) + ' 88 ' + (n - 3) + ' 87 C' + (n) + ' 94 ' + (n - 1) + ' 100 ' + (n - 4) + ' 104 Z" fill="#E8453C"/>' +
+            '<circle cx="' + (n + 11) + '" cy="123" r="3" fill="#221D3E"/><circle cx="' + (n + 12) + '" cy="122" r="1" fill="#FFFFFF"/>' +
+            /* the red cloth over its body, with its gold edge and two gold stars */
+            '<path d="M24 203 Q12 201 11 190 V178 Q12 166 26 164 L' + (a0 - 6) + ' 162.5 H' + (a1 + 4) + ' Q' + (n + 4) + ' 164 ' + (n + 10) + ' 176 V192 Q' + (n + 9) + ' 202 ' + (n - 2) + ' 203 Z" fill="#D62828" stroke="#A8231C" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M14 198.5 H' + (n + 7) + '" stroke="#FFC531" stroke-width="3" stroke-linecap="round"/>' +
+            [m - 22, m + 22].map((x) => '<path d="' + starD(x, 182, 6) + '" fill="#FFC531" stroke="#C9930F" stroke-width=".5"/>').join('') +
+            /* the saddle's rim with its pommel and its cantle, a stirrup on its leather, and the reins */
+            tubRim(K, '#8B5A2B') + '<path d="M' + (a0 - 3) + ' 163 q-3 -9 2 -11 q4 3 3 11 Z M' + (a1 - 1) + ' 163 q0 -7 4 -7 q3 3 2 7 Z" fill="#8B5A2B"/>' +
+            '<path d="M' + (m + 4) + ' 165 V186" stroke="#8B5A2B" stroke-width="2.4"/><path d="M' + (m - 1.5) + ' 186 h11 l-1.5 8 h-8 Z" fill="none" stroke="#C3CAD8" stroke-width="2"/>' +
+            '<path d="M' + (n + 22) + ' 143 Q' + (n + 2) + ' 150 ' + (a1 + 2) + ' 158" stroke="#7A4A20" stroke-width="1.8" fill="none"/>'); } },
     /* JB's go-kart, the race car of his December 24 racing set, redrawn on December 26, 2026 so that the buddy sits IN
        it (JB: "put the character in the race car, not on the race car ... You don't stand on a race car"): a little
        red race car seen from the side, its nose to the right, the way the cars at the Race track go. sit: the buddy
@@ -7534,7 +7562,63 @@ const Buddy = (() => {
           '<path d="M' + a1 + ' 162 l3 -19 q3.5 -2.5 6 1 l4 22 Z" fill="#A9DCFF" fill-opacity=".6" stroke="#C3CAD8" stroke-width="1"/>' +
           '<path d="M' + (a1 + 6) + ' 163 l-9 -13" stroke="#C3CAD8" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="' + (a1 - 4) + '" cy="148" rx="3.6" ry="8.6" fill="none" stroke="#23252E" stroke-width="3" transform="rotate(-38 ' + (a1 - 4) + ' 148)"/>' +
           '<rect x="193.6" y="197.6" width="4.6" height="7" rx="1.5" fill="#E03131" stroke="#A8231C" stroke-width=".7"/>' +
-          '<circle cx="44" cy="194.5" r="15" fill="#26272D"/><circle cx="44" cy="194.5" r="6.2" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/><circle cx="158" cy="195.5" r="14" fill="#26272D"/><circle cx="158" cy="195.5" r="5.8" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/>'; } }
+          '<circle cx="44" cy="194.5" r="15" fill="#26272D"/><circle cx="44" cy="194.5" r="6.2" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/><circle cx="158" cy="195.5" r="14" fill="#26272D"/><circle cx="158" cy="195.5" r="5.8" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/>'; } },
+    /* Andi's December 27 rides, flat: the buddy sits inside each (sit), as in the flat go-kart.
+       The Choo-choo train: a little red steam engine, its cab round the buddy, the boiler with gold bands, a gold dome,
+       a dark chimney with two puffs of smoke and a headlamp in front, and three dark wheels with gold hubs on a rod. */
+    choochoo: { lift: 10, vb: '2 98 198 116', sit: true,
+      back: (type) => { const K = kartFlat(type); return wheelPair([50, 106, 162], 194, 11, '#1B1C21', '#8A6A12') + up(6, tubSeat(K)); },
+      front: (type) => { const K = kartFlat(type), c = Math.min(K.a1 + 9, 176), bl = 194 - c, cx = c + bl * 0.66;
+        return '<circle cx="' + (cx - 3) + '" cy="124" r="6.5" fill="#FFFFFF" opacity=".85"/><circle cx="' + (cx - 9) + '" cy="109" r="9" fill="#FFFFFF" opacity=".6"/>' +
+          up(6, '<rect x="' + (cx - 4.5) + '" y="146" width="9" height="24" rx="1.5" fill="#23252E"/><rect x="' + (cx - 7.5) + '" y="142" width="15" height="6" rx="2" fill="#23252E"/>' +
+            (bl > 26 ? '<path d="M' + (c + 5) + ' 170 a6.5 6.5 0 0 1 13 0 Z" fill="#FFC531" stroke="#C9930F" stroke-width=".6"/>' : '') +
+            '<path d="M17 203 Q11 203 11 197 V169 Q11 163 17 163 H' + c + ' V169 H186 Q195 169 195 178 V197 Q195 203 189 203 Z" fill="#E8453C" stroke="#A8231C" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<rect x="' + (c - 5) + '" y="148" width="5" height="17" rx="1.5" fill="#E8453C" stroke="#A8231C" stroke-width="1"/>' +
+            '<path d="M' + (c + 3) + ' 170 V202 M' + (c + bl * 0.45) + ' 170 V202" stroke="#FFC531" stroke-width="2.2"/><rect x="188" y="171" width="7" height="30" rx="2" fill="#23252E"/><circle cx="192" cy="165" r="3.6" fill="#FFE45C" stroke="#23252E" stroke-width="1"/>' +
+            tubRim(K) + '<rect x="14" y="170" width="' + Math.max(8, K.a0 - 22) + '" height="5" rx="2" fill="#A8231C"/>') +
+          wheelPair([44, 100, 156], 194, 12, '#26272D', '#FFC531') + '<path d="M44 198 H156" stroke="#C3CAD8" stroke-width="3" stroke-linecap="round"/>' + [44, 100, 156].map((x) => '<circle cx="' + x + '" cy="198" r="1.8" fill="#C9930F"/>').join(''); } },
+    /* The Helicopter: yellow with a red stripe, on two dark skids; the mast rises behind the buddy and bends forward
+       over its head to the rotor; a tail boom with a red fin and a little tail rotor. It floats and bobs (b-hover). */
+    helicopter: { lift: 16, vb: '0 20 200 190', sit: true, bob: true, floats: true,
+      back: (type) => { const K = kartFlat(type), m = (K.a0 + K.a1) / 2;
+        return '<g class="b-hover">' + up(12, '<path d="M' + (K.a0 - 5) + ' 160 V64 Q' + (K.a0 - 5) + ' 40 ' + m + ' 38" stroke="#8A93A8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M' + Math.max(4, m - 78) + ' 36.5 H' + Math.min(196, m + 78) + '" stroke="#23252E" stroke-width="4" stroke-linecap="round"/><path d="M' + Math.max(4, m - 78) + ' 36.5 h12 M' + Math.min(196, m + 78) + ' 36.5 h-12" stroke="#FFC531" stroke-width="4" stroke-linecap="round"/><circle cx="' + m + '" cy="36.5" r="4.5" fill="#23252E"/><circle cx="' + m + '" cy="34.5" r="2.2" fill="#FFC531"/>' +
+          tubSeat(K)) + '</g>'; },
+      front: (type) => { const K = kartFlat(type), a0 = K.a0, a1 = K.a1, n = Math.min(a1 + 30, 194);
+        return '<g class="b-hover">' + up(12,
+          '<path d="M30 172 L8 152 L5 138 L13 138 L20 150 L40 166 Z" fill="#FFC531" stroke="#D99A0B" stroke-width="1.1" stroke-linejoin="round"/><path d="M5 138 L3 124 L13 128 L15 140 Z" fill="#E03131" stroke="#A8231C" stroke-width="1"/>' +
+          '<path d="M9 124 V152 M-3 138 H21" stroke="#23252E" stroke-width="2.4" stroke-linecap="round" transform="rotate(20 9 138)"/><circle cx="9" cy="138" r="2" fill="#8A93A8"/>' +
+          '<path d="M34 197 Q24 196 22 187 L20 178 Q19 167 31 165 L' + (a0 - 5) + ' 162.5 H' + (a1 + 3) + ' Q' + (n - 6) + ' 165 ' + n + ' 180 Q' + (n + 2) + ' 192 ' + (n - 10) + ' 197 Z" fill="#FFC531" stroke="#D99A0B" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<path d="M30 186 H' + (n - 3) + '" stroke="#E03131" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M' + (a1 + 1) + ' 162 q2 -17 7 -19 q8 5 11 22 Z" fill="#A9DCFF" fill-opacity=".6" stroke="#C3CAD8" stroke-width="1"/>' + tubRim(K) +
+          '<path d="M50 197 V206 M' + (n - 26) + ' 197 V206" stroke="#8A93A8" stroke-width="2.4"/><path d="M34 207 H' + (n - 12) + ' Q' + (n - 2) + ' 207 ' + (n + 2) + ' 198" stroke="#23252E" stroke-width="3.6" fill="none" stroke-linecap="round"/>') + '</g>'; } },
+    /* The Mini submarine: orange, with three round portholes with gold rims, a teal stripe, a periscope, teal fins, a
+       gold propeller and three bubbles rising behind it. It floats and bobs (b-hover). */
+    minisub: { lift: 14, vb: '0 96 200 116', sit: true, bob: true, floats: true,
+      back: (type) => { const K = kartFlat(type), px = Math.min(K.a1 + 7, 184);
+        return '<g class="b-hover">' + up(10, '<path d="M' + px + ' 162 V122 H' + (px + 10) + '" stroke="#8A93A8" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + (px + 12) + '" cy="122" r="2.4" fill="#9FE3FF"/>' +
+          [[9, 148, 3], [14, 134, 4], [8, 120, 2.6]].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="#FFFFFF" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.1"/>').join('') + tubSeat(K)) + '</g>'; },
+      front: (type) => { const K = kartFlat(type), a0 = K.a0, a1 = K.a1, n = Math.min(a1 + 34, 196), m = (a0 + a1) / 2;
+        return '<g class="b-hover">' + up(10,
+          '<path d="M18 168 L8 160 V176 Z M18 196 L8 204 V190 Z" fill="#16A6A8" stroke="#0E7F81" stroke-width="1"/><ellipse cx="6" cy="182" rx="2.6" ry="9" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/>' +
+          '<path d="M26 201 Q9 197 9 182 Q9 168 26 165 L' + (a0 - 5) + ' 162.5 H' + (a1 + 3) + ' Q' + (n - 8) + ' 165 ' + n + ' 182 Q' + (n - 2) + ' 198 ' + (n - 20) + ' 201 Z" fill="#FF8A3D" stroke="#D9661F" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<path d="M20 195 H' + (n - 10) + '" stroke="#16A6A8" stroke-width="3" stroke-linecap="round"/>' +
+          [m - 24, m, m + 24].map((x) => '<circle cx="' + x + '" cy="180" r="6.6" fill="#BFE9FF" stroke="#FFC531" stroke-width="2.4"/><circle cx="' + (x - 2) + '" cy="178" r="1.6" fill="#FFFFFF"/>').join('') +
+          '<circle cx="' + (n - 3) + '" cy="182" r="3.4" fill="#FFE45C" stroke="#C9930F" stroke-width=".8"/>' + tubRim(K, '#D9661F')) + '</g>'; } },
+    /* The Monster truck ride: a green monster truck with an orange flame along its side, high up on four huge dark
+       tyres with yellow hubs; a roll bar with lights behind the buddy, a windscreen in front of it, steel bumpers. */
+    bigtruck: { lift: 26, vb: '0 92 200 122', sit: true,
+      back: (type) => { const K = kartFlat(type), x = K.a0 - 8;
+        return '<circle cx="48" cy="183" r="22" fill="#1B1C21"/><circle cx="160" cy="183" r="22" fill="#1B1C21"/>' +
+          up(22, '<path d="M' + x + ' 164 V140 Q' + x + ' 134 ' + (x + 7) + ' 134" stroke="#8A93A8" stroke-width="4" fill="none" stroke-linecap="round"/>' + [0, 1].map((k) => '<circle cx="' + (x + 2 + k * 8) + '" cy="130" r="3.2" fill="#FFE45C" stroke="#C9930F" stroke-width=".6"/>').join('') + tubSeat(K)); },
+      front: (type) => { const K = kartFlat(type), a0 = K.a0, a1 = K.a1, m = (a0 + a1) / 2;
+        return up(22,
+          '<rect x="5" y="191" width="10" height="6" rx="2" fill="#C3CAD8" stroke="#8A93A8" stroke-width=".7"/><rect x="189" y="190" width="9" height="7" rx="2" fill="#C3CAD8" stroke="#8A93A8" stroke-width=".7"/>' +
+          '<path d="M16 203 Q11 203 11 198 V178 Q11 173 16 173 H' + (a0 - 9) + ' V163 H' + (a1 + 7) + ' V173 H188 Q194 173 194 179 V198 Q194 203 189 203 Z" fill="#2FA35A" stroke="#1F7A41" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<path d="M' + (m + 44) + ' 182 Q' + (m + 10) + ' 176 ' + (m - 10) + ' 180 Q' + (m - 26) + ' 182 ' + (m - 44) + ' 177 Q' + (m - 28) + ' 186 ' + (m - 16) + ' 185 Q' + (m - 26) + ' 188 ' + (m - 36) + ' 192 Q' + (m - 20) + ' 193 ' + (m - 8) + ' 190 Q' + (m - 14) + ' 194 ' + (m - 22) + ' 197 Q' + (m + 8) + ' 197 ' + (m + 44) + ' 192 Z" fill="#FF8A1F"/>' +
+          '<path d="M' + (a1 + 1) + ' 162 l3 -17 q3.5 -2.5 6 1 l3 19 Z" fill="#A9DCFF" fill-opacity=".6" stroke="#C3CAD8" stroke-width="1"/>' + tubRim(K) +
+          '<circle cx="190" cy="181" r="3" fill="#FFE45C" stroke="#C9930F" stroke-width=".6"/>') +
+          [40, 152].map((x) => '<circle cx="' + x + '" cy="181" r="24" fill="#26272D"/><circle cx="' + x + '" cy="181" r="24" fill="none" stroke="#1B1C21" stroke-width="4" stroke-dasharray="5 4.4"/><circle cx="' + x + '" cy="181" r="10.5" fill="#FFC531" stroke="#C9930F" stroke-width="1"/><circle cx="' + x + '" cy="181" r="3" fill="#23252E"/>').join(''); } }
   };
   /* The same four for the shop, from the side, toes to the right (the flip flops from above): a pair, the one behind
      a little darker. */
@@ -9936,6 +10020,56 @@ const Buddy3D = (() => {
       [A0 + 0.12, HW, 0.06, RIM, 4.5], [A1 - 0.12, HW, 0.06, RIM, 4.5], [A1 + 0.1, HW * 0.96, 0.06, RIM, 4.2], [A1 + 0.3, HW * 0.74, 0.09, RIM - 0.03, 3.6],
       [nose - 0.14, HW * 0.28, 0.2, 0.45, 2.8], [nose, 0, 0.33, 0.33, 2.6]];
   };
+  /* JB, Dec 27, 2026 ("Do the same thing for the race car, where they need to be inside the rides, not standing on top of
+     it, which is stupid. Maybe, if there's a ride for the horse, fix that too so that they're on the horse, not standing
+     on the horse"): the body of a ride the buddy sits IN, the way it sits in the go-kart. sitTub(type, O) makes a closed
+     shell (hullGeo) fitted to the buddy as the go-kart's is (KART_FIT), O.base higher off the ground, with the open seat
+     in its middle (a floor inside a padded rim, KART.rim above the base), its own soft shadow, and what build() and
+     pose() need to sit the buddy down inside (userData.sit, rim, yaw, sway, back, keys, seat). O.keys(Q) gives the
+     shell's shape, [s, half width, bottom, top, squareness] from its tail to its nose; in the seat (A0 to A1) every
+     ride keeps the go-kart's width and depth, so that what is below the rim is inside the shell. It returns Q: where
+     things are (A0 to A1 the seat, tail, nose, HW the half width, RIM, base, s0 the seat's middle, hl its half length),
+     the group K to add the ride's own parts to, lo and lo2 (how low the underside has to be behind a slug's seat, where
+     its long body lies), and fit(top, x0, x1), called once the ride is whole: from how far the ride reaches to each side
+     (its parts, and x0 to x1 for a part that turns) and how high it and the buddy reach (top; O.o.top tells how tall the
+     buddy is with its hat on), the buddy and its ride stand so far to one side (userData.right) and are drawn so much
+     smaller (userData.stage) that all of it is inside the picture. SITS: the rides a buddy sits in, which it gets out of for a ceremony. */
+  const SITS = { gokart: 1, choochoo: 1, helicopter: 1, minisub: 1, bigtruck: 1, horse: 1 };
+  const SIT_HALF = 1.35, SIT_TOP = 3.4;
+  function sitTub(type, O) {
+    const F = KART_FIT[type] || KART_FIT.ladybug, base = O.base || 0, R = rideHolder(type, base + KART.seat, O.bob || 0), K = G();
+    R.g.position.set(0, 0, F.cz); R.g.add(K);
+    const A0 = F.a0, A1 = F.a1, HW = F.hw, RIM = base + KART.rim, tail = A0 - (O.lt ? O.lt(F) : F.lt), nose = A1 + (O.ln ? O.ln(F) : F.ln);
+    const Q = { F, R, K, A0, A1, HW, RIM, base, tail, nose, s0: (A0 + A1) / 2, hl: (A1 - A0) / 2 };
+    Q.lo = (d) => (F.tb != null ? Math.min(base + F.tb, base + d) : base + d);
+    Q.lo2 = (d) => (F.tb2 != null ? Math.min(base + F.tb2, base + d) : base + d);
+    const keys = O.keys(Q), shell = M(hullGeo(keys), O.skin); shell.name = 'sit-shell'; K.add(shell);
+    /* the open seat: a floor just above the shell's top, inside a padded rim */
+    const rc = Math.min(Q.hl, F.ow) * 0.82, ring = [];
+    [[1, 1, 0], [-1, 1, 0.5], [-1, -1, 1], [1, -1, 1.5]].forEach((q) => { for (let k = 0; k < 8; k++) { const a = (q[2] + k / 16) * Math.PI; ring.push([q[0] * (Q.hl - rc) + rc * Math.cos(a), q[1] * (F.ow - rc) + rc * Math.sin(a)]); } });
+    const hole = new T.Shape(); ring.forEach((q, i) => { if (i) hole.lineTo(q[0], q[1]); else hole.moveTo(q[0], q[1]); }); hole.closePath();
+    const seat = M(new T.ShapeGeometry(hole), O.floor || mat.satin('#15161B', { roughness: 0.9 }), [Q.s0, RIM + 0.004, 0], [-Math.PI / 2, 0, 0]); seat.name = 'sit-seat'; K.add(seat);
+    K.add(M(new T.TubeGeometry(new T.CatmullRomCurve3(ring.map((q) => V(Q.s0 + q[0], RIM - 0.012, q[1])), true), 128, O.rimR || 0.058, 10, true), O.rim || mat.satin('#23252E', { roughness: 0.6 })));
+    /* its own soft shadow on the ground (a ride that floats keeps it on the ground: its tick) */
+    const shade = M(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: softDot(), transparent: true, depthWrite: false, toneMapped: false }), [(tail + nose) / 2, 0.006, 0], [-Math.PI / 2, 0, 0], [(nose - tail) * 1.25, (HW + (O.wide || 0)) * 3.1, 1]);
+    shade.name = 'sit-shadow'; K.add(shade); Q.shade = shade;
+    Object.assign(R.g.userData, { sit: RIM - (base + KART.seat), rim: RIM, base, yaw: F.yaw + 0.14, sway: F.sway != null ? F.sway : 0.5, back: O.back != null ? O.back : KART.back, right: F.cx || 0, stage: F.stage || KART.stage, keys, seat: { s0: Q.s0, hl: Q.hl, ow: F.ow, cz: F.cz } });
+    /* how tall the buddy is in its seat, with its hat on, at the top of its little bounce (and floating, in a ride that floats) */
+    const o = O.o || {}, head = base + KART.seat + (o.top || 2.5) + 0.08 + (O.bob ? (o.fly ? o.fly + 0.06 : 0) + O.bob : 0) + 0.15;
+    Q.fit = (top, x0, x1) => {
+      K.remove(shade); const bb = new T.Box3().setFromObject(K); K.add(shade);
+      const a = Math.min(bb.min.x, x0 == null ? 9 : x0), c = Math.max(bb.max.x, x1 == null ? -9 : x1), U = R.g.userData, hi = Math.max(top || 0, head);
+      U.right = -(a + c) / 2; U.stage = Math.min(F.stage || KART.stage, O.stage || 1, (O.half || SIT_HALF) / ((c - a) / 2), SIT_TOP / hi); U.reach = [a, c, hi];
+    };
+    return Q;
+  }
+  /* the orange flame along a monster truck's side (the Monster truck trick's, toyMonster, has the same one) */
+  function truckFlame() {
+    const fs = new T.Shape();
+    fs.moveTo(0.64, 0.1); fs.lineTo(0.64, -0.1); fs.quadraticCurveTo(0.2, -0.15, -0.1, -0.1); fs.quadraticCurveTo(-0.38, -0.05, -0.66, -0.13); fs.quadraticCurveTo(-0.4, 0.0, -0.22, -0.02);
+    fs.quadraticCurveTo(-0.38, 0.02, -0.54, 0.08); fs.quadraticCurveTo(-0.3, 0.1, -0.12, 0.06); fs.quadraticCurveTo(-0.22, 0.12, -0.34, 0.16); fs.quadraticCurveTo(0.1, 0.16, 0.64, 0.1);
+    return fs;
+  }
   const RIDE3 = {
     /* a blue skateboard with its tail and nose turned up, an orange stripe, silver trucks and orange wheels */
     skateboard: (type) => {
@@ -10083,44 +10217,50 @@ const Buddy3D = (() => {
       Object.assign(R.g.userData, { wheels, steer: turn, sit: RIM - KART.seat, rim: RIM, yaw: F.yaw + 0.14, sway: F.sway != null ? F.sway : 0.5, back: KART.back, right: F.cx || 0, stage: F.stage || KART.stage, keys, seat: { s0: s0, hl: hl, ow: F.ow, cz: F.cz } });
       return R.g;
     },
-    /* Andi's November 20 knight's horse: a white toy horse under the buddy, seen from the side, its head to the buddy's
-       left (-x), in a red blanket with a gold edge and a gold star each side, a saddle under the buddy, a gray mane, a
-       steel plate down its face with a red plume, reins, and a tail that swishes (userData.wag) and a head that nods a
-       little (userData.nod: pose()); it stands on the ground, and the buddy sits on its back */
-    horse: (type) => {
-      const R = rideHolder(type, 0.52), bl = Math.min(1.22, R.L * 0.62), hz = bl / 2;
-      const coat = mat.vinyl('#F4F1EC', { roughness: 0.45, clearcoat: 0.35 }), muzzle = mat.vinyl('#E2DCD2', { roughness: 0.5 }), mane = mat.satin('#9AA3B5', { roughness: 0.72 });
-      const hoof = mat.satin('#5E6478', { roughness: 0.6 }), red = mat.satin('#D62828', { roughness: 0.68, side: T.DoubleSide }), gold = mat.metal(C.gold, { roughness: 0.28 });
+    /* Andi's knight's horse of November 20, rebuilt on December 27, 2026 so that the buddy sits ON it, in the saddle,
+       not standing on its back (JB: "if there's a ride for the horse, fix that too so that they're on the horse, not
+       standing on the horse"). A white toy horse seen from the side, its head to the right, the way the buddy now
+       faces. It wears a knight's horse's red cloth over its whole body, with a gold edge and two gold stars each side:
+       the cloth is the shell the buddy sits down into (sitTub), with a leather saddle at its top (a pommel in front, a
+       cantle behind) and a stirrup hanging each side. Out of the cloth come four white legs with dark hooves, a thick
+       arched neck with a gray mane, a long head held nose down with a steel plate down its face and a red plume between
+       its ears, reins from its mouth to the saddle, and a long gray tail that swishes (userData.wag); its head nods a
+       little (userData.nod: pose()). It stands on the ground, and a flying buddy sits on it with its boosters off. */
+    horse: (type, o) => {
+      const b = 0.5, coat = mat.vinyl('#F4F1EC', { roughness: 0.45, clearcoat: 0.35 }), muzzle = mat.vinyl('#E2DCD2', { roughness: 0.5 }), mane = mat.satin('#9AA3B5', { roughness: 0.72 });
+      const hoof = mat.satin('#5E6478', { roughness: 0.6 }), red = mat.satin('#D62828', { roughness: 0.68 }), gold = mat.metal(C.gold, { roughness: 0.28 });
       const steel = mat.metal('#C3CAD8', { roughness: 0.24 }), leather = mat.satin('#8B5A2B', { roughness: 0.6 }), ink = mat.gloss(C.ink);
-      const H = G();
-      /* a plump body (a rounder chest and rump at its ends) on four thick legs with dark hooves */
-      H.add(M(sph(1, 44, 30), coat, [0, 0.36, 0], null, [0.24, 0.16, hz]));
-      H.add(M(sph(1, 32, 24), coat, [0, 0.39, -hz + 0.16], null, [0.22, 0.17, 0.2]), M(sph(1, 32, 24), coat, [0, 0.38, hz - 0.15], null, [0.23, 0.165, 0.2]));
-      [[-0.11, -1], [0.11, -1], [-0.11, 1], [0.11, 1]].forEach((q) => {
-        const z = q[1] * (hz - 0.2);
-        H.add(M(new T.CylinderGeometry(0.075, 0.06, 0.3, 16), coat, [q[0], 0.18, z]));
-        H.add(M(new T.CylinderGeometry(0.066, 0.072, 0.06, 16), hoof, [q[0], 0.03, z]));
+      const Q = sitTub(type, { o, base: b, skin: red, floor: mat.satin('#5A3A1C', { roughness: 0.8 }), rim: leather, rimR: 0.066, ln: (F) => Math.min(F.ln, 0.45), lt: (F) => (F.tb != null ? F.lt : 0.34),
+        keys: (q) => { const t = q.tail, n = q.nose, W = q.HW, R = q.RIM, ln = n - q.A1; return [[t, 0, b + 0.46, b + 0.46, 2.6], [t + 0.14, W * 0.56, q.lo(0.2), b + 0.66, 3], [q.A0 - 0.3, W * 0.88, q.lo2(0.09), R - 0.05, 3.8], [q.A0 - 0.1, W * 0.96, b + 0.06, R, 4.2], [q.A0 + 0.12, W, b + 0.06, R, 4.5], [q.A1 - 0.12, W, b + 0.06, R, 4.5], [q.A1 + 0.1, W * 0.96, b + 0.06, R, 4.2], [q.A1 + ln * 0.5, W * 0.8, b + 0.1, R - 0.06, 3.4], [n - ln * 0.2, W * 0.46, b + 0.2, b + 0.62, 2.8], [n, 0, b + 0.4, b + 0.4, 2.6]]; } });
+      const K = Q.K, A0 = Q.A0, A1 = Q.A1, HW = Q.HW, RIM = Q.RIM, t = Q.tail, s0 = Q.s0, hl = Q.hl, ow = Q.F.ow;
+      /* the saddle: a pommel in front of the buddy and a higher cantle behind it; on each side a gold edge along the
+         cloth, two gold stars, and a stirrup on its leather */
+      K.add(M(sph(1, 20, 14), leather, [A1 + 0.02, RIM + 0.05, 0], null, [0.1, 0.13, Math.min(0.24, ow * 0.34)]));
+      K.add(M(sph(1, 24, 16), leather, [A0 + 0.01, RIM + 0.07, 0], [0, 0, -0.12], [0.1, 0.2, Math.min(0.46, ow * 0.68)]));
+      [-1, 1].forEach((sc) => {
+        K.add(M(rbox(hl * 2 - 0.2, 0.05, 0.012, 0.005, 2), gold, [s0, b + 0.13, sc * (HW + 0.002)]));
+        [-0.44, 0.44].forEach((dx) => K.add(M(extrude(starShape(0.1, 0.043), 0.012, 0.004), gold, [s0 + dx, b + 0.44, sc * (HW + 0.008)], [0, sc > 0 ? 0 : Math.PI, 0])));
+        K.add(M(rbox(0.05, 0.4, 0.012, 0.005, 2), leather, [s0 + 0.04, RIM - 0.24, sc * (HW + 0.012)]));
+        K.add(M(new T.TorusGeometry(0.085, 0.017, 8, 24), steel, [s0 + 0.04, RIM - 0.5, sc * (HW + 0.03)]));
+        K.add(M(rbox(0.19, 0.03, 0.06, 0.01, 2), steel, [s0 + 0.04, RIM - 0.585, sc * (HW + 0.03)]));
       });
-      /* a red saddle cloth over its middle with a gold edge and a gold star each side, and a brown saddle on top */
-      H.add(M(new T.CylinderGeometry(1, 1, 0.56, 44, 1, true, Math.PI / 2 - 0.42, Math.PI + 0.84), red, [0, 0.36, 0], [Math.PI / 2, 0, 0], [0.252, 1, 0.172]));
-      [-1, 1].forEach((sx) => {
-        const th = Math.PI / 2 - 0.42, x = sx * Math.sin(th) * 0.254, y = 0.36 - Math.cos(th) * 0.174;
-        H.add(M(new T.CylinderGeometry(0.012, 0.012, 0.56, 8), gold, [x, y, 0], [Math.PI / 2, 0, 0]));
-        H.add(M(extrude(starShape(0.07, 0.03), 0.012, 0.004), gold, [sx * 0.258, 0.37, 0], [0, sx * Math.PI / 2, 0]));
+      /* four thick white legs with dark hooves */
+      const hind = Math.min(A0 + 0.02, (t + A0) / 2 + 0.24), fore = A1 - 0.04;
+      [hind, fore].forEach((x) => [-1, 1].forEach((sc) => {
+        K.add(M(new T.CylinderGeometry(0.15, 0.115, b + 0.06, 18), coat, [x, (b + 0.06) / 2 + 0.09, sc * 0.42]));
+        K.add(M(new T.CylinderGeometry(0.122, 0.14, 0.1, 18), hoof, [x, 0.05, sc * 0.42]));
+      }));
+      /* a thick arched neck rising out of the cloth in front of the saddle, a gray mane down the back of it */
+      const N = [[A1 + 0.1, b + 0.5, 0], [A1 + 0.3, b + 0.9, 0], [A1 + 0.42, b + 1.3, 0], [A1 + 0.46, b + 1.62, 0]], nr = (u) => 0.34 - u * 0.13;
+      K.add(M(taper(N, nr, 28, 20), coat));
+      [0.2, 0.36, 0.52, 0.68, 0.84, 0.98].forEach((u) => {
+        const i = Math.min(2, Math.floor(u * 3)), f = u * 3 - i, p = [0, 1].map((k) => N[i][k] + (N[i + 1][k] - N[i][k]) * f), r = nr(u) * 0.9;
+        K.add(M(sph(1, 16, 12), mane, [p[0] - r, p[1] + 0.05, 0], [0, 0, 0.35], [0.12, 0.2, 0.12]));
       });
-      H.add(M(rbox(0.34, 0.06, 0.4, 0.025, 4), leather, [0, 0.52, 0]), M(rbox(0.3, 0.09, 0.06, 0.025, 4), leather, [0, 0.56, -0.19]), M(rbox(0.3, 0.07, 0.06, 0.025, 4), leather, [0, 0.55, 0.19]));
-      /* a thick arched neck rising from the chest, a long horse's head at its top with its nose down and forward (-z),
-         a gray mane along the back of the neck, a steel plate down its face with a red plume standing up between its
-         ears, and reins from its mouth to the saddle */
-      const N = [[0, 0.42, -hz + 0.14], [0, 0.6, -hz + 0.01], [0, 0.78, -hz - 0.08], [0, 0.93, -hz - 0.13]], nr = (u) => 0.165 - u * 0.055;
-      H.add(M(taper(N, nr, 28, 18), coat));
-      const nd = [0, 0.51 / 0.584, -0.27 / 0.584], back = [0, 0.27 / 0.584, 0.51 / 0.584];
-      [0.12, 0.27, 0.42, 0.57, 0.72, 0.87, 0.99].forEach((u) => {
-        const r = nr(u) * 0.86, y = N[0][1] + 0.51 * u + back[1] * r, z = N[0][2] - 0.27 * u + back[2] * r;
-        H.add(M(sph(1, 16, 12), mane, [0, y, z], [-0.49, 0, 0], [0.052, 0.088, 0.062]));
-      });
-      const head = G([0, 0.99, -hz - 0.19], [-0.75, 0, 0]);
-      head.userData.x0 = -0.75;
+      /* the head: long, held nose down, with a steel plate down its face, a red plume between its ears, ears and eyes
+         (built looking along -z, then turned to look along +x) */
+      const head = G(null, [-1.0, 0, 0]);
+      head.userData.x0 = -1.0;
       head.add(M(sph(1, 32, 24), coat, [0, 0, 0], null, [0.125, 0.13, 0.14]));
       head.add(M(taper([[0, -0.005, -0.05], [0, -0.012, -0.16], [0, -0.02, -0.26]], (u) => 0.112 - u * 0.022, 24, 18), coat));
       head.add(M(sph(1, 28, 20), muzzle, [0, -0.024, -0.29], null, [0.094, 0.086, 0.078]));
@@ -10131,23 +10271,225 @@ const Buddy3D = (() => {
       });
       head.add(M(rbox(0.09, 0.024, 0.26, 0.01, 3), steel, [0, 0.112, -0.14], [-0.19, 0, 0]));
       head.add(M(sph(0.02, 10, 8), gold, [0, 0.13, -0.03]));
-      /* the plume: three red tufts that rise from the forehead and curl back like a feather (in the head's own frame, which
-         is tipped nose down: up is (0, 0.73, 0.68) and back is (0, -0.68, 0.73)) */
       const plume = mat.satin('#E8453C', { roughness: 0.75 });
       [[0, 1, 0.052], [-0.028, 0.82, 0.04], [0.028, 0.82, 0.04]].forEach((q) => {
-        const up = (a) => [0, 0.73 * a, 0.68 * a], bk = (a) => [0, -0.68 * a, 0.73 * a], add = (p, d) => [p[0], p[1] + d[1], p[2] + d[2]];
+        const up = (a) => [0, 0.54 * a, 0.84 * a], bk = (a) => [0, -0.84 * a, 0.54 * a], add = (p, d) => [p[0], p[1] + d[1], p[2] + d[2]];
         const p0 = [q[0], 0.13, 0.03], p1 = add(p0, up(0.1 * q[1])), p2 = add(add(p1, up(0.06 * q[1])), bk(0.06 * q[1])), p3 = add(add(p2, bk(0.09 * q[1])), up(-0.02 * q[1]));
         head.add(M(taper([p0, p1, p2, p3], (u) => q[2] * (0.75 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.4)) - 0.55 * u), 22, 10), plume));
       });
-      H.add(head);
-      [-1, 1].forEach((sx) => H.add(M(tube([[sx * 0.078, 0.76, -hz - 0.36], [sx * 0.12, 0.67, -hz + 0.02], [sx * 0.13, 0.58, -0.2]], 0.008, 24, 5), leather)));
+      const HS = 2.05, hx = A1 + 0.56, hy = b + 1.74;
+      K.add(G([hx, hy, 0], [0, -Math.PI / 2, 0], HS, head));
+      /* reins from its mouth back to the pommel */
+      [-1, 1].forEach((sc) => K.add(M(tube([[hx + 0.42, hy - 0.5, sc * 0.13], [hx + 0.02, hy - 0.62, sc * 0.26], [A1 + 0.02, RIM + 0.14, sc * 0.16]], 0.014, 24, 5), leather)));
       /* a long gray tail that swishes */
-      const tail = G([0, 0.44, hz + 0.02]);
-      tail.add(M(taper([[0, 0, 0], [0, -0.02, 0.1], [0.01, -0.15, 0.19], [0.02, -0.3, 0.19]], (u) => 0.05 + 0.03 * Math.sin(Math.PI * u), 20, 10), mane));
-      H.add(tail);
-      R.along.add(H);
-      R.g.userData.wag = tail; R.g.userData.nod = head;
-      return R.g;
+      const tail = G([t + 0.06, b + 0.5, 0]);
+      tail.add(M(taper([[0, 0, 0], [-0.1, -0.02, 0], [-0.19, -0.2, 0.01], [-0.19, -0.46, 0.02]], (u) => 0.08 + 0.05 * Math.sin(Math.PI * u), 20, 12), mane));
+      K.add(tail);
+      Q.fit();
+      Q.R.g.userData.wag = tail; Q.R.g.userData.nod = head;
+      return Q.R.g;
+    },
+    /* Andi's December 27 rides (JB, Dec 27, 2026: "Andi wants to add to the rides: a train, a helicopter, a submarine,
+       a monster truck ... they need to be inside the rides, not standing on top of it"). Each is built on sitTub: the
+       buddy sits down inside, as in the go-kart, turned toward the nose (to the right), with what it wears on its feet
+       and round its middle down inside; for a trick it hops up onto its ride and drops back in. Toys of the app's own:
+       no real maker's, team's or show's name, colors or look.
+       The Choo-choo train: a little red steam engine. The buddy sits in the open cab; in front of it are the cab's
+       front wall with two round windows, the boiler with gold bands, a gold dome, a dark chimney that puffs smoke
+       (userData.smoke, userData.tick) and a headlamp; behind it a bunker heaped with coal; dark wheels with gold hubs
+       joined by a rod each side; buffers at its nose. It stands on the ground. */
+    choochoo: (type, o) => {
+      const b = 0.14, red = mat.vinyl('#D62828', { roughness: 0.34, clearcoat: 0.6 }), deep = mat.vinyl('#A8231C', { roughness: 0.35, clearcoat: 0.5 }), dark = mat.satin('#23252E', { roughness: 0.55 });
+      const gold = mat.metal(C.gold, { roughness: 0.25 }), steel = mat.metal('#C3CAD8', { roughness: 0.25 }), tyre = mat.satin('#26272D', { roughness: 0.8 }), coal = mat.satin('#1B1C21', { roughness: 0.5 });
+      const Q = sitTub(type, { o, base: b, skin: red, ln: (F) => Math.max(F.ln, 0.7),
+        keys: (q) => { const t = q.tail, n = q.nose, W = q.HW, R = q.RIM; return [[t, 0, b + 0.44, b + 0.44, 4], [t + 0.07, W * 0.93, q.lo(0.1), R - 0.05, 4.4], [q.A0 - 0.12, W * 0.98, b + 0.06, R, 4.5], [q.A0 + 0.12, W, b + 0.06, R, 4.5], [q.A1 - 0.12, W, b + 0.06, R, 4.5], [q.A1 + 0.1, W * 0.98, b + 0.06, R, 4.5], [q.A1 + 0.2, W * 0.9, b + 0.07, b + 0.42, 4.4], [n - 0.08, W * 0.84, b + 0.08, b + 0.38, 4.2], [n, 0, b + 0.23, b + 0.23, 3.4]]; } });
+      const K = Q.K, A0 = Q.A0, A1 = Q.A1, HW = Q.HW, RIM = Q.RIM, t = Q.tail, n = Q.nose, ow = Q.F.ow;
+      /* the boiler, its gold bands, its dark smokebox with a round door, and the headlamp on top of it */
+      const rb = 0.36, x0 = A1 + 0.2, x1 = n - 0.06, yb = b + 0.38 + rb - 0.03, L = x1 - x0;
+      K.add(M(new T.CylinderGeometry(rb, rb, L, 40), red, [(x0 + x1) / 2, yb, 0], [0, 0, Math.PI / 2]));
+      [x0 + 0.05, x0 + L * 0.56].forEach((x) => K.add(M(new T.TorusGeometry(rb + 0.004, 0.016, 8, 40), gold, [x, yb, 0], [0, Math.PI / 2, 0])));
+      K.add(M(new T.CylinderGeometry(rb + 0.012, rb + 0.012, 0.1, 40), dark, [x1 - 0.03, yb, 0], [0, 0, Math.PI / 2]));
+      K.add(M(new T.CircleGeometry(rb * 0.62, 32), mat.satin('#3A3D48', { roughness: 0.5 }), [x1 + 0.022, yb, 0], [0, Math.PI / 2, 0]));
+      K.add(M(new T.TorusGeometry(rb * 0.62, 0.014, 8, 32), gold, [x1 + 0.022, yb, 0], [0, Math.PI / 2, 0]));
+      K.add(M(sph(0.035, 10, 8), gold, [x1 + 0.03, yb, rb * 0.4]));
+      K.add(M(new T.CylinderGeometry(0.075, 0.075, 0.08, 16), dark, [x1 - 0.02, yb + rb + 0.05, 0], [0, 0, Math.PI / 2]), M(sph(0.062, 16, 12), mat.glow('#FFE45C'), [x1 + 0.02, yb + rb + 0.05, 0]));
+      /* the chimney, and a gold dome behind it */
+      const xc = x1 - 0.2, top = yb + rb + 0.36;
+      K.add(M(new T.CylinderGeometry(0.075, 0.066, 0.3, 20), dark, [xc, yb + rb + 0.12, 0]), M(new T.CylinderGeometry(0.125, 0.075, 0.09, 20), dark, [xc, yb + rb + 0.315, 0]), M(new T.TorusGeometry(0.076, 0.012, 8, 20), gold, [xc, yb + rb + 0.01, 0], [Math.PI / 2, 0, 0]));
+      if (L > 0.42) K.add(M(new T.SphereGeometry(0.115, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), gold, [x0 + 0.15, yb + rb - 0.035, 0]));
+      /* the cab's front wall with two round windows, and its back board, with the coal in the bunker behind it */
+      K.add(M(rbox(0.05, 0.36, ow * 2 + 0.08, 0.02, 3), red, [A1 + 0.13, RIM + 0.15, 0]));
+      [-1, 1].forEach((sc) => [-1, 1].forEach((f) => {
+        K.add(M(new T.CircleGeometry(0.105, 24), mat.vinyl('#BFE9FF', { roughness: 0.2 }), [A1 + 0.13 + f * 0.027, RIM + 0.18, sc * ow * 0.5], [0, f * Math.PI / 2, 0]));
+        K.add(M(new T.TorusGeometry(0.105, 0.014, 8, 24), gold, [A1 + 0.13 + f * 0.027, RIM + 0.18, sc * ow * 0.5], [0, Math.PI / 2, 0]));
+      }));
+      K.add(M(rbox(0.06, 0.2, ow * 1.8, 0.02, 3), deep, [A0 - 0.03, RIM + 0.07, 0]));
+      [[0.2, 0.3, 0.02], [0.3, -0.24, 0.05], [0.42, 0.06, 0.03], [0.55, -0.4, 0.0], [0.62, 0.34, 0.04], [0.74, -0.08, 0.02], [0.86, 0.22, 0.0], [0.9, -0.3, 0.03]].forEach((q, i) => {
+        const x = t + 0.12 + q[0] * (A0 - 0.14 - (t + 0.12));
+        K.add(M(sph(1, 10, 8), coal, [x, RIM - 0.045 + q[2], q[1] * HW * 1.5], [i, i * 2, 0], [0.11, 0.075, 0.1]));
+      });
+      /* the buffer beam and its two buffers */
+      K.add(M(rbox(0.07, 0.16, HW * 1.5, 0.02, 3), deep, [n - 0.02, b + 0.2, 0]));
+      [-1, 1].forEach((sc) => K.add(M(new T.CylinderGeometry(0.07, 0.07, 0.07, 16), steel, [n + 0.045, b + 0.22, sc * HW * 0.5], [0, 0, Math.PI / 2])));
+      /* its wheels, joined by a rod each side */
+      const r = 0.33, span = n - 0.55 - (t + 0.48), nW = Math.max(2, Math.round(span / 0.78) + 1), xs = []; for (let i = 0; i < nW; i++) xs.push(t + 0.48 + (span * i) / (nW - 1));
+      const wheels = [];
+      [-1, 1].forEach((sc) => {
+        xs.forEach((x) => { const wh = G([x, r, sc * (HW - 0.07)], [0, Math.PI / 2, 0], null, rideWheel(r, 0.2, tyre, gold, null)); K.add(wh); wheels.push(wh); K.add(M(new T.CylinderGeometry(0.036, 0.036, 0.06, 12), gold, [x, r - 0.12, sc * (HW + 0.055)], [Math.PI / 2, 0, 0])); });
+        K.add(M(rbox(xs[nW - 1] - xs[0] + 0.12, 0.045, 0.03, 0.012, 2), steel, [(xs[0] + xs[nW - 1]) / 2, r - 0.12, sc * (HW + 0.05)]));
+      });
+      /* three puffs of smoke rise from the chimney, one after another, and drift back (still where less motion is asked for) */
+      const puffs = [0, 1, 2].map((i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: puffTex('cloud', '252,252,255', '226,230,245'), transparent: true, depthWrite: false, toneMapped: false })); s.userData.i = i; s.renderOrder = 6; K.add(s); return s; });
+      const tick = (tt, still) => puffs.forEach((s) => { const ph = still ? [0.2, 0.5, 0.8][s.userData.i] : (tt * 0.42 + s.userData.i / 3) % 1; s.position.set(xc - 0.3 * ph * ph, top + 0.08 + 0.8 * ph, 0); s.scale.setScalar(0.2 + 0.48 * ph); s.material.opacity = 0.9 * Math.min(1, ph * 8) * (1 - ph); });
+      tick(0, true);
+      Q.fit();
+      Object.assign(Q.R.g.userData, { wheels, smoke: puffs, tick });
+      return Q.R.g;
+    },
+    /* The Helicopter: a yellow helicopter with a red stripe. The buddy sits in the open cockpit behind a glass
+       windscreen. Behind the seat is the engine, and from it the mast rises behind the buddy and bends forward over its
+       head (o.top: how tall the buddy is with its hat on) to the rotor, which spins above it (userData.rotor); the tail
+       boom carries a red fin and a little tail rotor that spins (userData.tailRotor); it stands on two skids, floating
+       a little above the ground, and bobs. The rotor rises with the buddy when it jumps for joy, and folds away while
+       the buddy is up on its helicopter for a trick (userData.tick). */
+    helicopter: (type, o) => {
+      const b = 0.3, yel = mat.vinyl('#FFB703', { roughness: 0.36, clearcoat: 0.55 }), red = mat.vinyl('#E03131', { roughness: 0.3, clearcoat: 0.7 }), dark = mat.satin('#23252E', { roughness: 0.55 });
+      const steel = mat.metal('#C3CAD8', { roughness: 0.25 }), gold = mat.metal(C.gold, { roughness: 0.25 });
+      const Q = sitTub(type, { o, base: b, bob: 0.03, skin: yel, ln: (F) => Math.min(F.ln, 0.56),
+        keys: (q) => { const t = q.tail, n = q.nose, W = q.HW, R = q.RIM, ln = n - q.A1; return [[t, 0, b + 0.56, b + 0.56, 2.6], [t + 0.14, W * 0.5, q.lo(0.3), b + 0.72, 3], [q.A0 - 0.3, W * 0.86, q.lo2(0.1), R - 0.05, 3.8], [q.A0 - 0.1, W * 0.96, b + 0.06, R, 4.2], [q.A0 + 0.12, W, b + 0.06, R, 4.4], [q.A1 - 0.12, W, b + 0.06, R, 4.4], [q.A1 + 0.1, W * 0.96, b + 0.06, R, 4], [q.A1 + ln * 0.5, W * 0.78, b + 0.09, R - 0.05, 3.2], [n - ln * 0.18, W * 0.42, b + 0.2, b + 0.58, 2.6], [n, 0, b + 0.38, b + 0.38, 2.4]]; } });
+      const K = Q.K, A0 = Q.A0, A1 = Q.A1, HW = Q.HW, RIM = Q.RIM, t = Q.tail, n = Q.nose, s0 = Q.s0, hl = Q.hl, F = Q.F;
+      /* a glass windscreen round the front of the cockpit, a red stripe along each side, and two skids on struts */
+      const WR = Math.min(0.56, F.ow * 0.84), glassM = mat.glass('#A9DCFF', { opacity: 0.45, side: T.DoubleSide });
+      K.add(M(new T.CylinderGeometry(WR * 0.86, WR, 0.44, 32, 1, true, Math.PI / 2 - 1.15, 2.3), glassM, [A1 + 0.26 - WR, RIM + 0.23, 0]));
+      const rim = []; for (let k = 0; k <= 16; k++) { const a = -1.15 + (k / 16) * 2.3; rim.push([A1 + 0.26 - WR + WR * 0.86 * Math.cos(a), RIM + 0.45, WR * 0.86 * Math.sin(a)]); }
+      K.add(M(tube(rim, 0.014, 32, 6), steel));
+      [-1, 1].forEach((sc) => {
+        K.add(M(rbox(Math.max(0.5, hl * 2 - 0.2), 0.08, 0.012, 0.005, 2), red, [s0, b + 0.33, sc * (HW + 0.001)]));
+        const z = sc * 0.5, ys = b - 0.2;
+        K.add(M(tube([[A0 - 0.22, ys, z], [A1 - 0.1, ys, z], [A1 + 0.14, ys + 0.04, z], [A1 + 0.3, ys + 0.2, z]], 0.035, 32, 8), dark));
+        [A0 + 0.12, A1 - 0.2].forEach((x) => K.add(M(tube([[x, ys, z], [x, b + 0.02, z * 0.92], [x, b + 0.14, z * 0.8]], 0.022, 10, 6), steel)));
+      });
+      /* the engine behind the seat, with an exhaust pipe; the tail boom, its red fin and its tail plane; the tail rotor */
+      K.add(M(sph(1, 32, 20), yel, [A0 - 0.2, RIM - 0.08, 0], null, [0.27, 0.3, Math.min(0.5, HW * 0.62)]));
+      K.add(M(new T.CylinderGeometry(0.04, 0.035, 0.16, 12), steel, [A0 - 0.36, RIM + 0.1, -0.2], [0, 0, 0.5]));
+      const B0 = [t + 0.14, b + 0.62], B1 = [t - 0.2, b + 0.92];
+      K.add(M(taper([[B0[0], B0[1], 0], [(B0[0] + B1[0]) / 2, (B0[1] + B1[1]) / 2 + 0.02, 0], [B1[0], B1[1], 0]], (u) => 0.13 - u * 0.075, 20, 16), yel));
+      K.add(M(rbox(0.2, 0.36, 0.03, 0.012, 3), red, [B1[0] - 0.02, B1[1] + 0.12, 0], [0, 0, 0.35]), M(rbox(0.15, 0.025, 0.38, 0.01, 3), red, [B1[0] + 0.1, B1[1] - 0.03, 0]));
+      const tailRotor = G([B1[0] - 0.01, B1[1] + 0.03, 0.055]);
+      tailRotor.add(M(new T.CylinderGeometry(0.03, 0.03, 0.05, 12), dark, null, [Math.PI / 2, 0, 0]), M(rbox(0.3, 0.045, 0.012, 0.005, 2), dark), M(rbox(0.045, 0.3, 0.012, 0.005, 2), dark));
+      K.add(tailRotor);
+      /* the mast: up behind the buddy, then forward over its head to the rotor's hub */
+      const hat = (ANCHOR[type] || ANCHOR.ladybug).hat, ya = F.yaw, xh = hat[0] * Math.cos(ya) + hat[2] * Math.sin(ya), zh = -hat[0] * Math.sin(ya) + hat[2] * Math.cos(ya) - F.cz;
+      const tall = o && o.top ? o.top : 2.5, H = b + KART.seat + tall + 0.34, Bx = A0 - 0.19, By = RIM + 0.1, RR = 1.2;
+      const mastG = G([Bx, By, 0]);
+      mastG.add(M(new T.CylinderGeometry(0.085, 0.12, 0.16, 18), dark, [0, 0.05, 0]));
+      mastG.add(M(tube([[0, 0, 0], [0, (H - By) * 0.5, 0], [0.03, H - By - 0.5, 0], [0.16, H - By - 0.2, zh * 0.3], [(xh - Bx) * 0.6, H - By - 0.035, zh * 0.7], [xh - Bx, H - By, zh]], 0.048, 48, 12), mat.satin('#5E6478', { roughness: 0.5 })));
+      const rotor = G([xh - Bx, H - By + 0.05, zh]);
+      rotor.add(M(new T.CylinderGeometry(0.07, 0.085, 0.1, 16), dark), M(sph(0.06, 14, 10), gold, [0, 0.06, 0]));
+      [-1, 1].forEach((k) => { rotor.add(M(rbox(RR - 0.04, 0.024, 0.17, 0.008, 2), dark, [k * (RR + 0.04) / 2, 0.01, 0]), M(rbox(0.2, 0.026, 0.172, 0.008, 2), yel, [k * (RR - 0.1), 0.01, 0])); });
+      mastG.add(rotor); K.add(mastG);
+      const tick = (tt, still, hop, jump, up) => {
+        rotor.rotation.y = still ? 0.5 : tt * 8; tailRotor.rotation.z = still ? 0.4 : tt * 13;
+        mastG.scale.setScalar(Math.max(0.001, 1 - (hop || 0))); mastG.position.y = By + Math.max(0, (jump || 0) - 0.07) * 1.3;
+        Q.shade.position.y = 0.006 - (up || 0);
+      };
+      tick(0, true, 0, 0, 0);
+      Q.fit((H + 0.24 + (o && o.fly ? o.fly + 0.06 : 0)) * 1.035, xh - RR, xh + RR);
+      Object.assign(Q.R.g.userData, { rotor, tailRotor, mast: mastG, hub: [xh, H, zh], tick });
+      return Q.R.g;
+    },
+    /* The Mini submarine: an orange submarine. The buddy sits in the open hatch on top. It has three round portholes
+       with gold rims on each side, a teal stripe, a periscope in front of the hatch that looks from side to side
+       (userData.peri), a headlamp, teal fins and a gold propeller that turns at its tail (userData.prop); it floats a
+       little above the ground and bobs, and bubbles rise behind it (userData.bubbles, userData.tick). */
+    minisub: (type, o) => {
+      const b = 0.25, org = mat.vinyl('#F47B20', { roughness: 0.36, clearcoat: 0.55 }), deep = mat.vinyl('#D9661F', { roughness: 0.35, clearcoat: 0.5 }), teal = mat.vinyl('#16A6A8', { roughness: 0.35, clearcoat: 0.6 });
+      const gold = mat.metal(C.gold, { roughness: 0.25 }), steel = mat.metal('#C3CAD8', { roughness: 0.25 }), dark = mat.satin('#23252E', { roughness: 0.55 });
+      const Q = sitTub(type, { o, base: b, bob: 0.035, skin: org, rim: deep, rimR: 0.075,
+        keys: (q) => { const t = q.tail, n = q.nose, W = q.HW, R = q.RIM, ln = n - q.A1; return [[t, 0, b + 0.4, b + 0.4, 2.2], [t + 0.14, W * 0.5, q.lo(0.2), b + 0.62, 2.8], [q.A0 - 0.3, W * 0.86, q.lo2(0.09), R - 0.05, 3.4], [q.A0 - 0.1, W * 0.96, b + 0.06, R, 4], [q.A0 + 0.12, W, b + 0.06, R, 4.3], [q.A1 - 0.12, W, b + 0.06, R, 4.3], [q.A1 + 0.1, W * 0.96, b + 0.06, R, 4], [q.A1 + ln * 0.42, W * 0.8, b + 0.09, R - 0.05, 3.2], [n - ln * 0.18, W * 0.42, b + 0.18, b + 0.6, 2.4], [n, 0, b + 0.39, b + 0.39, 2.2]]; } });
+      const K = Q.K, A0 = Q.A0, A1 = Q.A1, HW = Q.HW, RIM = Q.RIM, t = Q.tail, n = Q.nose, s0 = Q.s0, hl = Q.hl;
+      /* on each side: a teal stripe and three portholes */
+      [-1, 1].forEach((sc) => {
+        K.add(M(rbox(hl * 2 + 0.2, 0.06, 0.012, 0.005, 2), teal, [s0, b + 0.16, sc * (HW + 0.001)]));
+        [-1, 0, 1].forEach((k) => {
+          const p = G([s0 + k * Math.min(0.48, hl * 0.62), b + 0.44, sc * (HW + 0.004)], [0, sc > 0 ? 0 : Math.PI, 0]);
+          p.add(M(new T.TorusGeometry(0.115, 0.024, 10, 28), gold), M(new T.CircleGeometry(0.115, 28), mat.vinyl('#BFE9FF', { roughness: 0.15 }), [0, 0, 0.002]), M(new T.CircleGeometry(0.04, 16), mat.glow('#FFFFFF', { transparent: true, opacity: 0.7 }), [-0.04, 0.045, 0.004]));
+          K.add(p);
+        });
+      });
+      /* the periscope, in front of the hatch on the far side: it looks from side to side */
+      const peri = G([A1 + 0.2, RIM - 0.04, -Math.min(0.34, Q.F.ow * 0.5)]);
+      peri.add(M(new T.CylinderGeometry(0.05, 0.06, 0.1, 14), deep, [0, 0.04, 0]), M(new T.CylinderGeometry(0.03, 0.03, 0.86, 12), steel, [0, 0.47, 0]), M(rbox(0.2, 0.085, 0.085, 0.025, 3), steel, [0.06, 0.9, 0]), M(new T.CircleGeometry(0.03, 14), mat.glow('#9FE3FF'), [0.162, 0.9, 0], [0, Math.PI / 2, 0]));
+      K.add(peri);
+      /* a headlamp at its nose, a dive plane each side of it, four fins round its tail and the propeller behind them */
+      K.add(M(sph(0.07, 16, 12), mat.glow('#FFE45C'), [n - 0.03, b + 0.39, 0]), M(new T.TorusGeometry(0.075, 0.016, 8, 20), gold, [n - 0.05, b + 0.39, 0], [0, Math.PI / 2, 0]));
+      [-1, 1].forEach((sc) => K.add(M(rbox(0.22, 0.03, 0.2, 0.012, 3), teal, [n - 0.3, b + 0.36, sc * (HW * 0.5 + 0.1)])));
+      [[0, 0.3], [0, -0.3], [0.3, 0], [-0.3, 0]].forEach((q) => K.add(M(rbox(0.24, q[1] ? 0.24 : 0.03, q[0] ? 0.24 : 0.03, 0.012, 3), teal, [t + 0.17, b + 0.42 + q[1], q[0]])));
+      const prop = G([t - 0.05, b + 0.4, 0]);
+      prop.add(M(sph(0.06, 14, 10), gold));
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; prop.add(M(sph(1, 12, 8), gold, [0, Math.cos(a) * 0.11, Math.sin(a) * 0.11], [a, 0, 0], [0.016, 0.12, 0.055])); }
+      K.add(prop);
+      /* bubbles rise behind it, one after another (still where less motion is asked for) */
+      const glass = mat.glass('#E6F8FF', { opacity: 0.6 }), bubbles = [0, 1, 2, 3, 4].map((i) => { const s = M(sph(1, 12, 10), glass); s.userData.i = i; K.add(s); return s; });
+      const tick = (tt, still, hop, jump, up) => {
+        prop.rotation.x = still ? 0.3 : tt * 9; peri.rotation.y = still ? 0.25 : 0.6 * Math.sin(tt * 0.8);
+        bubbles.forEach((s) => { const i = s.userData.i, ph = still ? [0.15, 0.35, 0.55, 0.75, 0.92][i] : (tt * 0.3 + i * 0.2 + (i % 2) * 0.07) % 1; s.position.set(t + 0.02 + 0.07 * Math.sin(ph * 9 + i * 2), b + 0.72 + 1.2 * ph, 0.12 * Math.cos(ph * 7 + i)); s.scale.setScalar((0.035 + 0.012 * (i % 3)) * (0.6 + 0.8 * ph) * (ph > 0.9 ? (1 - ph) * 10 : 1)); });
+        Q.shade.position.y = 0.006 - (up || 0);
+      };
+      tick(0, true, 0, 0, 0);
+      Q.fit();
+      Object.assign(Q.R.g.userData, { prop, peri, bubbles, tick });
+      return Q.R.g;
+    },
+    /* The Monster truck ride: a green monster truck, like the one that jumps at Monster Truck Land, with an orange
+       flame along each side. The buddy sits in its open cab, high up, behind a windscreen, with the steering wheel in
+       front of it (userData.steer turns a little). Behind the cab is a roll bar with a row of four lights, and the
+       truck's bed; in front the hood, a steel bumper, a dark grille and two headlights. It stands on the ground on
+       four huge knobby tyres with yellow hubs (userData.wheels), its body up on yellow springs. */
+    bigtruck: (type, o) => {
+      const b = 0.55, grn = mat.vinyl('#2FA35A', { roughness: 0.3, clearcoat: 0.7 }), flame = mat.vinyl('#FF8A1F', { roughness: 0.35, clearcoat: 0.6 }), dark = mat.satin('#23252E', { roughness: 0.6 });
+      const tyre = mat.satin('#26272D', { roughness: 0.85 }), steel = mat.metal('#C3CAD8', { roughness: 0.25 }), hub = mat.gloss('#FFC531', { roughness: 0.3 }), gold = mat.metal(C.gold, { roughness: 0.25 });
+      const Q = sitTub(type, { o, base: b, skin: grn, back: 0.8, wide: 0.2, half: 1.31,
+        keys: (q) => { const t = q.tail, n = q.nose, W = q.HW, R = q.RIM; return [[t, 0, b + 0.34, b + 0.34, 4], [t + 0.07, W * 0.94, q.lo(0.12), b + 0.62, 4.5], [q.A0 - 0.3, W * 0.97, q.lo2(0.07), R - 0.06, 4.5], [q.A0 - 0.1, W * 0.98, b + 0.06, R, 4.5], [q.A0 + 0.12, W, b + 0.06, R, 4.5], [q.A1 - 0.12, W, b + 0.06, R, 4.5], [q.A1 + 0.1, W * 0.98, b + 0.06, R, 4.5], [q.A1 + 0.22, W * 0.96, b + 0.07, b + 0.62, 4.5], [n - 0.08, W * 0.92, b + 0.1, b + 0.56, 4.4], [n, 0, b + 0.32, b + 0.32, 4]]; } });
+      const K = Q.K, A0 = Q.A0, A1 = Q.A1, HW = Q.HW, RIM = Q.RIM, t = Q.tail, n = Q.nose, s0 = Q.s0, F = Q.F;
+      /* a small windscreen and the steering wheel on its column, leaning back toward the buddy */
+      const WR = Math.min(0.5, F.ow * 0.76), glassM = mat.glass('#A9DCFF', { opacity: 0.5, side: T.DoubleSide });
+      K.add(M(new T.CylinderGeometry(WR * 0.9, WR, 0.28, 32, 1, true, Math.PI / 2 - 1.05, 2.1), glassM, [A1 + 0.3 - WR, RIM + 0.15, 0]));
+      const top = []; for (let k = 0; k <= 16; k++) { const a = -1.05 + (k / 16) * 2.1; top.push([A1 + 0.3 - WR + WR * 0.9 * Math.cos(a), RIM + 0.29, WR * 0.9 * Math.sin(a)]); }
+      K.add(M(tube(top, 0.014, 32, 6), steel));
+      const col = G([A1 + 0.2, RIM + 0.04, 0], [0, 0, 0.72]), steer = G([0, 0.26, 0], [-Math.PI / 2, 0, 0]), turn = G();
+      col.add(M(new T.CylinderGeometry(0.022, 0.022, 0.26, 10), steel, [0, 0.13, 0]));
+      turn.add(M(new T.TorusGeometry(0.13, 0.026, 10, 32), dark), M(new T.CylinderGeometry(0.036, 0.036, 0.03, 16), gold, null, [Math.PI / 2, 0, 0]));
+      [0, Math.PI, -Math.PI / 2].forEach((a) => turn.add(M(rbox(0.11, 0.024, 0.018, 0.006, 2), dark, [Math.cos(a) * 0.065, Math.sin(a) * 0.065, 0], [0, 0, a])));
+      steer.add(turn); col.add(steer); K.add(col);
+      /* the roll bar behind the seat, with four lights along its top */
+      const rr = Math.min(0.66, F.ow * 0.98), bx = A0 - 0.17;
+      K.add(M(new T.TorusGeometry(rr, 0.045, 10, 32, Math.PI), steel, [bx, RIM - 0.03, 0], [0, Math.PI / 2, 0]));
+      const lights = [-0.42, -0.14, 0.14, 0.42].map((k) => { const z = k * rr, l = M(sph(0.065, 14, 10), mat.glow('#FFE45C'), [bx, RIM - 0.03 + Math.sqrt(rr * rr - z * z) + 0.05, z]); K.add(l); return l; });
+      /* in front: a steel bumper, a dark grille and two headlights; behind: a steel bumper and two red lights */
+      K.add(M(rbox(0.12, 0.15, HW * 1.9, 0.035, 3), steel, [n - 0.01, b + 0.17, 0]), M(rbox(0.04, 0.2, HW * 0.95, 0.012, 2), dark, [n - 0.035, b + 0.4, 0]));
+      K.add(M(rbox(0.1, 0.13, HW * 1.85, 0.03, 3), steel, [t + 0.01, b + 0.18, 0]));
+      [-1, 1].forEach((sc) => {
+        K.add(M(sph(0.07, 14, 10), mat.glow('#FFE45C'), [n - 0.045, b + 0.42, sc * HW * 0.66]), M(sph(0.05, 12, 8), mat.glow('#FF3B3B'), [t + 0.03, b + 0.44, sc * HW * 0.62]));
+        /* an orange flame along each side, streaming back from the nose */
+        K.add(M(extrude(truckFlame(), 0.014, 0.003), flame, [s0 + 0.08, b + 0.36, sc * (HW + 0.006)], [0, sc > 0 ? 0 : Math.PI, 0], [sc * 1.5, 1.5, 1]));
+      });
+      /* four huge knobby tyres with yellow hubs on two axles, the body up on yellow springs */
+      const r = 0.47, wy = r * 1.085, ww = 0.32, wz = HW + 0.1, xr = t + 0.42, xf = n - 0.52, wheels = [];
+      K.add(M(rbox(xf - xr + 0.3, 0.09, HW * 0.9, 0.03, 3), dark, [(xf + xr) / 2, b + 0.03, 0]));
+      [xf, xr].forEach((x) => {
+        K.add(M(new T.CylinderGeometry(0.05, 0.05, wz * 2, 12), dark, [x, wy, 0], [Math.PI / 2, 0, 0]));
+        [-1, 1].forEach((sc) => {
+          const wh = G([x, wy, sc * wz]);
+          wh.add(M(new T.CylinderGeometry(r, r, ww, 32), tyre, null, [Math.PI / 2, 0, 0]), M(new T.CylinderGeometry(r * 0.46, r * 0.46, ww * 1.05, 22), hub, null, [Math.PI / 2, 0, 0]), M(new T.CylinderGeometry(r * 0.14, r * 0.14, ww * 1.1, 14), dark, null, [Math.PI / 2, 0, 0]));
+          for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; wh.add(M(new T.BoxGeometry(r * 0.25, r * 0.16, ww * 1.03), tyre, [Math.cos(a) * r, Math.sin(a) * r, 0], [0, 0, a + Math.PI / 2])); }
+          K.add(wh); wheels.push(wh);
+          K.add(M(new T.CylinderGeometry(0.045, 0.045, b + 0.1 - wy, 10), hub, [x * 0.9 + (x > 0 ? -0.04 : 0.04), (wy + b + 0.1) / 2, sc * HW * 0.6], [0, 0, x > 0 ? 0.3 : -0.3]));
+        });
+      });
+      Q.fit();
+      Object.assign(Q.R.g.userData, { wheels, steer: turn, lights });
+      return Q.R.g;
     }
   };
   const BACK = {
@@ -14167,9 +14509,11 @@ const Buddy3D = (() => {
     try { const bb = new T.Box3().setFromObject(body); P.top = bb.max.y; P.box = { min: bb.min.clone(), max: bb.max.clone() }; } catch (e) { P.top = 2.5; }
     const root = new T.Group();
     root.add(body); P.root = root;
-    /* a ride under the buddy, which stands on it (pose() lifts the buddy by its height) */
+    /* a ride under the buddy, which stands on it (pose() lifts the buddy by its height), or sits in it (the go-kart, and since
+       Dec 27, 2026 the train, the helicopter, the submarine, the monster truck and the horse: sitTub). A ride is told how
+       tall its buddy is with its hat on, and whether it flies. */
     P.rideH = 0;
-    if (w.ride && RIDE3[w.ride]) { const rd = RIDE3[w.ride](type); root.add(rd); P.ride = rd; P.rideH = rd.userData.h || 0; P.top = (P.top || 2.4) + P.rideH; }
+    if (w.ride && RIDE3[w.ride]) { const rd = RIDE3[w.ride](type, { top: P.top, fly: P.fly }); root.add(rd); P.ride = rd; P.rideH = rd.userData.h || 0; P.top = (P.top || 2.4) + P.rideH; }
     /* JB, Nov 17, 2026 ("Go", on riding a ride the way a kid would): a skateboard, scooter, surfboard or sled stays on the
        ground, and a flying (Superhero) buddy rides it there; the hoverboard and the magic carpet float with it. Only on
        the hoverboard do the robot's boosters and the jet boots keep firing, and a slug rides the ride, not its cloud. */
@@ -14782,6 +15126,9 @@ const Buddy3D = (() => {
        carpet ripples; a toy trick hides the ride with the buddy */
     if (P.ride) {
       const RU = P.ride.userData, bob = RU.bob && mood !== 'still' ? RU.bob * Math.sin(t * 2.6) : 0;
+      /* a ride's own moving parts (smoke, a rotor, a propeller, bubbles): still where less motion is asked for; it is told
+         how far the buddy is up out of its seat for a trick (0 to 1), how high the buddy has jumped, and how high the ride floats */
+      if (RU.tick) RU.tick(t, mood === 'still', P.rideSit ? hopOut / P.rideSit : 0, y - lift, lift + bob);
       P.ride.position.y = lift + bob; y += P.rideH + bob + hopOut;
       P.ride.visible = planeHide < 0.5;
       if (RU.steer) RU.steer.rotation.z = mood === 'still' ? 0 : 0.3 * Math.sin(t * 1.3);
@@ -14930,9 +15277,9 @@ const Buddy3D = (() => {
     else if (it.slot === 'neck') obj = NECK[id](0.28);
     else if (it.slot === 'waist') obj = BELT3[id] ? BELT3[id]('dragon') : null;
     else if (it.slot === 'ride') {
-      obj = RIDE3[id] ? RIDE3[id]('ladybug') : null; turn = id === 'horse' ? 0.35 : id === 'gokart' ? -0.62 : -0.6; tilt = id === 'horse' ? 0.12 : id === 'gokart' ? 0.3 : 0.42;
-      /* the go-kart's own shadow on the ground is left out of its picture, which is framed by the car */
-      const sh = obj && obj.getObjectByName('kart-shadow'); if (sh) { sh.parent.remove(sh); sh.geometry.dispose(); sh.material.dispose(); }
+      obj = RIDE3[id] ? RIDE3[id]('ladybug') : null; turn = id === 'gokart' ? -0.62 : SITS[id] ? -0.5 : -0.6; tilt = id === 'gokart' ? 0.3 : SITS[id] ? 0.2 : 0.42;
+      /* the own shadow on the ground of a ride the buddy sits in is left out of its picture, which is framed by the ride */
+      ['kart-shadow', 'sit-shadow'].forEach((nm) => { const sh = obj && obj.getObjectByName(nm); if (sh) { sh.parent.remove(sh); sh.geometry.dispose(); sh.material.dispose(); } });
     }
     else if (it.slot === 'back') { obj = id === 'cape' || id === 'wizardcloak' ? cape(ANCHOR.ladybug, id) : BACK[id](true); turn = id === 'balloons' || id === 'raceflag' ? 0.3 : id === 'tank' ? Math.PI + 0.75 : id === 'backpumpkin' ? Math.PI - 0.3 : Math.PI - 0.55; }
     else if (it.slot === 'feet') {
@@ -15303,7 +15650,7 @@ const Buddy3D = (() => {
     if (opts.kind === 'belt') lk.w.waist = '';
     /* the buddy gets out of its go-kart for a ceremony: sitting in it, its middle (where the new belt is tied on) is
        down inside the car (it is back in its car afterwards) */
-    if (lk.w.ride === 'gokart') lk.w.ride = '';
+    if (SITS[lk.w.ride]) lk.w.ride = '';
     const b = build(lk), type = b.type;
     b.root.position.y = 0.46;
     st.scene.add(b.root);
