@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261227154124";</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Small Steps"><meta name="theme-color" content="#0C2C66"><script>window.SITE_BUILD="20261227162151";</script></head><body>
 <title>Small Steps | App</title>
 <meta name="claude:search" content="Small Steps is a daily practice app for young children: short math, reading and clock worksheets, a read-aloud step with a grown-up, and spelling lists. A child picks a subject, answers one question at a time, and earns stars to dress and feed a 3D cartoon buddy. Grown-ups get a Parents area with progress charts, level changes and settings. Bright cartoon style on a deep blue background; a Kumon-style worksheet and practice app.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -6496,6 +6496,7 @@ const Buddy = (() => {
     /* JB's December 24 racing set (JB, Dec 24, 2026: "how about a racing set: race track, place, race car, race helmet,
        race boots, and race suit, etc., etc., race belt, whatever?"): a race helmet */
     { id: 'racehelmet', slot: 'head', name: 'Race helmet', price: 12 },
+    { id: 'pilothelmet', slot: 'head', name: 'Pilot helmet', price: 12 },
     { id: 'crown', slot: 'head', name: 'Crown', unlock: 'firstTest' },
     { id: 'round', slot: 'eyes', name: 'Round glasses', price: 2 },
     { id: 'hearts', slot: 'eyes', name: 'Heart glasses', price: 3 },
@@ -6536,6 +6537,7 @@ const Buddy = (() => {
     { id: 'knightbelt', slot: 'waist', name: 'Knight belt', price: 12 },
     /* JB's December 24 race belt: checkered, with a gold steering wheel for its buckle */
     { id: 'racebelt', slot: 'waist', name: 'Race belt', price: 8 },
+    { id: 'pilotbelt', slot: 'waist', name: 'Pilot belt', price: 8 },
     { id: 'backpack', slot: 'back', name: 'Backpack', price: 5 },
     { id: 'balloons', slot: 'back', name: 'Balloons', price: 6 },
     { id: 'shell', slot: 'back', name: 'Turtle shell', price: 8 },
@@ -6550,6 +6552,7 @@ const Buddy = (() => {
     { id: 'backpumpkin', slot: 'back', name: 'Back pumpkin', price: 8 },
     /* JB's December 24 checkered flag, worn on the back, where it waves */
     { id: 'raceflag', slot: 'back', name: 'Checkered flag', price: 8 },
+    { id: 'proppack', slot: 'back', name: 'Propeller pack', price: 10 },
     { id: 'flippers', slot: 'feet', name: 'Flippers', price: 6 },
     { id: 'skis', slot: 'feet', name: 'Skis', price: 10 },
     /* Andi's November 15 footwear: space boots to go with the astronaut helmet, flip flops for the beach, cowboy boots
@@ -6582,6 +6585,7 @@ const Buddy = (() => {
     { id: 'truckboots', slot: 'feet', name: 'Monster truck boots', price: 8 },
     /* JB's December 24 race boots, for the Race track */
     { id: 'raceboots', slot: 'feet', name: 'Race boots', price: 8 },
+    { id: 'pilotboots', slot: 'feet', name: 'Pilot boots', price: 8 },
     /* JB's November 17 Rides shelf ("Rides"): things the buddy stands or sits on, one at a time */
     { id: 'skateboard', slot: 'ride', name: 'Skateboard', price: 8 },
     { id: 'scooter', slot: 'ride', name: 'Scooter', price: 10 },
@@ -6648,6 +6652,7 @@ const Buddy = (() => {
     { id: 'truckland', slot: 'bg', name: 'Monster Truck Land', price: 20 },
     /* JB's December 24 place: a race track, where toy race cars race past behind the buddy */
     { id: 'racetrack', slot: 'bg', name: 'Race track', price: 20 },
+    { id: 'heliland', slot: 'bg', name: 'Helicopter Land', price: 20 },
     { id: 'philippines', slot: 'bg', name: 'The Philippines', price: 25 },
     { id: 'castle', slot: 'bg', name: 'Castle', price: 30 },
     { id: 'space', slot: 'bg', name: 'Outer space', unlock: 'sheets50' },
@@ -6669,6 +6674,7 @@ const Buddy = (() => {
     /* JB's December 24 race suit: the closet has no shelf for clothes on the body, so it is a paint that dresses the
        body in a racing suit and leaves the head as it is */
     { id: 'racesuit', slot: 'paint', name: 'Race suit', price: 12 },
+    { id: 'pilotsuit', slot: 'paint', name: 'Pilot suit', price: 12 },
     { id: 'bounce', slot: 'trick', name: 'Bounce', price: 3 },
     { id: 'twirl', slot: 'trick', name: 'Twirl', price: 4 },
     { id: 'wiggle', slot: 'trick', name: 'Wiggle dance', price: 6 },
@@ -6953,6 +6959,16 @@ const Buddy = (() => {
       '<path d="M-34 7 C-36 -35 36 -35 34 7 Z" fill="#E8453C"/><path d="M-6.5 -27.5 C-5.5 -13 -5.5 -3 -6.5 7 L6.5 7 C5.5 -3 5.5 -13 6.5 -27.5 C2 -29 -2 -29 -6.5 -27.5 Z" fill="#FFFFFF"/>' +
       '<path d="M-21 -8 l6 -6 M21 -8 l-6 -6 M-13 -17.5 l3.5 -3.5 M13 -17.5 l-3.5 -3.5" stroke="#2B2D42" stroke-width="3" stroke-linecap="round"/>' +
       '<path d="M-35 3 Q0 12 35 3 L35 8 Q0 17 -35 8 Z" fill="#A8231C"/><ellipse cx="-18" cy="-16" rx="8" ry="3.6" fill="#FFFFFF" opacity=".42" transform="rotate(-38 -18 -16)"/>',
+    /* Andi's December 27 pilot helmet: a yellow helicopter pilot's helmet with a red stripe over the top, a round dark
+       ear cup on each side, a dark visor pushed up so the face shows, and a microphone on a thin arm from one ear cup
+       round to beside the mouth */
+    pilothelmet: '<circle cx="-37" cy="13" r="9.5" fill="#2B2F3A"/><circle cx="-37" cy="13" r="4.6" fill="#E03131"/><circle cx="37" cy="13" r="9.5" fill="#2B2F3A"/><circle cx="37" cy="13" r="4.6" fill="#E03131"/>' +
+      '<path d="M-34 7 C-36 -37 36 -37 34 7 Z" fill="#FFB703" stroke="#C98A00" stroke-width="1"/><path d="M-7 -29.2 C-6 -14 -6 -4 -7 7 L7 7 C6 -4 6 -14 7 -29.2 C2 -30.6 -2 -30.6 -7 -29.2 Z" fill="#E03131"/>' +
+      '<path d="M-35 2 Q0 11 35 2 L35 8 Q0 17 -35 8 Z" fill="#E09A00"/>' +
+      '<path d="M-27.5 -11 Q0 -27 27.5 -11 L25.5 -2.5 Q0 -16 -25.5 -2.5 Z" fill="#26304A" stroke="#141A2C" stroke-width="1.2" stroke-linejoin="round"/><path d="M-19 -11.5 Q-8 -18 3 -18.6" stroke="#FFFFFF" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".5"/>' +
+      '<circle cx="-27" cy="-6.6" r="2.4" fill="#C9CEDD" stroke="#8A93A8" stroke-width=".6"/><circle cx="27" cy="-6.6" r="2.4" fill="#C9CEDD" stroke="#8A93A8" stroke-width=".6"/>' +
+      '<path d="M39 21 Q42 44 24 51" stroke="#2B2F3A" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="22" cy="51.5" r="3.8" fill="#1E2028"/>' +
+      '<ellipse cx="-18" cy="-20" rx="8" ry="3.4" fill="#FFFFFF" opacity=".45" transform="rotate(-38 -18 -20)"/>',
     /* JB's December 24 race helmet: a white racing helmet with a red stripe over the top, a band of black and white
        checkered squares round its rim, white ear guards, and a blue visor pushed up so the face shows */
     racehelmet: '<rect x="-42" y="1" width="11" height="23" rx="5.5" fill="#E9ECF2" stroke="#B8C0D4" stroke-width="1"/><rect x="31" y="1" width="11" height="23" rx="5.5" fill="#E9ECF2" stroke="#B8C0D4" stroke-width="1"/>' +
@@ -7205,6 +7221,8 @@ const Buddy = (() => {
     dogbelt: { band: '#C17F45', edge: '#8A5A2B', w: 9 },
     skeletonbelt: { band: '#26272E', edge: '#0E0F14', w: 10 },
     knightbelt: { band: '#6B4423', edge: '#4A2E17', w: 10, stitch: '#C9D1DE' },
+    /* Andi's December 27 pilot belt: brown leather with light stitching */
+    pilotbelt: { band: '#7A4A22', edge: '#4E2E14', w: 10, stitch: '#E8C48A' },
     /* JB's December 24 race belt: black and white checkered squares (check), edged in red */
     racebelt: { band: '#F4F6FB', edge: '#E03131', w: 11, check: '#23252E' }
   };
@@ -7212,6 +7230,9 @@ const Buddy = (() => {
   const BELT_BUCKLE = {
     herobelt: (c, m) => '<rect x="' + (c - 10) + '" y="' + (m - 9) + '" width="20" height="18" rx="5" fill="#E8453C" stroke="#A8231C" stroke-width="1.5"/>' +
       '<path d="M' + (c + 1.5) + ' ' + (m - 6.5) + ' L' + (c - 4) + ' ' + (m + 0.8) + ' H' + (c - 0.5) + ' L' + (c - 2) + ' ' + (m + 6.5) + ' L' + (c + 4) + ' ' + (m - 1) + ' H' + (c + 0.5) + ' Z" fill="#FFE14F"/>',
+    /* a pair of gold wings round a blue stone */
+    pilotbelt: (c, m) => [-1, 1].map((k) => '<path d="M' + (c + k * 4) + ' ' + (m - 3.5) + ' L' + (c + k * 25) + ' ' + (m - 9) + ' Q' + (c + k * 23) + ' ' + (m - 3.5) + ' ' + (c + k * 19) + ' ' + (m - 3) + ' Q' + (c + k * 17.5) + ' ' + (m + 1) + ' ' + (c + k * 13) + ' ' + (m + 1) + ' Q' + (c + k * 11.5) + ' ' + (m + 4.5) + ' ' + (c + k * 4) + ' ' + (m + 3.5) + ' Z" fill="#FFC531" stroke="#C9930F" stroke-width=".9" stroke-linejoin="round"/>').join('') +
+      '<circle cx="' + c + '" cy="' + m + '" r="6.4" fill="#FFC531" stroke="#C9930F" stroke-width="1"/><circle cx="' + c + '" cy="' + m + '" r="3.1" fill="#2F7BEA" stroke="#1B4FA8" stroke-width=".7"/>',
     /* a round red plate with a gold steering wheel on it */
     racebelt: (c, m) => '<circle cx="' + c + '" cy="' + m + '" r="13" fill="#E03131" stroke="#A8231C" stroke-width="1.5"/><circle cx="' + c + '" cy="' + m + '" r="8.2" fill="none" stroke="#FFC531" stroke-width="2.8"/>' +
       '<path d="M' + (c - 8) + ' ' + m + ' H' + (c + 8) + ' M' + c + ' ' + m + ' V' + (m + 8) + '" stroke="#FFC531" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + c + '" cy="' + m + '" r="2.8" fill="#FFE48A" stroke="#C9930F" stroke-width=".8"/>',
@@ -7249,6 +7270,8 @@ const Buddy = (() => {
   const pouch = (p, fill, line) => '<rect x="' + (p[0] - 6) + '" y="' + (p[1] - 5.5) + '" width="12" height="12" rx="3" fill="' + fill + '" stroke="' + line + '" stroke-width="1"/><path d="M' + (p[0] - 6) + ' ' + (p[1] - 1.5) + ' H' + (p[0] + 6) + '" stroke="' + line + '" stroke-width="1"/>';
   const BELT_SIDE = {
     herobelt: (p) => pouch(p(0.22), '#E0A90F', '#B5850A') + pouch(p(0.78), '#E0A90F', '#B5850A'),
+    /* a tan pouch on one side and a gold stud on the other */
+    pilotbelt: (p) => { const b = p(0.22); return pouch(p(0.78), '#C9A46A', '#8A6A3A') + '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="3" fill="#FFC531" stroke="#C9930F" stroke-width=".8"/>'; },
     /* nothing hangs on the race belt */
     racebelt: () => '',
     /* a coiled rope (a lasso) on one side and a silver stud on the other */
@@ -7329,6 +7352,12 @@ const Buddy = (() => {
       '<path d="M-27 -36 L-11 -36 L-19 -52 Z M11 -36 L27 -36 L19 -52 Z M-5 -22 L5 -22 L0 -30 Z" fill="#FFD84D"/>' +
       '<path d="M-30 -12 Q0 12 30 -12 Q24 -4 17 -6 L13 2 L8 -5 Q0 -2 -8 -5 L-13 2 L-17 -6 Q-24 -4 -30 -12 Z" fill="#FFD84D"/>' +
       '<ellipse cx="-34" cy="-46" rx="9" ry="4.5" fill="#FFFFFF" opacity=".3" transform="rotate(-50 -34 -46)"/>',
+    /* Andi's December 27 propeller pack: a yellow pack with a red stripe behind the buddy, and on a mast above its head
+       a rotor of two dark blades with yellow tips */
+    proppack: '<rect x="-36" y="-32" width="72" height="46" rx="11" fill="#FFB703" stroke="#C98A00" stroke-width="1.2"/><rect x="-36" y="-14" width="72" height="8" fill="#E03131"/>' +
+      '<path d="M0 -34 V-132" stroke="#C9CEDD" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<g class="b-prop"><ellipse cx="0" cy="-134" rx="40" ry="3.4" fill="#3A3F4C"/><ellipse cx="-36" cy="-134" rx="5" ry="3.4" fill="#FFB703"/><ellipse cx="36" cy="-134" rx="5" ry="3.4" fill="#FFB703"/></g>' +
+      '<circle cx="0" cy="-134" r="4.6" fill="#E03131" stroke="#A8231C" stroke-width=".8"/>',
     /* JB's December 24 checkered flag: a black and white checkered flag on a white pole with a gold ball on top,
        standing up behind the buddy at its right */
     raceflag: '<path d="M30 14 L44 -128" stroke="#E9ECF2" stroke-width="4" stroke-linecap="round"/><circle cx="44.4" cy="-131.5" r="4" fill="#FFC531" stroke="#C9930F" stroke-width="1"/>' +
@@ -7430,6 +7459,11 @@ const Buddy = (() => {
       '<path d="M-12.5 9 Q-13 -1.5 -6 -1.5 H6 Q13 -1.5 12.5 9 Z" fill="#24407A"/><circle cx="0" cy="-8.6" r="1.5" fill="#FFC531"/><circle cx="0" cy="-4.2" r="1.5" fill="#FFC531"/>' +
       '<path d="M-11.8 4.2 Q0 1 11.8 4.2" stroke="#E8453C" stroke-width="1.7" fill="none"/><rect x="-13.5" y="7.5" width="27" height="4.5" rx="2" fill="#1B2440"/>' +
       '<ellipse cx="-5.5" cy="-8" rx="1.4" ry="4.2" fill="#FFFFFF" opacity=".3"/>',
+    /* Andi's December 27 pilot boots, for Helicopter Land: brown leather boots with a cream fleece cuff round the top
+       and a dark strap with a gold buckle across the ankle, on a dark sole */
+    pilotboots: '<rect x="-9.5" y="-15" width="19" height="17" rx="4" fill="#8B5A2B"/><rect x="-11.5" y="-19" width="23" height="7.5" rx="3.7" fill="#F3E7CF" stroke="#D9C9A6" stroke-width=".8"/>' +
+      '<path d="M-12.5 9 Q-13 -1.5 -6 -1.5 H6 Q13 -1.5 12.5 9 Z" fill="#8B5A2B"/><path d="M-10 -4.2 H10" stroke="#4E2E14" stroke-width="2.6"/><rect x="-2.8" y="-7" width="5.6" height="5.6" rx="1.2" fill="#FFC531" stroke="#C9930F" stroke-width=".7"/>' +
+      '<rect x="-13.5" y="7.5" width="27" height="4.5" rx="2" fill="#2E1F12"/><ellipse cx="-5.5" cy="1.5" rx="1.4" ry="3" fill="#FFFFFF" opacity=".3"/>',
     /* JB's December 24 race boots, for the Race track: red boots with a white stripe round the foot and a band of black
        and white checkered squares round the top, on a black sole */
     raceboots: '<rect x="-9.5" y="-15" width="19" height="17" rx="4" fill="#E03131"/><rect x="-10.5" y="-16.5" width="21" height="5" rx="1.5" fill="#FFFFFF"/>' +
@@ -7457,7 +7491,8 @@ const Buddy = (() => {
     wizardshoes: shoes('wizardshoes'),
     conductorboots: shoes('conductorboots'),
     truckboots: shoes('truckboots'),
-    raceboots: shoes('raceboots')
+    raceboots: shoes('raceboots'),
+    pilotboots: shoes('pilotboots')
   };
   /* JB's November 17 rides (the Rides shelf), under each flat buddy: the buddy stands lift higher, on the ride. back is
      drawn behind the buddy (the board under its feet), front in front of it (the scooter's handlebar at its side); vb
@@ -7686,6 +7721,10 @@ const Buddy = (() => {
     conductorboots: '<path d="M-10 -22 H6 V-4 Q16 -4 21 1 Q23 4 22.5 8 H-10 Z" fill="#24407A"/>' +
       '<rect x="-11" y="-23.5" width="18" height="4" rx="2" fill="#FFC531"/><circle cx="-2" cy="-14.5" r="1.5" fill="#FFC531"/><circle cx="-2" cy="-9" r="1.5" fill="#FFC531"/>' +
       '<path d="M-10 3.2 H22.4" stroke="#E8453C" stroke-width="1.8"/><rect x="-11.5" y="7" width="35" height="5" rx="2.2" fill="#1B2440"/><ellipse cx="-6.5" cy="-10" rx="1.5" ry="6" fill="#FFFFFF" opacity=".3"/>',
+    /* Andi's December 27 pilot boots, from the side */
+    pilotboots: '<path d="M-10 -22 H6 V-4 Q16 -4 21 1 Q23 4 22.5 8 H-10 Z" fill="#8B5A2B"/><rect x="-12" y="-26.5" width="20" height="7.5" rx="3.7" fill="#F3E7CF" stroke="#D9C9A6" stroke-width=".8"/>' +
+      '<path d="M-10 -7 H6" stroke="#4E2E14" stroke-width="2.6"/><rect x="-3.4" y="-9.8" width="5.6" height="5.6" rx="1.2" fill="#FFC531" stroke="#C9930F" stroke-width=".7"/>' +
+      '<rect x="-11.5" y="7" width="35" height="5" rx="2.2" fill="#2E1F12"/><ellipse cx="-6.5" cy="-13" rx="1.5" ry="4" fill="#FFFFFF" opacity=".3"/>',
     /* JB's December 24 race boots, from the side */
     raceboots: '<path d="M-10 -22 H6 V-4 Q16 -4 21 1 Q23 4 22.5 8 H-10 Z" fill="#E03131"/><rect x="-11" y="-24" width="18" height="5" rx="1.5" fill="#FFFFFF"/>' +
       '<path d="M-11 -22.75 H7" stroke="#23252E" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M-11 -20.25 H7" stroke="#23252E" stroke-width="2.5" stroke-dasharray="3 3" stroke-dashoffset="3"/>' +
@@ -7974,6 +8013,37 @@ const Buddy = (() => {
       o += '<path d="M176.5 214 H191.5" stroke="#FF8A1F" stroke-width="3" stroke-linecap="round"/><path d="M179.5 213 L182.8 197 H185.2 L188.5 213 Z" fill="#FF8A1F"/><path d="M181.3 204.5 H186.7 L187.6 208.5 H180.4 Z" fill="#FFFFFF"/>';
       return o;
     })(),
+    /* Andi's December 27 Helicopter Land: an airfield under a blue sky: a strip of dark tarmac with two round landing
+       pads (a yellow ring and a white H), a hangar with an arched roof, a control tower with a glass cab, a windsock, a
+       red toy helicopter in the air, a blue one far off and a yellow one at the hangar, with nobody's eyes at their
+       windows; cones at the front */
+    heliland: (() => {
+      const heli = (x, y, k, body, trim, flip) => '<g transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -k : k) + ' ' + k + ')">' +
+        '<path d="M-10 -6 L-34 -9" stroke="' + body + '" stroke-width="3.2" stroke-linecap="round"/><path d="M-38 -16 L-32 -7.5 L-36.5 -5.5 Z" fill="' + trim + '"/>' +
+        '<ellipse cx="0" cy="0" rx="15" ry="10" fill="' + body + '"/><path d="M4 -8.6 Q15 -8 15 0 Q15 5 9 7.6 Q5 0 4 -8.6 Z" fill="#BFE9FF"/><path d="M-12 2.5 H5" stroke="' + trim + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M0 -10 V-15" stroke="#C9CEDD" stroke-width="1.6"/><path d="M-24 -15.5 H24" stroke="#2B2F3A" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="-15.5" r="1.7" fill="#C9CEDD"/>' +
+        '<path d="M-6 9 V13 M6 9 V13 M-11 13.5 H12 Q15 13.5 16 11" stroke="#C9CEDD" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>';
+      const pad = (x) => '<ellipse cx="' + x + '" cy="157" rx="25" ry="8.6" fill="#5A6072" stroke="#FFC531" stroke-width="2.4"/><path d="M' + (x - 6.5) + ' 153 V161 M' + (x + 6.5) + ' 153 V161 M' + (x - 6.5) + ' 157 H' + (x + 6.5) + '" stroke="#F4F6FB" stroke-width="2.6"/>';
+      const cone = (x, y) => '<path d="M' + (x - 7.5) + ' ' + y + ' H' + (x + 7.5) + '" stroke="#FF8A1F" stroke-width="3" stroke-linecap="round"/><path d="M' + (x - 4.5) + ' ' + (y - 1) + ' L' + (x - 1.2) + ' ' + (y - 17) + ' H' + (x + 1.2) + ' L' + (x + 4.5) + ' ' + (y - 1) + ' Z" fill="#FF8A1F"/><path d="M' + (x - 2.7) + ' ' + (y - 9.5) + ' H' + (x + 2.7) + ' L' + (x + 3.6) + ' ' + (y - 5.5) + ' H' + (x - 3.6) + ' Z" fill="#FFFFFF"/>';
+      let o = '<rect width="200" height="220" fill="#58A6F5"/><rect width="200" height="26" fill="#2F7BEA" opacity=".5"/><rect y="78" width="200" height="44" fill="#CFE6FD" opacity=".75"/>';
+      o += [[112, 20, 1], [28, 78, 0.7]].map((q) => '<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + q[2] + ')" fill="#FFFFFF"><ellipse rx="17" ry="8"/><ellipse cx="-13" cy="3" rx="11" ry="6"/><ellipse cx="13" cy="3.5" rx="12" ry="6"/></g>').join('');
+      /* the grass, and the tarmac across it with a yellow line along its front edge and white dashes down its middle */
+      o += '<rect y="120" width="200" height="100" fill="#57B553"/><rect y="136" width="200" height="42" fill="#4A4F5E"/><rect y="175" width="200" height="2.2" fill="#FFC531"/><path d="M4 146 H200" stroke="#F4F6FB" stroke-width="1.6" stroke-dasharray="14 12" opacity=".85"/>';
+      /* the hangar */
+      o += '<path d="M4 121 A31 29 0 0 1 66 121 Z" fill="#DCE4EF"/><path d="M12 121 A23 22 0 0 1 58 121" fill="none" stroke="#C3CEDE" stroke-width="2"/><path d="M4 121 A31 29 0 0 1 66 121" fill="none" stroke="#E03131" stroke-width="2.6"/>' +
+        '<path d="M17 121 A18 17 0 0 1 53 121 Z" fill="#27324F" stroke="#FFC531" stroke-width="1.6"/>';
+      /* the control tower */
+      o += '<path d="M160 121 L161.5 60 H172.5 L174 121 Z" fill="#F4F6FB"/><rect x="160.6" y="98" width="12.8" height="7" fill="#E03131"/><rect x="161.2" y="72" width="11.6" height="7" fill="#E03131"/>' +
+        '<path d="M156 60 L151 44 H183 L178 60 Z" fill="#6CC6F5" stroke="#F4F6FB" stroke-width="1.6" stroke-linejoin="round"/><path d="M161.5 44 L163.5 60 M172.5 44 L170.5 60" stroke="#F4F6FB" stroke-width="1.4"/>' +
+        '<path d="M149 44 H185 L177 37 H157 Z" fill="#E03131"/><path d="M164 37 V31 M158 30 H170" stroke="#F4F6FB" stroke-width="2" stroke-linecap="round"/><path d="M175 37 V27" stroke="#2B2F3A" stroke-width="1.2"/><circle cx="175" cy="25.5" r="2.3" fill="#FF4B3A"/>';
+      /* the windsock */
+      o += '<path d="M193 136 V100" stroke="#F4F6FB" stroke-width="2" stroke-linecap="round"/><path d="M193 99 L177 102.6 V108 L193 110 Z" fill="#FF7A1A"/><path d="M188 100.1 V109.4 L182.5 108.7 V101.4 Z" fill="#F4F6FB"/>';
+      o += pad(36) + pad(164);
+      o += [10, 36, 62, 88, 114, 140, 166, 192].map((x) => '<circle cx="' + x + '" cy="179.5" r="1.8" fill="#6FD3FF"/>').join('');
+      o += heli(36, 125, 0.42, '#FFC531', '#E03131') + heli(150, 22, 0.5, '#2F7BEA', '#FFC531', true) + heli(42, 46, 1, '#E8453C', '#F4F6FB');
+      o += cone(18, 208) + cone(34, 214) + cone(182, 210);
+      return o;
+    })(),
     /* JB's December 24 race track: a banked turn of a race track under a blue sky, with a stand full of people, a wall
        with colored boards over stacks of tires, the start lights, a checkered start and finish line, a red and white
        curb, and two toy race cars with nobody's eyes at their visors; a stack of tires and two cones at the front */
@@ -8031,6 +8101,9 @@ const Buddy = (() => {
     ogdots: { belly: '#FFF1DC', foot: '#FFF1DC' },
     /* fire all over and a blue belly (the slug's foot, the robot's chest, the ladybug's spots) */
     firepaint: { shade: '#9E2A12', mantle: '#7A1F0E', belly: '#2F7BEA', foot: '#2F7BEA', spot: '#2F7BEA' },
+    /* Andi's December 27 pilot suit: a cream front (the robot's chest panel), the dragon's snout as it was, the slug's
+       saddle deep green; the buddy's own color stays its color (its head shows it) */
+    pilotsuit: { belly: '#F3E9C8', snout: 'color-mix(in srgb, var(--bc) 26%, #fff)', mantle: '#2F6136' },
     /* JB's December 24 race suit: a white front (the robot's chest panel), the dragon's snout as it was, the slug's
        saddle deep red; the buddy's own color stays its color (its head shows it) */
     racesuit: { belly: '#F7F8FB', snout: 'color-mix(in srgb, var(--bc) 26%, #fff)', mantle: '#A8231C' }
@@ -8051,6 +8124,14 @@ const Buddy = (() => {
         return '<pattern id="' + id + '" width="200" height="220" patternUnits="userSpaceOnUse"><rect width="200" height="220" fill="' + (base || '#3D7BEA') + '"/><rect y="' + ny + '" width="200" height="' + (220 - ny) + '" fill="#E03131"/>' +
           '<rect x="' + x0 + '" y="' + ny + '" width="6" height="220" fill="#F7F8FB"/><rect x="' + x1 + '" y="' + ny + '" width="6" height="220" fill="#F7F8FB"/>' +
           '<rect y="' + ny + '" width="200" height="7" fill="#F7F8FB"/><path d="M0 ' + (ny + 1.75) + ' H200" stroke="#23252E" stroke-width="3.5" stroke-dasharray="3.5 3.5"/><path d="M0 ' + (ny + 5.25) + ' H200" stroke="#23252E" stroke-width="3.5" stroke-dasharray="3.5 3.5" stroke-dashoffset="3.5"/></pattern>';
+      }
+      /* the pilot suit, likewise: the buddy's own color down to its neck, then the suit: a dark green collar edged in
+         gold, green below it, and two thin yellow stripes down each side of the body */
+      case 'pilotsuit': {
+        const ny = (ANCHOR[type] || ANCHOR.dragon).neck[1] + (type === 'slug' ? -16 : 0), fb = FLAT_BELT[type] || FLAT_BELT.dragon, x0 = type ? fb[0] + 7 : 62, x1 = type ? fb[1] - 13 : 132;
+        return '<pattern id="' + id + '" width="200" height="220" patternUnits="userSpaceOnUse"><rect width="200" height="220" fill="' + (base || '#3D7BEA') + '"/><rect y="' + ny + '" width="200" height="' + (220 - ny) + '" fill="#4F9150"/>' +
+          [x0 - 1.5, x0 + 4.5, x1 - 1.5, x1 + 4.5].map((x) => '<rect x="' + x + '" y="' + ny + '" width="3" height="220" fill="#FFD23F"/>').join('') +
+          '<rect y="' + ny + '" width="200" height="7" fill="#2F6136"/><rect y="' + (ny + 7) + '" width="200" height="1.8" fill="#FFC531"/></pattern>';
       }
       case 'dots': return '<pattern id="' + id + '" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + base + '"/><circle cx="5" cy="5" r="3.2" fill="#fff" fill-opacity=".85"/><circle cx="14" cy="14" r="3.2" fill="#fff" fill-opacity=".85"/></pattern>';
       case 'stripes': return '<pattern id="' + id + '" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="16" height="16" fill="' + base + '"/><rect width="7" height="16" fill="#fff" fill-opacity=".38"/></pattern>';
@@ -8414,7 +8495,7 @@ const Buddy = (() => {
     return '<svg viewBox="0 0 200 220" aria-hidden="true"><defs><clipPath id="' + cid + '"><rect width="200" height="220" rx="26"/></clipPath></defs><g clip-path="url(#' + cid + ')">' + BG[id] + '</g></svg>';
   }
   /* One item drawn on its own, for the shop. Small items get a tighter frame so they are centered and easy to see. */
-  const ITEM_VB = { raceflag: '8 -142 92 164', racehelmet: '-46 -42 92 72', knighthelmet: '-46 -64 92 92', backpumpkin: '-74 -94 148 128', knightbelt: '-46 -24 92 66', pumpkinhat: '-46 -54 92 70', sheriff: '-22 4 44 38', alien: '-28 -42 56 62', trex: '-30 -36 68 56', ghost: '-28 -34 56 60', pony: '-34 -42 66 62', jetboots: '-30 -33 64 52', babydragon: '-35 -46 70 66', littlerobot: '-32 -40 64 60', skihelmet: '-46 -36 92 64', scubamask: '-52 -58 104 88', skigoggles: '-52 -22 104 44', flower: '-24 -38.5 84 67', party: '-48 -65 96 77', crown: '-45 -50 90 72', bow: '-40 -32 80 64', hairbow: '-12 -32 72 64', horn: '-36 -50 72 60', headphones: '-56 -30 112 84', balloons: '-55 -158 110 166', beads: '-42 -14 84 34', lei: '-44 -14 88 36', bandana: '-40 -14 80 46', fishbowl: '-30 -36 60 50', unicorn: '-38 -58 76 78', kitten: '-34 -36 68 54', puppy: '-34 -34 68 52', bunny: '-28 -48 52 66', monster: '-26 -34 52 54', turtle: '-34 -18 64 36', peacock: '-36 -60 72 78', dino: '-30 -48 66 68', plume: '-50 -42 100 64' };
+  const ITEM_VB = { proppack: '-46 -146 92 168', pilothelmet: '-50 -42 100 100', raceflag: '8 -142 92 164', racehelmet: '-46 -42 92 72', knighthelmet: '-46 -64 92 92', backpumpkin: '-74 -94 148 128', knightbelt: '-46 -24 92 66', pumpkinhat: '-46 -54 92 70', sheriff: '-22 4 44 38', alien: '-28 -42 56 62', trex: '-30 -36 68 56', ghost: '-28 -34 56 60', pony: '-34 -42 66 62', jetboots: '-30 -33 64 52', babydragon: '-35 -46 70 66', littlerobot: '-32 -40 64 60', skihelmet: '-46 -36 92 64', scubamask: '-52 -58 104 88', skigoggles: '-52 -22 104 44', flower: '-24 -38.5 84 67', party: '-48 -65 96 77', crown: '-45 -50 90 72', bow: '-40 -32 80 64', hairbow: '-12 -32 72 64', horn: '-36 -50 72 60', headphones: '-56 -30 112 84', balloons: '-55 -158 110 166', beads: '-42 -14 84 34', lei: '-44 -14 88 36', bandana: '-40 -14 80 46', fishbowl: '-30 -36 60 50', unicorn: '-38 -58 76 78', kitten: '-34 -36 68 54', puppy: '-34 -34 68 52', bunny: '-28 -48 52 66', monster: '-26 -34 52 54', turtle: '-34 -18 64 36', peacock: '-36 -60 72 78', dino: '-30 -48 66 68', plume: '-50 -42 100 64' };
   function itemSVG(id, color) {
     const it = ITEM[id];
     if (!it) return '';
@@ -8423,6 +8504,9 @@ const Buddy = (() => {
       if (id === 'whitegold') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs>' + paintDefs(pid, 'gold') + '</defs><circle r="40" fill="' + PAINT_BC.whitegold + '" stroke="#C9CEDA" stroke-width="1.5"/><ellipse cx="0" cy="13" rx="23" ry="24" fill="url(#' + pid + ')"/><ellipse cx="-14" cy="-17" rx="13" ry="7" fill="#fff" opacity=".6" transform="rotate(-30 -14 -17)"/></svg>';
       if (id === 'racesuit') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs><clipPath id="' + pid + '"><circle r="40"/></clipPath></defs><g clip-path="url(#' + pid + ')"><rect x="-50" y="-50" width="100" height="100" fill="#E03131"/><rect x="-31" y="-50" width="8" height="100" fill="#F7F8FB"/><rect x="23" y="-50" width="8" height="100" fill="#F7F8FB"/>' +
         '<rect x="-50" y="-24" width="100" height="10" fill="#F7F8FB"/><path d="M-50 -21.5 H50" stroke="#23252E" stroke-width="5" stroke-dasharray="5 5"/><path d="M-50 -16.5 H50" stroke="#23252E" stroke-width="5" stroke-dasharray="5 5" stroke-dashoffset="5"/></g><circle r="40" fill="none" stroke="#A8231C" stroke-width="1.5"/><ellipse cx="-14" cy="-33" rx="11" ry="5" fill="#fff" opacity=".4" transform="rotate(-24 -14 -33)"/></svg>';
+      if (id === 'pilotsuit') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs><clipPath id="' + pid + '"><circle r="40"/></clipPath></defs><g clip-path="url(#' + pid + ')"><rect x="-50" y="-50" width="100" height="100" fill="#4F9150"/>' +
+        [-33, -26, 22, 29].map((x) => '<rect x="' + x + '" y="-50" width="4" height="100" fill="#FFD23F"/>').join('') + '<rect x="-50" y="-24" width="100" height="10" fill="#2F6136"/><rect x="-50" y="-14" width="100" height="2.4" fill="#FFC531"/>' +
+        '<path d="M0 -11.6 V50" stroke="#FFC531" stroke-width="2.2" stroke-dasharray="2.4 2.4"/></g><circle r="40" fill="none" stroke="#2F6136" stroke-width="1.5"/><ellipse cx="-14" cy="-33" rx="11" ry="5" fill="#fff" opacity=".4" transform="rotate(-24 -14 -33)"/></svg>';
       if (id === 'firepaint') return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs>' + paintDefs(pid, 'firepaint') + '</defs><circle r="40" fill="url(#' + pid + ')"/><ellipse cx="0" cy="13" rx="23" ry="24" fill="' + PAINT_VARS.firepaint.belly + '"/><ellipse cx="-14" cy="-17" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-30 -14 -17)"/></svg>';
       return '<svg class="item-svg" viewBox="-50 -50 100 100" aria-hidden="true"><defs>' + paintDefs(pid, id, color || '#3D7BEA') + '</defs><circle r="40" fill="url(#' + pid + ')"/><ellipse cx="-14" cy="-17" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-30 -14 -17)"/></svg>';
     }
@@ -8919,6 +9003,7 @@ const Buddy3D = (() => {
     const like = { roughness: fb.roughness, clearcoat: fb.clearcoat || 0, clearcoatRoughness: fb.clearcoatRoughness || 0.1, envMapIntensity: TUNE.env };
     if (paint === 'gold') return goldMat();
     if (paint === 'racesuit') return suitMat('sphere', base, fb);
+    if (paint === 'pilotsuit') return pilotMat('sphere', base, fb);
     if (SOLID_PAINT[paint]) return new T.MeshPhysicalMaterial(Object.assign(like, { color: lin(SOLID_PAINT[paint]), clearcoat: Math.max(like.clearcoat, 0.6) }));
     const map = tiled(paintTex(paint, base), paint === 'rainbow' ? 'none' : kind);
     const m = new T.MeshPhysicalMaterial(Object.assign(like, { color: 0xffffff, map }));
@@ -8963,6 +9048,44 @@ const Buddy3D = (() => {
   const SUIT_NECK = 0.6;
   function suitMat(kind, base, fb) {
     return new T.MeshPhysicalMaterial({ color: 0xffffff, map: suitTex(kind, base), roughness: fb.roughness, clearcoat: fb.clearcoat || 0, clearcoatRoughness: fb.clearcoatRoughness || 0.1, envMapIntensity: TUNE.env });
+  }
+
+  /* Andi's December 27 pilot suit (on the Paint shelf, like the race suit): a green flight suit on the buddy's body,
+     its head left as it is. On a ball it is green, with a dark green collar edged in gold round the top, a gold zip
+     down the front, a round gold patch with a white propeller on each shoulder and two thin yellow stripes down each
+     side. On the robot's square body each side has the collar along its top and two yellow stripes near each edge. On
+     the slug the suit runs from the tail up to the collar under the head, with two yellow stripes along each side, and
+     from the collar up the slug keeps its own color (base). */
+  function pilotTex(kind, base) {
+    return canvasTex('pilot:' + kind + (kind === 'tube' ? ':' + base : ''), 512, 256, (x, w, h) => {
+      const GREEN = '#4F9150', DEEP = '#2F6136', GOLD = '#FFC531', YEL = '#FFD23F';
+      x.fillStyle = GREEN; x.fillRect(0, 0, w, h);
+      const patch = (cx, cy, r) => {
+        x.fillStyle = GOLD; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#F7F8FB';
+        for (let k = 0; k < 3; k++) { x.save(); x.translate(cx, cy); x.rotate((k * Math.PI * 2) / 3); x.beginPath(); x.ellipse(0, -r * 0.44, r * 0.18, r * 0.42, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+        x.fillStyle = DEEP; x.beginPath(); x.arc(cx, cy, r * 0.17, 0, Math.PI * 2); x.fill();
+      };
+      if (kind === 'tube') {
+        const neck = w * SUIT_NECK;
+        x.fillStyle = YEL; [0.25, 0.75].forEach((v) => { x.fillRect(0, h * v - 9, neck, 5); x.fillRect(0, h * v + 4, neck, 5); });
+        x.fillStyle = DEEP; x.fillRect(neck - 24, 0, 24, h); x.fillStyle = GOLD; x.fillRect(neck - 28, 0, 4, h);
+        x.fillStyle = base; x.fillRect(neck, 0, w - neck, h);
+      } else if (kind === 'box') {
+        x.fillStyle = YEL; [0.07, 0.87].forEach((u) => { x.fillRect(w * u, 0, w * 0.022, h); x.fillRect(w * u + w * 0.038, 0, w * 0.022, h); });
+        x.fillStyle = DEEP; x.fillRect(0, 0, w, h * 0.14); x.fillStyle = GOLD; x.fillRect(0, h * 0.14, w, 4);
+      } else {
+        /* across: round the ball, its sides at 0 and at a half, its front at a quarter; down: from its top */
+        x.fillStyle = YEL; [0, w / 2, w].forEach((sx) => { x.fillRect(sx - 12, 0, 6, h); x.fillRect(sx + 6, 0, 6, h); });
+        x.fillStyle = GOLD; x.fillRect(w / 4 - 2, 0, 4, h);
+        x.fillStyle = '#C9930F'; for (let yy = 0; yy < h; yy += 8) x.fillRect(w / 4 - 4, yy, 8, 3);
+        x.fillStyle = DEEP; x.fillRect(0, h * 0.17, w, h * 0.11); x.fillStyle = GOLD; x.fillRect(0, h * 0.28, w, 4);
+        [0, w / 2, w].forEach((sx) => patch(sx, h * 0.41, 20));
+      }
+    });
+  }
+  function pilotMat(kind, base, fb) {
+    return new T.MeshPhysicalMaterial({ color: 0xffffff, map: pilotTex(kind, base), roughness: fb.roughness, clearcoat: fb.clearcoat || 0, clearcoatRoughness: fb.clearcoatRoughness || 0.1, envMapIntensity: TUNE.env });
   }
 
   /* ---------- the four buddies ----------
@@ -9376,6 +9499,39 @@ const Buddy3D = (() => {
       visor.add(M(new T.SphereGeometry(VR, 40, 8, Math.PI / 2 - end, end * 2, Math.PI / 2 - 0.28, 0.3), mat.gloss('#17408F', { roughness: 0.06, transparent: true, opacity: 0.92, side: T.DoubleSide }), null, null, [wide, 1, 1]));
       [-1, 1].forEach((sx) => visor.add(M(sph(0.036, 14, 10), gold, [sx * wide * VR * Math.sin(end), 0.03, VR * Math.cos(end)])));
       g.add(visor);
+      return g;
+    },
+    /* Andi's December 27 pilot helmet: a shiny yellow helicopter pilot's helmet with a red stripe from the front over
+       to the back, pulled down over the back and the sides of the head and open at the face (wider on the robot's
+       square head), with a round dark ear cup on each side, a dark visor pushed up onto the forehead, and a microphone
+       on a thin arm from one ear cup round to beside the mouth, so the face shows (the dragon's horns go under it:
+       build()). */
+    pilothelmet: (type) => {
+      const box = type === 'robot', R = 0.52, S = box ? [1.25, 0.95, 1.08] : [1.02, 0.98, 1.1], gy = box ? -0.16 : -0.2, rx = box ? -0.06 : -0.14, g = G([0, gy, 0], [rx, 0, 0]);
+      const yel = mat.gloss('#FFB703', { roughness: 0.2, side: T.DoubleSide }), red = mat.gloss('#E03131', { roughness: 0.25 }), dark = mat.satin('#2B2F3A', { roughness: 0.55 }), steel = mat.metal('#C9CEDD', { roughness: 0.3 });
+      g.add(M(new T.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), yel, null, null, S));
+      [Math.PI / 2, Math.PI * 1.5].forEach((ph) => g.add(M(new T.SphereGeometry(R * 1.008, 8, 24, ph - 0.2, 0.4, 0, Math.PI / 2 - 0.2), red, null, null, S)));
+      const open = 1.2, low = 0.27, edge = new T.TorusGeometry(R * 1.19, 0.018, 8, 48, Math.PI * 2 - open * 2);
+      edge.rotateZ(Math.PI / 2 + open);
+      g.add(M(new T.CylinderGeometry(R * 1.022, R * 1.19, low, 48, 1, true, open, Math.PI * 2 - open * 2), yel, [0, -low / 2, 0], null, [S[0], 1, S[2]]));
+      g.add(M(edge, dark, [0, -low, 0], [Math.PI / 2, 0, 0], [S[0], S[2], 1]));
+      const earX = R * S[0] * 1.1;
+      [-1, 1].forEach((sx) => {
+        g.add(M(new T.CylinderGeometry(0.17, 0.17, 0.1, 28), dark, [sx * earX, -0.13, 0.03], [0, 0, Math.PI / 2]));
+        g.add(M(new T.CylinderGeometry(0.095, 0.095, 0.03, 24), red, [sx * (earX + 0.056), -0.13, 0.03], [0, 0, Math.PI / 2]));
+      });
+      const visor = G(null, [-0.55, 0, 0]), VR = R * 1.1, end = 1.05, wide = S[0] / 1.02;
+      visor.add(M(new T.SphereGeometry(VR, 40, 8, Math.PI / 2 - end, end * 2, Math.PI / 2 - 0.28, 0.3), mat.gloss('#26304A', { roughness: 0.06, transparent: true, opacity: 0.94, side: T.DoubleSide }), null, null, [wide, 1, 1]));
+      [-1, 1].forEach((sx) => visor.add(M(sph(0.036, 14, 10), steel, [sx * wide * VR * Math.sin(end), 0.03, VR * Math.cos(end)])));
+      g.add(visor);
+      /* the microphone: where the mouth is, in the helmet's own frame (the helmet sits gy below the hat's place and is
+         tipped rx), then a little to one side of it and in front */
+      const A = ANCHOR[type] || ANCHOR.ladybug, hs = A.hs || 1, my = (A.mouth[1] - A.hat[1]) / hs - gy, mz = (A.mouth[2] - A.hat[2]) / hs, cr = Math.cos(-rx), sr = Math.sin(-rx);
+      const tip = [0.25, my * cr - mz * sr + 0.03, my * sr + mz * cr + 0.06], from = [earX + 0.04, -0.17, 0.1];
+      g.add(M(tube([from, [(from[0] + tip[0]) / 2 + 0.13, (from[1] + tip[1]) / 2 - 0.02, tip[2] * 0.62], tip], 0.014, 20, 8), dark));
+      const mic = M(sph(0.055, 14, 10), mat.satin('#1E2028', { roughness: 0.9 }), tip);
+      g.add(mic);
+      g.userData.mic = mic;
       return g;
     },
     /* JB's November 17 pumpkin hat: the top of an orange pumpkin, ribbed, with a curved green stem, a leaf and a curly
@@ -9806,6 +9962,26 @@ const Buddy3D = (() => {
       B.g.add(M(new T.TorusGeometry(0.118, 0.024, 10, 44), gold, [0, 0, f + 0.032]));
       B.g.add(M(new T.CylinderGeometry(0.04, 0.04, 0.034, 24), gold, [0, 0, f + 0.032], [Math.PI / 2, 0, 0]));
       [0, Math.PI, -Math.PI / 2].forEach((a) => B.g.add(M(rbox(0.1, 0.03, 0.022, 0.008, 2), gold, [Math.cos(a) * 0.07, Math.sin(a) * 0.07, f + 0.032], [0, 0, a])));
+      return B.done();
+    },
+    /* Andi's December 27 pilot belt: brown leather with light stitching, a gold buckle of a pair of wings round a blue
+       stone, a tan pouch on one side and a gold stud on the other */
+    pilotbelt: (type) => {
+      const gold = mat.metal(C.gold, { roughness: 0.22 }), st = mat.satin('#E8C48A', { roughness: 0.6 });
+      const B = beltBase(type, mat.satin('#7A4A22', { roughness: 0.55 }), mat.satin('#4E2E14', { roughness: 0.6 }), 2.3), f = B.front + 0.008;
+      [-1, 1].forEach((k) => B.g.add(new T.Mesh(new T.TubeGeometry(B.ring(k * B.dy * 0.6, 0.044), 192, 0.0042, 4, true), st)));
+      const wings = new T.Group();
+      wings.add(M(new T.CylinderGeometry(0.075, 0.075, 0.04, 28), gold, [0, 0, f + 0.012], [Math.PI / 2, 0, 0]));
+      wings.add(M(sph(0.042, 16, 12), mat.gloss('#2F7BEA', { roughness: 0.1 }), [0, 0, f + 0.03], null, [1, 1, 0.5]));
+      /* three feathers out to each side, the top one the longest and lifted, each turned back a little round the body */
+      [-1, 1].forEach((sx) => [[0.21, 0.05, 0.22], [0.175, 0.002, 0.02], [0.135, -0.044, -0.2]].forEach((q, i) => {
+        wings.add(M(sph(1, 16, 10), gold, [sx * (0.062 + q[0] / 2), q[1], f + 0.012 - i * 0.002], [0, sx * 0.3, sx * q[2]], [q[0] / 2, 0.027, 0.012]));
+      }));
+      B.g.add(wings); B.g.userData.wings = wings;
+      const pouch = new T.Group(), tan = mat.satin('#C9A46A', { roughness: 0.65 });
+      pouch.add(M(rbox(0.16, 0.17, 0.07, 0.025, 3), tan, [0, 0, 0.02]), M(rbox(0.168, 0.07, 0.076, 0.02, 3), mat.satin('#A9834C', { roughness: 0.65 }), [0, 0.052, 0.022]), M(sph(0.016, 10, 8), gold, [0, 0.025, 0.062]));
+      B.hang(Math.PI / 2 - 1.05, pouch, -0.07, 0.07);
+      B.hang(Math.PI / 2 + 1.0, M(sph(0.035, 16, 10), gold, null, null, [1, 1, 0.5]), 0, 0.05);
       return B.done();
     },
     /* a champion's belt: wide black leather edged in gold, a big round gold plate with a red stone, and two smaller plates */
@@ -10546,6 +10722,27 @@ const Buddy3D = (() => {
       g.userData.tick(0);
       return g;
     },
+    /* Andi's December 27 propeller pack: a little yellow pack with a red stripe on the buddy's back, and on a mast
+       above it a rotor of two dark blades with yellow tips that spins (userData.tick, which build() hands to the
+       animator; it stands still where less motion is asked for). up: how far above the pack's place the rotor is;
+       build() gives it for each kind of buddy, so that the rotor is above its head. */
+    proppack: (shop, type, up) => {
+      const g = new T.Group(), yel = mat.gloss('#FFB703', { roughness: 0.22 }), red = mat.gloss('#E03131', { roughness: 0.25 }), dark = mat.satin('#3A3F4C', { roughness: 0.5 }), steel = mat.metal('#C9CEDD', { roughness: 0.3 });
+      const H = up || 1.5, Z = -0.14;
+      g.add(M(rbox(0.52, 0.5, 0.2, 0.08, 6), yel, [0, 0.08, -0.12]));
+      g.add(M(rbox(0.535, 0.09, 0.212, 0.03, 3), red, [0, 0.1, -0.12]));
+      g.add(M(new T.CylinderGeometry(0.1, 0.12, 0.1, 20), dark, [0, 0.37, Z]));
+      g.add(M(new T.CylinderGeometry(0.032, 0.04, H - 0.4, 12), steel, [0, 0.4 + (H - 0.4) / 2, Z]));
+      /* the rotor is tipped back a little (its front edge up), so that its blades show from the front */
+      const rotor = new T.Group();
+      [0, Math.PI].forEach((a) => { const bl = G(null, [0, a, 0]); bl.add(M(rbox(0.5, 0.016, 0.11, 0.007, 2), dark, [0.3, 0, 0]), M(rbox(0.1, 0.018, 0.112, 0.007, 2), yel, [0.52, 0, 0])); rotor.add(bl); });
+      rotor.add(M(sph(0.055, 14, 10), red, null, null, [1, 0.7, 1]));
+      g.add(G([0, H + 0.02, Z], [-0.3, 0, 0], null, rotor));
+      g.userData.rotor = rotor; g.userData.up = H;
+      g.userData.tick = (t) => { rotor.rotation.y = 0.6 + t * 10; };
+      g.userData.tick(0);
+      return g;
+    },
     balloons: () => {
       const g = new T.Group(), sway = G([0, 0, -0.1]), str = mat.satin('#F2F4F7', { roughness: 0.6 });
       [[-0.4, 1.5, -0.32, '#E8453C'], [0.1, 1.82, -0.5, '#FFC531'], [0.5, 1.46, -0.28, '#3D7BEA']].forEach((q) => {
@@ -10625,6 +10822,7 @@ const Buddy3D = (() => {
     }
   };
   /* The tank's hose, in each buddy's own coordinates: from the valve round the side of the head to the mouth. */
+  const PROP_UP = 0.66, PROP_SLUG = 1.85;
   const TANK_HOSE = {
     ladybug: [[0.3, 1.62, -0.66], [0.58, 1.58, -0.24], [0.61, 1.6, 0.22], [0.34, 1.66, 0.62]],
     slug: [[0.2, 0.95, -0.42], [0.97, 1.05, -0.25], [1.03, 1.15, 0.2], [0.8, 1.25, 0.6]],
@@ -10951,6 +11149,23 @@ const Buddy3D = (() => {
         b.add(M(new T.CylinderGeometry(o.r * 1.08, o.r * 1.08, 0.08, 36, 1, true), mat.satin('#FFFFFF', { map: rep(checkTex(), 2, 0.5), roughness: 0.5, side: T.DoubleSide }), [0, o.top - 0.045, o.cz]));
         b.add(M(new T.TorusGeometry(o.r * 1.08, 0.014, 8, 40), white, [0, o.top, o.cz], [Math.PI / 2, 0, 0]));
       } else b.add(shoeBand(o.S, 0.52, 0.03, 0.03, mat.satin('#FFFFFF', { map: rep(checkTex(), 4, 1), roughness: 0.5 })));
+    }),
+    /* Andi's December 27 pilot boots, for Helicopter Land: brown leather boots with a cream fleece cuff round the top,
+       a dark strap with a gold buckle across the ankle, and a dark sole */
+    pilotboots: (type) => bootPair(type, (b, y, s) => {
+      const brown = mat.satin('#8B5A2B', { roughness: 0.5 }), fleece = mat.satin('#F3E7CF', { roughness: 0.95 }), gold = mat.metal(C.gold, { roughness: 0.25 }), strap = mat.satin('#4E2E14', { roughness: 0.6 }), sole = mat.satin('#2E1F12', { roughness: 0.7 });
+      const o = bootBody(b, s, type, { upper: brown, sole, soleH: 0.045, shaftH: 0.28, low: 0.3, long: 0.2 });
+      if (o.shaft) {
+        b.add(M(new T.TorusGeometry(o.r * 1.1, 0.05, 12, 40), fleece, [0, o.top, o.cz], [Math.PI / 2, 0, 0]));
+        const sy = o.ankle + (o.top - o.ankle) * 0.42;
+        b.add(M(new T.TorusGeometry(o.r * 1.02, 0.016, 8, 40), strap, [0, sy, o.cz], [Math.PI / 2, 0, 0]));
+        b.add(M(rbox(0.07, 0.055, 0.022, 0.008, 2), gold, [0, sy, o.cz + o.r * 1.03]));
+      } else {
+        b.add(shoeBand(o.S, 0.52, 0.04, 0.042, fleece));
+        b.add(shoeBand(o.S, 0.14, 0.03, 0.013, strap));
+        const z = 0.5;
+        b.add(M(rbox(0.06, 0.02, 0.05, 0.008, 2), gold, o.S(0, Math.sqrt(1 - z * z) * 1.02, z), [-0.5, 0, 0]));
+      }
     }),
     /* Andi's December 19 conductor boots, for the train station: shiny navy boots with a gold band round the top, two
        gold buttons and a red stripe round the foot, on a dark sole */
@@ -14089,6 +14304,140 @@ const Buddy3D = (() => {
       };
       g.userData.tick(6);   /* where less motion is asked for nothing moves: two cars in the picture, the lights green */
       return g;
+    },
+    /* Andi's December 27 Helicopter Land: an airfield under a blue sky. A strip of dark tarmac runs behind the buddy
+       with two round landing pads on it, each with a yellow ring and a white H. At the back are a hangar with an arched
+       roof (a yellow toy helicopter stands on a third pad at its door, its rotor turning slowly) and a control tower
+       with a glass cab, a radar that turns and a red light that blinks; a windsock swings on its pole, and blue lights
+       along the tarmac's front edge glow in turn. A red toy helicopter takes off from one pad, flies over behind the
+       buddy's head and lands on the other, turns round and flies back: a round every 24 seconds. A blue one flies past
+       far off. The helicopters are toys of the app's own, with nobody's eyes at their windows. */
+    heliland: () => {
+      const g = new T.Group();
+      sky(g, 'heliland', [[0, '#2F7BEA'], [0.3, '#58A6F5'], [0.6, '#A8D2FA'], [0.8, '#D6EAFD'], [1, '#EAF4FF']]);
+      ground(g, speckle('airfield', '#57B553', ['#49A545', '#63C45E', '#3F983D', '#72CF69'], 1100, 1, 4));
+      const flat = (w, d, m, x, y, z) => M(new T.PlaneGeometry(w, d), m, [x, y, z], [-Math.PI / 2, 0, 0]);
+      const white = mat.satin('#F4F6FB', { roughness: 0.6 }), red = mat.satin('#E03131', { roughness: 0.55 }), steel = mat.metal('#C9CEDD', { roughness: 0.3 }), ink = mat.satin('#2B2F3A', { roughness: 0.6 });
+      /* the tarmac, from its front edge at Z0 (a yellow line along it) back to Z1, with a white dashed line down its middle */
+      const Z0 = -3.3, Z1 = -8.6;
+      const tar = canvasTex('tarmac', 256, 256, (x, w, h) => {
+        x.fillStyle = '#4A4F5E'; x.fillRect(0, 0, w, h);
+        const rnd = seeded(31);
+        for (let i = 0; i < 620; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.12)'; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 2); }
+        x.fillStyle = '#FFC531'; x.fillRect(0, h - 15, w, 6);
+        x.fillStyle = 'rgba(244,246,251,0.9)'; x.fillRect(30, h * 0.46 - 3, 120, 6);
+      });
+      g.add(flat(60, Z0 - Z1, mat.satin('#FFFFFF', { map: rep(tar, 12, 1), roughness: 0.9 }), 0, 0.008, (Z0 + Z1) / 2));
+      /* a landing pad: a yellow ring and a white H */
+      const padTex = canvasTex('helipad', 256, 256, (x, w, h) => {
+        x.fillStyle = '#5A6072'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = '#FFC531'; x.lineWidth = 16; x.beginPath(); x.arc(128, 128, 108, 0, Math.PI * 2); x.stroke();
+        x.fillStyle = '#F4F6FB'; x.fillRect(78, 66, 26, 124); x.fillRect(152, 66, 26, 124); x.fillRect(78, 115, 100, 26);
+      });
+      const padM = mat.satin('#FFFFFF', { map: padTex, roughness: 0.85 });
+      const PL = [-1.52, -4.7], PR = [1.52, -4.7], PH = [-1.7, -7.7];
+      const pads = [[PL, 0.92], [PR, 0.92], [PH, 0.8]].map((q) => { const pd = M(new T.CircleGeometry(q[1], 48), padM, [q[0][0], 0.016, q[0][1]], [-Math.PI / 2, 0, 0]); g.add(pd); return pd; });
+      /* blue lights along the front edge */
+      const lights = [];
+      for (let i = -7; i <= 7; i++) { const l = M(sph(0.045, 12, 8), mat.glow('#6FD3FF'), [i * 0.8 + 0.4, 0.045, Z0 + 0.07]); g.add(l); lights.push(l); }
+      /* the hangar: an arched roof of ribbed sheet with a red edge, a pale front wall and a dark doorway */
+      const HX = -1.95, HZ = -9.7, HR = 1.15, HL = 1.9, hangar = G([HX, 0, HZ]);
+      hangar.add(M(new T.CylinderGeometry(HR, HR, HL, 40, 1, true, Math.PI / 2, Math.PI), mat.satin('#FFFFFF', { map: rep(bands('hangar', '#DCE4EF', '#C3CEDE', 4), 1, 2), roughness: 0.6, side: T.DoubleSide }), null, [Math.PI / 2, 0, 0]));
+      hangar.add(M(new T.CircleGeometry(HR, 40, 0, Math.PI), mat.satin('#EEF2F8', { roughness: 0.7 }), [0, 0, HL / 2]));
+      hangar.add(M(new T.CircleGeometry(0.8, 32, 0, Math.PI), mat.satin('#27324F', { roughness: 0.8 }), [0, 0, HL / 2 + 0.006], null, [1, 0.92, 1]));
+      hangar.add(M(new T.TorusGeometry(HR, 0.05, 8, 40, Math.PI), red, [0, 0, HL / 2]));
+      hangar.add(M(new T.TorusGeometry(0.8, 0.035, 8, 32, Math.PI), mat.satin('#FFC531', { roughness: 0.5 }), [0, 0, HL / 2 + 0.01], null, [1, 0.92, 1]));
+      g.add(hangar);
+      /* the control tower: a white shaft with two red bands, a glass cab that is wider at the top, a red roof, and on
+         it a radar that turns and a red light on a mast that blinks */
+      const tower = G([2.25, 0, -9.3]), glass = mat.gloss('#6CC6F5', { roughness: 0.08 });
+      tower.add(M(new T.CylinderGeometry(0.3, 0.38, 2.5, 24), white, [0, 1.25, 0]));
+      [[0.7, 0.37], [1.75, 0.336]].forEach((q) => tower.add(M(new T.CylinderGeometry(q[1], q[1] + 0.009, 0.28, 24), red, [0, q[0], 0])));
+      tower.add(M(new T.CylinderGeometry(0.52, 0.34, 0.22, 8), white, [0, 2.6, 0]));
+      tower.add(M(new T.CylinderGeometry(0.66, 0.54, 0.5, 8), glass, [0, 2.96, 0]));
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; tower.add(M(tube([[0.545 * Math.sin(a), 2.71, 0.545 * Math.cos(a)], [0.665 * Math.sin(a), 3.21, 0.665 * Math.cos(a)]], 0.022, 2, 6), white)); }
+      tower.add(M(new T.CylinderGeometry(0.72, 0.68, 0.09, 8), white, [0, 3.25, 0]));
+      tower.add(M(new T.CylinderGeometry(0.3, 0.7, 0.16, 8), red, [0, 3.37, 0]));
+      const radar = G([-0.08, 3.45, 0]);
+      radar.add(M(new T.CylinderGeometry(0.022, 0.022, 0.16, 8), ink, [0, 0.08, 0]), M(rbox(0.5, 0.13, 0.04, 0.02, 2), white, [0, 0.22, 0], [0.25, 0, 0]));
+      tower.add(radar);
+      tower.add(M(new T.CylinderGeometry(0.014, 0.014, 0.42, 6), ink, [0.2, 3.66, 0]));
+      const beacon = M(sph(0.06, 14, 10), mat.glow('#FF4B3A'), [0.2, 3.9, 0]);
+      tower.add(beacon);
+      g.add(tower);
+      /* the windsock: orange and white rings, on a white pole; it swings and droops a little */
+      const pole = G([-2.2, 0, -6.4]), sock = G([0, 1.46, 0]);
+      pole.add(M(new T.CylinderGeometry(0.028, 0.036, 1.52, 10), white, [0, 0.76, 0]), M(sph(0.045, 12, 10), steel, [0, 1.54, 0]));
+      sock.add(M(new T.CylinderGeometry(0.06, 0.155, 0.64, 20, 1, true), mat.satin('#FFFFFF', { map: bands('windsock', '#FF7A1A', '#F4F6FB', 3), side: T.DoubleSide, roughness: 0.7 }), [0.35, 0, 0], [0, 0, -Math.PI / 2]));
+      sock.add(M(new T.TorusGeometry(0.155, 0.014, 8, 24), steel, [0.03, 0, 0], [0, Math.PI / 2, 0]));
+      pole.add(sock); g.add(pole);
+      /* at the front: two cones at the left, one at the right */
+      const coneM = mat.vinyl('#FF8A1F', { roughness: 0.5 }), band = mat.satin('#FFFFFF', { roughness: 0.6 });
+      [[-1.5, -2.2], [-1.86, -2.85], [1.7, -2.5]].forEach((q) => {
+        const cone = G([q[0], 0, q[1]]);
+        cone.add(M(new T.BoxGeometry(0.26, 0.03, 0.26), coneM, [0, 0.015, 0]), M(new T.ConeGeometry(0.1, 0.34, 20), coneM, [0, 0.2, 0]), M(new T.CylinderGeometry(0.052, 0.07, 0.07, 20), band, [0, 0.2, 0]));
+        g.add(cone);
+      });
+      const clouds = [cloud(-2.9, 4.3, -14.6, 0.36), cloud(1.2, 4.7, -14.9, 0.3), cloud(4.6, 4.05, -14.2, 0.28)];
+      clouds.forEach((c) => g.add(c));
+      /* a toy helicopter, nose toward +x: a round body with a glass nose, a tail boom with a fin and a tail rotor, a
+         rotor of four blades on a mast, and two skids. Nobody's eyes are at its windows. */
+      const heli = (color, stripe) => {
+        const h = new T.Group(), tilt = new T.Group(), paint = mat.gloss(color, { roughness: 0.2 }), trim = mat.gloss(stripe, { roughness: 0.25 });
+        h.add(tilt);
+        tilt.add(M(sph(1, 28, 20), paint, [0.02, 0.3, 0], null, [0.36, 0.25, 0.24]));
+        tilt.add(M(sph(1, 24, 16), mat.gloss('#BFE9FF', { roughness: 0.06 }), [0.2, 0.33, 0], null, [0.21, 0.19, 0.215]));
+        tilt.add(M(tube([[-0.2, 0.36, 0], [-0.5, 0.42, 0], [-0.78, 0.46, 0]], 0.04, 12, 10), paint));
+        tilt.add(M(rbox(0.12, 0.2, 0.03, 0.012, 2), trim, [-0.78, 0.53, 0], [0, 0, 0.35]));
+        const tail = G([-0.8, 0.47, 0.035]);
+        [0, Math.PI / 2].forEach((a) => tail.add(M(new T.BoxGeometry(0.2, 0.028, 0.01), ink, null, [0, 0, a])));
+        tilt.add(tail);
+        tilt.add(M(new T.CylinderGeometry(0.022, 0.022, 0.12, 10), steel, [0.02, 0.58, 0]));
+        const rotor = G([0.02, 0.645, 0]);
+        [0, Math.PI / 2].forEach((a) => rotor.add(M(new T.BoxGeometry(1.08, 0.012, 0.075), ink, null, [0, a, 0])));
+        rotor.add(M(sph(0.04, 12, 10), steel));
+        tilt.add(rotor);
+        [-1, 1].forEach((sz) => {
+          tilt.add(M(tube([[-0.24, 0.03, sz * 0.18], [0.3, 0.03, sz * 0.18], [0.38, 0.07, sz * 0.18]], 0.018, 12, 8), steel));
+          [-0.12, 0.2].forEach((x) => tilt.add(M(new T.CylinderGeometry(0.012, 0.012, 0.13, 8), steel, [x, 0.095, sz * 0.15], [sz * 0.25, 0, 0])));
+          tilt.add(M(rbox(0.36, 0.035, 0.012, 0.006, 2), trim, [0, 0.27, sz * 0.236]));
+        });
+        h.userData = { rotor, tail, tilt, plain: true };
+        return h;
+      };
+      /* The red helicopter's round, 24 seconds: from the left pad to the right pad (12 seconds: a second on the pad, up
+         to HGT, over in an arc that goes behind the buddy's head, down, then it turns round on the pad), and the same
+         way back. At 6 seconds, the moment of the shop's picture, it is in the air at the left, on its way over. */
+      const SIZE = 1.1, HGT = 2.4, ease = (f) => { f = Math.max(0, Math.min(1, f)); return f * f * (3 - 2 * f); };
+      const leg = (u, from, to, yaw0) => {
+        if (u < 1) return [from[0], 0, from[1], 0, yaw0];
+        if (u < 3.2) return [from[0], HGT * ease((u - 1) / 2.2), from[1], 0, yaw0];
+        if (u < 7.6) { const f = ease((u - 3.2) / 4.4), s = Math.sin(Math.PI * f); return [from[0] + (to[0] - from[0]) * f, HGT + 0.1 * s, from[1] - 1.5 * s, 0.22 * s, yaw0]; }
+        if (u < 9.8) return [to[0], HGT * (1 - ease((u - 7.6) / 2.2)), to[1], 0, yaw0];
+        return [to[0], 0, to[1], 0, yaw0 + Math.PI * ease((u - 10.3) / 1.3)];
+      };
+      const A = heli('#E8453C', '#F4F6FB'), B = heli('#2F7BEA', '#FFC531'), parked = heli('#FFC531', '#E03131');
+      A.scale.setScalar(SIZE); B.scale.setScalar(1.05); B.rotation.y = Math.PI;
+      parked.scale.setScalar(1.05); parked.position.set(PH[0], 0.02, PH[1]); parked.rotation.y = -0.5;
+      g.add(A, B, parked);
+      g.userData.fog = fogOf('#DCEBFA', 16, 40);
+      const sway = drift(clouds, 0.08, 9);
+      Object.assign(g.userData, { helis: [A, B, parked], pads, lights, sock, radar, beacon, hgt: HGT, at: { left: PL, right: PR } });
+      g.userData.tick = (t) => {
+        sway(t);
+        const u = (((t - 1.8) % 24) + 24) % 24, q = u < 12 ? leg(u, PL, PR, 0) : leg(u - 12, PR, PL, Math.PI);
+        A.position.set(q[0], q[1] + 0.02 + 0.03 * Math.min(1, q[1] / 0.6) * Math.sin(t * 2.3), q[2]); A.rotation.y = q[4]; A.userData.tilt.rotation.z = -q[3];
+        A.userData.rotor.rotation.y = t * 21; A.userData.tail.rotation.z = t * 27;
+        B.position.set(11 - ((((0.9 * t + 3.1) % 22) + 22) % 22), 3.0 + 0.08 * Math.sin(t * 0.8), -12); B.visible = Math.abs(B.position.x) < 8;
+        B.userData.rotor.rotation.y = t * 21; B.userData.tail.rotation.z = t * 27;
+        parked.userData.rotor.rotation.y = t * 1.6;
+        lights.forEach((l, i) => { l.scale.setScalar(0.7 + 0.6 * Math.max(0, Math.sin(t * 2.4 - i * 0.9))); });
+        radar.rotation.y = t * 1.3;
+        beacon.visible = ((((t % 1.6) + 1.6) % 1.6) < 0.8);
+        sock.rotation.y = 0.22 * Math.sin(t * 0.9) + 0.08 * Math.sin(t * 2.3); sock.rotation.z = -0.2 + 0.07 * Math.sin(t * 1.7);
+      };
+      g.userData.tick(6);   /* where less motion is asked for nothing moves: the red helicopter stays in the air at the left */
+      return g;
     }
   };
   const roundRect = (x, X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
@@ -14473,6 +14822,8 @@ const Buddy3D = (() => {
     /* the race suit: on the body only; the belly (the robot's chest panel) white, the dragon's snout as it was, the
        slug's saddle deep red */
     if (w.paint === 'racesuit') { c.snout = c.snout || c.belly; c.belly = '#F7F8FB'; c.mantle = '#A8231C'; c.bare = true; c.skin = (kind, fb) => suitMat(kind, base, fb); }
+    /* the pilot suit, likewise: the belly (the robot's chest panel) cream, the slug's saddle deep green */
+    if (w.paint === 'pilotsuit') { c.snout = c.snout || c.belly; c.belly = '#F3E9C8'; c.mantle = '#2F6136'; c.bare = true; c.skin = (kind, fb) => pilotMat(kind, base, fb); }
     const made = (type === 'slug' ? buildSlug : type === 'dragon' ? buildDragon : type === 'robot' ? buildRobot : buildLadybug)(c);
     const body = made.body, P = made.P;
     P.body = body; P.flames = []; P.beeWings = []; P.flap = []; P.trick = w.trick || ''; P.base = base; P.paint = w.paint || '';
@@ -14481,7 +14832,7 @@ const Buddy3D = (() => {
       body.add(h);
       if (type === 'robot' && w.head !== 'flower') P.antennae.forEach((a) => { a.visible = false; });
       /* the mouse's ears take the place of the dragon's horns */
-      if (type === 'dragon' && (w.head === 'mouse' || w.head === 'skihelmet' || w.head === 'pumpkinhat' || w.head === 'knighthelmet' || w.head === 'racehelmet') && P.horns) P.horns.forEach((o) => { o.visible = false; });
+      if (type === 'dragon' && (w.head === 'mouse' || w.head === 'skihelmet' || w.head === 'pumpkinhat' || w.head === 'knighthelmet' || w.head === 'pilothelmet' || w.head === 'racehelmet') && P.horns) P.horns.forEach((o) => { o.visible = false; });
       if (h.children[0] && h.children[0].userData.flames) P.flames.push.apply(P.flames, h.children[0].userData.flames);
     }
     if (w.eyes && EYES[w.eyes]) { frameColor = A.frame || C.ink; const eg = EYES[w.eyes](A.gap); body.add(G(A.eyes, null, type === 'slug' ? 0.9 : 1, eg)); frameColor = C.ink; if (eg.userData.neon) P.neon = eg.userData.neon; }
@@ -14490,9 +14841,13 @@ const Buddy3D = (() => {
     else if (w.neck && NECK[w.neck]) body.add(G(A.neck, null, null, NECK[w.neck](A.neckR)));
     if (w.back === 'cape' || w.back === 'wizardcloak') { const cp = cape(A, w.back); body.add(cp); P.cape = cp.userData.cape; P.capeOn = cp; }
     else if (w.back && BACK[w.back]) {
-      const onSlug = type === 'slug' && w.back === 'shell', pumpkinSlug = type === 'slug' && w.back === 'backpumpkin';
+      const onSlug = type === 'slug' && w.back === 'shell', pumpkinSlug = type === 'slug' && w.back === 'backpumpkin', prop = w.back === 'proppack';
+      /* the propeller pack's rotor is above the head: PROP_UP above the hat's place on a buddy that stands up; on the
+         slug the pack stands upright on its back, behind its head, with the rotor at PROP_SLUG */
       const b = onSlug ? G([-0.36, 0.5, -0.2], [Math.PI / 2 - 0.25, -0.36, 0.2], 0.72, BACK[w.back]())
         : pumpkinSlug ? G([-0.5, 0.52, 0.12], [0, Math.PI - 0.45, 0.12], 0.62, BACK[w.back]())
+        : prop && type === 'slug' ? G([A.back[0], A.back[1] + 0.06, A.back[2]], [0, -0.36, 0], A.backS, BACK.proppack(false, type, (PROP_SLUG - A.back[1] - 0.06) / A.backS))
+        : prop ? G(A.back, null, A.backS || 1, BACK.proppack(false, type, (A.hat[1] + PROP_UP * (A.hs || 1) - A.back[1]) / (A.backS || 1)))
         : G(A.back, type === 'slug' ? [0, -0.36, 0.25] : null, A.backS || 1, BACK[w.back]());
       body.add(b); P.backItem = b; const inner = b.children[0];
       if (inner && inner.userData.valve) { b.updateMatrix(); P.valveAt = V(inner.userData.valve[0], inner.userData.valve[1], inner.userData.valve[2]).applyMatrix4(b.matrix); }
